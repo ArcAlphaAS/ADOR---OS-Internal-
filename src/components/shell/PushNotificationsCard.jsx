@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import BellToggle from '../common/BellToggle'
 import { pushStatus, enablePush, sendPush, canInstallApp, onInstallAvailability, installApp } from '../../lib/push'
 
 // "Notificaciones en este dispositivo" — turns push on for this phone or
@@ -109,18 +110,7 @@ export default function PushNotificationsCard({ user, variant = 'settings' }) {
           <p className="mt-0.5 text-[12px] leading-relaxed text-[#8A8A8A]">{copy}</p>
         </div>
         {(on || canToggle) && (
-          <button
-            type="button"
-            role="switch"
-            aria-checked={on}
-            aria-label="Notificaciones en este dispositivo"
-            onClick={canToggle ? turnOn : undefined}
-            disabled={busy}
-            className="relative mt-0.5 h-[26px] w-[44px] flex-shrink-0 rounded-full transition-colors duration-200 disabled:opacity-60"
-            style={{ background: on ? '#4CAF50' : 'rgba(255,255,255,0.16)', cursor: on ? 'default' : 'pointer' }}
-          >
-            <span className="absolute top-[2px] h-[22px] w-[22px] rounded-full bg-white shadow transition-transform duration-200" style={{ left: 2, transform: `translateX(${on ? 18 : 0}px)` }} />
-          </button>
+          <BellToggle size="sm" radius={18} waves badge={false} pressed={on} disabled={busy} offLabel="Activar avisos" onLabel="Avisos activados" label="Notificaciones en este dispositivo" onChange={(v) => { if (v && canToggle) turnOn() }} />
         )}
         {status === 'denied' && <span className="flex-shrink-0 text-[11px] font-medium text-[#D98A86]">Bloqueadas</span>}
       </div>

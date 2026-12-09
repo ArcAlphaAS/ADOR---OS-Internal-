@@ -1,3 +1,4 @@
+import BellToggle from '../common/BellToggle'
 import { useRef, useState } from 'react'
 import { sharedInConversation, userLabel, presenceOf } from '../../lib/chat'
 import { PhoneIcon, SearchIcon, MessageIcon, FileIcon, GlobeIcon } from '../icons'
@@ -132,19 +133,10 @@ export default function ProfilePanel({ person, directoryEntry, presence, inDm, m
 
             <div className="flex items-center justify-between border-t border-white/[0.06] pt-4 max-md:rounded-2xl max-md:border-0 max-md:bg-[#1C1C1E] max-md:p-4">
               <div>
-                <p className="text-[12.5px] font-semibold text-[#DDDDDD] max-md:text-[16px] max-md:font-medium">Silenciar</p>
+                <p className="text-[12.5px] font-semibold text-[#DDDDDD] max-md:text-[16px] max-md:font-medium">Avisos</p>
                 <p className="text-[11px] text-[#8A8A8A] max-md:text-[13px]">Sin punto de no leído en la barra</p>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={muted}
-                onClick={onToggleMute}
-                className="relative h-[22px] w-[38px] flex-shrink-0 rounded-full transition-colors duration-200 max-md:h-[31px] max-md:w-[51px]"
-                style={{ background: muted ? '#F4EEE2' : 'rgba(255,255,255,0.12)' }}
-              >
-                <span className="absolute top-[3px] h-4 w-4 rounded-full bg-white transition-transform duration-200 max-md:top-[2px] max-md:h-[27px] max-md:w-[27px]" style={{ left: 3, transform: `translateX(${muted ? (phone ? 20 : 16) : 0}px)` }} />
-              </button>
+              <BellToggle size={phone ? 'lg' : 'sm'} radius={phone ? 26 : 18} waves={false} badge={false} pressed={!muted} offLabel="Silenciada" onLabel="Con avisos" label="Avisos de esta conversación" onChange={() => onToggleMute()} />
             </div>
           </>
         )}

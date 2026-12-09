@@ -1,3 +1,4 @@
+import BellToggle from '../common/BellToggle'
 import FaceLockToggle from '../common/FaceLockToggle'
 import VoiceQualityPicker from '../common/VoiceQualityPicker'
 import { lockNow } from '../../hooks/useIdleLock'
@@ -228,7 +229,7 @@ export default function PhoneProfile({ user, isAdmin, onClose, onEditProfile, on
             <VoiceQualityPicker />
           </div>
           <Row icon={I.moon} label="Tema" hint="Oscuro o claro" right={<ThemeSegment />} />
-          {(push === 'on' || push === 'off') && <Row icon={I.bell} label="Avisos" hint={pushHint} right={<Switch on={push === 'on'} disabled={busy || push === 'on'} onChange={turnOnPush} label="Avisos en este dispositivo" />} />}
+          {(push === 'on' || push === 'off') && <Row icon={I.bell} label="Avisos" hint={pushHint} right={<BellToggle size="md" radius={22} waves badge={false} pressed={push === 'on'} disabled={busy} offLabel="Activar" onLabel="Activados" label="Avisos en este dispositivo" onChange={(v) => { if (v && push === 'off') turnOnPush() }} />} />}
           {push && push !== 'on' && push !== 'off' && <Row icon={I.bell} label="Avisos" hint={pushHint} />}
           <Row icon={I.globe} label="Idioma" right={<span className="flex items-center gap-2 text-[14px] text-[#8E8E93]">Español <Chev /></span>} onClick={() => setSheet('idioma')} />
           {installable && <Row icon={I.download} label="Instalar la app" hint="Ábrela desde tu pantalla de inicio" onClick={() => installApp().then((ok) => ok && showToast('Instalada'))} />}

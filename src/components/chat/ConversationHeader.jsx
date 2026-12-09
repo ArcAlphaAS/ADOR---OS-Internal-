@@ -1,3 +1,4 @@
+import BellToggle from '../common/BellToggle'
 import { useRef } from 'react'
 import { conversationKind, isPrivate, membersOf, userLabel, groupLabel, presenceOf } from '../../lib/chat'
 import { LockIcon, InfoIcon, PhoneIcon, SearchIcon, UsersIcon } from '../icons'
@@ -100,7 +101,7 @@ function SearchButton({ active, onClick }) {
   )
 }
 
-export default function ConversationHeader({ onBack, selected, conversation, dmUser, dmEntry, dmPresence, users, currentUid, infoOpen, profileOpen, onToggleInfo, onToggleProfile, openCall, onCall, callBusy, searching, onToggleSearch }) {
+export default function ConversationHeader({ onBack, selected, conversation, dmUser, dmEntry, dmPresence, users, currentUid, infoOpen, profileOpen, onToggleInfo, onToggleProfile, openCall, onCall, callBusy, searching, onToggleSearch, muted = false, onToggleMute }) {
   const phone = usePhone()
   if (selected.type === 'dm') {
     const presence = presenceOf(dmPresence)
@@ -128,6 +129,11 @@ export default function ConversationHeader({ onBack, selected, conversation, dmU
           </div>
         </button>
         <div className="flex flex-shrink-0 items-center gap-1">
+          {onToggleMute && (
+            <span className="mr-1 hidden md:inline-flex">
+              <BellToggle size="sm" radius={18} waves={false} badge={false} pressed={!muted} offLabel="Silenciado" onLabel="Avisos" label="Avisos de esta conversación" onChange={() => onToggleMute()} />
+            </span>
+          )}
           <span className="hidden md:inline-flex">
             <SearchButton active={searching} onClick={onToggleSearch} />
           </span>
@@ -168,6 +174,11 @@ export default function ConversationHeader({ onBack, selected, conversation, dmU
         </p>
       </div>
       <div className="flex flex-shrink-0 items-center gap-1">
+        {onToggleMute && (
+          <span className="mr-1 hidden md:inline-flex">
+            <BellToggle size="sm" radius={18} waves={false} badge={false} pressed={!muted} offLabel="Silenciado" onLabel="Avisos" label="Avisos de esta conversación" onChange={() => onToggleMute()} />
+          </span>
+        )}
         <span className="hidden md:inline-flex">
           <SearchButton active={searching} onClick={onToggleSearch} />
         </span>

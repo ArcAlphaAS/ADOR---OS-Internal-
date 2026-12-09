@@ -348,6 +348,22 @@ export default function TopBar({
   // Instagram: solo lo que te lleva a algo (chat, tareas, anuncios, comunidad),
   // no los recordatorios diarios de fechas. Instalada, iOS 16.4+ / Android.
   const badgeCount = inbox.filter((n) => n.onClick).length
+  // La campana se menea un instante cuando llega un aviso nuevo (no con los que ya estaban al
+  // cargar la app: se espera unos segundos a que lleguen los datos).
+  const bellGlyph = useRef(null)
+  const bellMountedAt = useRef(Date.now())
+  const prevInbox = useRef(inbox.length)
+  useEffect(() => {
+    const was = prevInbox.current
+    prevInbox.current = inbox.length
+    const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (inbox.length > was && Date.now() - bellMountedAt.current > 6000 && !reduce) {
+      bellGlyph.current?.animate?.(
+        [{ transform: 'rotate(0deg)' }, { transform: 'rotate(15deg)' }, { transform: 'rotate(-12deg)' }, { transform: 'rotate(7deg)' }, { transform: 'rotate(-3deg)' }, { transform: 'rotate(0deg)' }],
+        { duration: 640, easing: 'ease-in-out' }
+      )
+    }
+  }, [inbox.length])
   useEffect(() => {
     if (!('setAppBadge' in navigator) || user?.uid === 'preview') return
     const set = badgeCount > 0 ? navigator.setAppBadge(badgeCount) : navigator.clearAppBadge()
@@ -458,7 +474,7 @@ export default function TopBar({
             onClick={toggleNotif}
             className="relative flex h-8 w-8 items-center justify-center rounded-full text-[#888888] transition-colors duration-150 hover:bg-white/[0.06] hover:text-[#F5F5F5]"
           >
-            <BellIcon size={18} />
+            <span ref={bellGlyph} className="inline-flex" style={{ transformOrigin: '50% 16%' }}><BellIcon size={18} /></span>
             {hasUnreadNotifications && (
               <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-[#E05252]" />
             )}

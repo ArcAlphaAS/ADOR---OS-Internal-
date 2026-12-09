@@ -839,6 +839,8 @@ export default function ChatModule({ user, focus, onFocusHandled, onNavigate, sc
               callBusy={callBusy}
               searching={searchQuery !== null}
               onToggleSearch={() => setSearchQuery((q) => (q === null ? '' : null))}
+              muted={isMuted(activeConversationId)}
+              onToggleMute={() => withTimeout(setChatMuted(user.uid, activeConversationId, !isMuted(activeConversationId))).catch(fail('silenciar'))}
             />
             <ConvTabs tab={convTab} onTab={setConvTab} fileCount={(() => { const sh = sharedInConversation(messages); return sh.files.length + sh.links.length })()} pinCount={pinnedList.length} />
             {pinnedList.length > 0 && convTab === 'msgs' && (
