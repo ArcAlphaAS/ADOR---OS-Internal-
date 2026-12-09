@@ -6,6 +6,7 @@ import Avatar from './Avatar'
 import { useUserPhoto } from '../../hooks/useUserPhoto'
 import { SPRING } from '../../lib/motion'
 import { useEscape } from '../../hooks/useEscape'
+import FaceLockToggle from '../common/FaceLockToggle'
 import VoiceQualityPicker from '../common/VoiceQualityPicker'
 import { IDLE_KEY, IDLE_OPTIONS, readIdlePref } from '../../hooks/useIdleLock'
 
@@ -124,6 +125,7 @@ export default function SettingsModal({ user, onClose, onResetPassword, onShowOn
             </Section>
 
             <Section title="Pantalla de reposo">
+              <div className="mb-3"><FaceLockToggle user={user} /></div>
               <IdlePicker />
             </Section>
 

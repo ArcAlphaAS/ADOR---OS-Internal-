@@ -2,6 +2,7 @@ import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CloseIcon } from '../icons'
 import { useEscape } from '../../hooks/useEscape'
+import { swipeToClose } from '../../lib/motion'
 
 const SECTIONS = [
   { key: 'finanzas', label: 'Finanzas' },
@@ -31,15 +32,24 @@ export default function WeeklySummaryPanel({ summary, onClose }) {
         onClick={onClose}
       />
       <motion.div
-        initial={{ x: 480, opacity: 0 }}
+        initial={{ x: '100%', opacity: 0 }}
         animate={{ x: 0, opacity: 1 }}
-        exit={{ x: 480, opacity: 0 }}
+        exit={{ x: '100%', opacity: 0 }}
         transition={{ duration: 0.35, ease: 'easeOut' }}
-        className="fixed right-0 top-0 z-50 h-full w-[480px]"
+        // Teléfono: pantalla completa (antes medía 480 px y se salía de un iPhone de 430), con
+        // "Atrás" arriba y deslizar desde el borde para volver.
+        className="fixed right-0 top-0 z-50 h-full w-full md:w-[480px]"
         onClick={(e) => e.stopPropagation()}
+        {...swipeToClose('x', onClose)}
       >
-        <div className="ador-modal-surface ador-grain flex h-full flex-col">
-          <div className="flex items-start justify-between px-7 pt-7">
+        <div className="ador-modal-surface ador-grain flex h-full flex-col max-md:pb-[var(--sab)]">
+          <div className="flex-shrink-0 px-2 pb-1 pt-[calc(env(safe-area-inset-top)+4px)] md:hidden">
+            <button type="button" onClick={onClose} aria-label="Atrás" className="flex min-h-[44px] items-center gap-0.5 rounded-full pl-1 pr-3 text-[17px] text-[#F4EEE2] active:opacity-60">
+              <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10 2 2 10l8 8" /></svg>
+              Atrás
+            </button>
+          </div>
+          <div className="flex items-start justify-between px-7 pt-7 max-md:px-5 max-md:pt-2">
             <div>
               <span
                 className="font-medium text-[#F4EEE2]"
@@ -52,19 +62,19 @@ export default function WeeklySummaryPanel({ summary, onClose }) {
             <button
               type="button"
               onClick={onClose}
-              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[#888888] hover:bg-white/[0.08] hover:text-[#F5F5F5]"
+              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[#888888] hover:bg-white/[0.08] hover:text-[#F5F5F5] max-md:hidden"
             >
               <CloseIcon size={16} />
             </button>
           </div>
 
-          <p className="mx-7 mt-4 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-[13px] text-[#F5F5F5]">
+          <p className="mx-7 mt-4 max-md:mx-5 rounded-xl border border-white/[0.08] bg-white/[0.03] px-4 py-3 text-[13px] text-[#F5F5F5]">
             {summary.tldr}
           </p>
 
-          <div className="mx-7 mt-5 h-px bg-white/[0.06]" />
+          <div className="mx-7 mt-5 h-px bg-white/[0.06] max-md:mx-5" />
 
-          <div className="flex-1 overflow-y-auto px-7 py-6">
+          <div className="flex-1 overflow-y-auto px-7 py-6 max-md:px-5">
             {summary.birthdaysThisWeek.length > 0 && (
               <div className="mb-6 flex items-center gap-2 rounded-xl border border-[#B8860B]/25 bg-[#B8860B]/[0.08] px-4 py-3">
                 <span className="text-[13px] text-[#F5F5F5]">

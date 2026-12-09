@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, u
 import usePhone from '../hooks/usePhone'
 import { useWelcomeBrief } from '../hooks/useWelcomeBrief'
 import { haptic } from '../lib/haptics'
+import { faceLockOn, verifyFaceLock } from '../lib/faceLock'
 import { useChatUnreadCount } from '../hooks/useChatNotifications'
 import { useUserPhoto } from '../hooks/useUserPhoto'
 import Avatar from './shell/Avatar'
@@ -84,6 +85,7 @@ function Clock({ now, phone, still }) {
   const size = phone ? 'min(46vw, 240px)' : 'clamp(100px, 15vw, 196px)'
   const common = {
     fontSize: size,
+    fontWeight: 500, // fijo: animar el grosor obligaba a redibujar el reloj en cada cuadro
     letterSpacing: '-0.035em',
     lineHeight: phone ? 0.84 : 1,
     fontFamily: "'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Inter', sans-serif",
@@ -120,7 +122,7 @@ function Clock({ now, phone, still }) {
   )
 }
 
-export default function WelcomeScreen({ uid, name = 'Ángel', isReturning = false, overlay = false, leftAt = null, onDismiss }) {
+export default function WelcomeScreen({ uid, name = 'Ángel', isReturning = false, overlay = false, leftAt = null, onDismiss, onSignOut }) {
   const phone = usePhone()
   const reduce = useReducedMotion()
   const [now, setNow] = useState(() => new Date())
@@ -141,8 +143,24 @@ export default function WelcomeScreen({ uid, name = 'Ángel', isReturning = fals
     return () => clearTimeout(t)
   }, [])
 
-  const dismiss = () => {
-    if (finished.current) return
+  const verifying = useRef(false)
+  const [faceMsg, setFaceMsg] = useState('')
+  const [faceFails, setFaceFails] = useState(0)
+  const dismiss = async () => {
+    if (finished.current || verifying.current) return
+    // Tras una ausencia, si activaste Face ID, se pide antes de volver a la app.
+    if (overlay && faceLockOn(uid)) {
+      verifying.current = true
+      setFaceMsg('Verificando con Face ID…')
+      const ok = await verifyFaceLock(uid)
+      verifying.current = false
+      if (!ok) {
+        setFaceMsg('No se pudo verificar. Toca para reintentar.')
+        setFaceFails((n) => n + 1)
+        return
+      }
+      setFaceMsg('')
+    }
     haptic('success')
     setDismissing(true)
   }
@@ -152,10 +170,14 @@ export default function WelcomeScreen({ uid, name = 'Ángel', isReturning = fals
       if (e.metaKey || e.ctrlKey || e.altKey || e.key === 'Shift' || e.key === 'Meta' || e.key === 'Control' || e.key === 'Alt') return
       dismiss()
     }
-    window.addEventListener('click', dismiss)
+    const onClick = (e) => {
+      if (e.target?.closest?.('[data-no-dismiss]')) return
+      dismiss()
+    }
+    window.addEventListener('click', onClick)
     window.addEventListener('keydown', onKey)
     return () => {
-      window.removeEventListener('click', dismiss)
+      window.removeEventListener('click', onClick)
       window.removeEventListener('keydown', onKey)
     }
   }, [])
@@ -372,6 +394,12 @@ export default function WelcomeScreen({ uid, name = 'Ángel', isReturning = fals
               para entrar
             </p>
           </div>
+        )}
+        {faceMsg && <p className="text-[12.5px] text-white/70">{faceMsg}</p>}
+        {faceFails >= 2 && onSignOut && (
+          <button type="button" data-no-dismiss onClick={onSignOut} className="pointer-events-auto rounded-full bg-white/[0.1] px-4 py-2 text-[12.5px] text-white/80 active:opacity-60">
+            Cerrar sesión
+          </button>
         )}
       </motion.div>
     </motion.div>
