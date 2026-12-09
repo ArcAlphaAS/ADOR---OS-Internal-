@@ -82,9 +82,9 @@ function Chips({ options, value, onChange, label }) {
 
 // One property row, Linear/Notion style: icon + label on the left, the
 // control on the right. Hints live in the tooltip instead of long captions.
-function Prop({ icon: Icon, label, hint, children }) {
+function Prop({ icon: Icon, label, hint, children, full = false }) {
   return (
-    <div className="ador-prop grid grid-cols-[104px_1fr] items-start gap-3 border-t border-white/[0.06] px-4 py-2.5 first:border-t-0" title={hint}>
+    <div className={`${full ? 'is-full ' : ''}ador-prop grid grid-cols-[104px_1fr] items-start gap-3 border-t border-white/[0.06] px-4 py-2.5 first:border-t-0`} title={hint}>
       <span className="flex items-center gap-2.5 pt-1.5 text-[12.5px] text-[#9A9A9A]">
         <Icon size={14} />
         {label}
@@ -305,15 +305,31 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
         <div className="ador-modal-surface ador-grain flex h-full flex-col overflow-y-auto border-l border-white/[0.06] md:rounded-[26px] md:border md:border-white/[0.09]">
           {/* Sticky header: where this task lives, who else is looking, ‹ ›
               through the list, the ⋯ menu and close. */}
-          <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-[#0C0C0C]/90 px-6 py-3 backdrop-blur-md">
-            <span className="flex min-w-0 items-center gap-2 text-[12px] text-[#9A9A9A]">
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-[#0C0C0C]/90 px-6 py-3 backdrop-blur-md max-md:px-2 max-md:pb-1 max-md:pt-[calc(env(safe-area-inset-top)+6px)]">
+            <button type="button" onClick={onClose} aria-label="Atrás" className="flex min-h-[44px] items-center gap-0.5 rounded-full pl-1 pr-3 text-[17px] text-[#F4EEE2] active:opacity-60 md:hidden">
+              <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10 2 2 10l8 8" /></svg>
+              Atrás
+            </button>
+            <span className="flex min-w-0 items-center gap-2 text-[12px] text-[#9A9A9A] max-md:hidden">
               <span className="h-2 w-2 flex-shrink-0 rounded-full" style={{ background: accent }} />
               <span className="truncate">{workstream?.name || 'Sin proyecto'}</span>
               <span className="hidden flex-shrink-0 text-[#8A8A8A] sm:inline">· {workstream?.kind === 'intervencion' ? 'Intervención' : 'Proyecto'}</span>
             </span>
             <div className="relative flex flex-shrink-0 items-center gap-1">
               {real && (
-                <span className="mr-1">
+                <button
+                  type="button"
+                  aria-pressed={(task.followers || []).includes(actorUserId)}
+                  aria-label="Seguir esta tarea"
+                  onClick={() => setTaskFollowing(task.id, actorUserId, !(task.followers || []).includes(actorUserId)).catch(() => {})}
+                  className="flex h-11 w-11 items-center justify-center rounded-full active:opacity-60 md:hidden"
+                  style={{ color: (task.followers || []).includes(actorUserId) ? '#F4EEE2' : '#9A9A9A', background: (task.followers || []).includes(actorUserId) ? 'rgba(244,238,226,0.14)' : 'transparent' }}
+                >
+                  <BellIcon size={20} />
+                </button>
+              )}
+              {real && (
+                <span className="mr-1 max-md:hidden">
                   <BellToggle size="sm" radius={18} waves badge={false} pressed={(task.followers || []).includes(actorUserId)} offLabel="Seguir" onLabel="Siguiendo" label="Seguir esta tarea" onChange={(v) => setTaskFollowing(task.id, actorUserId, v).catch(() => {})} />
                 </span>
               )}
@@ -339,7 +355,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                   </button>
                 </span>
               )}
-              <button type="button" onClick={() => setMenuOpen((v) => !v)} className="flex h-8 w-8 items-center justify-center rounded-full text-[#888888] transition-colors hover:bg-white/[0.08] hover:text-[#F5F5F5]" title="Más opciones">
+              <button type="button" onClick={() => setMenuOpen((v) => !v)} className="flex h-8 w-8 items-center justify-center rounded-full text-[#888888] transition-colors hover:bg-white/[0.08] hover:text-[#F5F5F5] max-md:h-11 max-md:w-11 max-md:text-[#CFCFCF]" title="Más opciones">
                 <MoreIcon size={16} />
               </button>
               {menuOpen && (
@@ -361,13 +377,19 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                   </div>
                 </>
               )}
-              <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full text-[#888888] transition-colors hover:bg-white/[0.08] hover:text-[#F5F5F5]" title="Cerrar (Esc)">
+              <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full text-[#888888] transition-colors hover:bg-white/[0.08] hover:text-[#F5F5F5] max-md:hidden" title="Cerrar (Esc)">
                 <CloseIcon size={14} />
               </button>
             </div>
           </div>
 
-          <div className="flex flex-col px-6 pb-10">
+          <div className="flex flex-col px-6 pb-10 max-md:px-4 max-md:pb-[calc(40px+var(--sab))]">
+            {/* Teléfono: dónde vive la tarea (en escritorio va en la barra de arriba). */}
+            <p className="mb-1 flex items-center gap-2 text-[13px] text-[#9A9A9A] md:hidden">
+              <span className="h-2 w-2 flex-shrink-0 rounded-full" style={{ background: accent }} />
+              <span className="truncate">{workstream?.name || 'Sin proyecto'}</span>
+              <span className="flex-shrink-0 text-[#8A8A8A]">· {workstream?.kind === 'intervencion' ? 'Intervención' : 'Proyecto'}</span>
+            </p>
             {/* Title. The circle completes/reopens (its ring takes the
                 status colour); the chevron opens the full status menu. */}
             <div className="relative flex items-start gap-1 pt-2">
@@ -439,8 +461,8 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
 
             {/* Detalles */}
             <div className={tab === 'details' ? 'block' : 'hidden'}>
-              <div className="ador-props mt-3 rounded-[18px] bg-white/[0.035]">
-                <Prop icon={CheckCircleIcon} label="Estado">
+              <div className="ador-props mt-3 rounded-[18px] bg-white/[0.035] max-md:!mx-0">
+                <Prop icon={CheckCircleIcon} label="Estado" full>
                   <Chips label="Estado" options={STATUSES} value={task.status} onChange={(id) => applyUpdate({ status: id })} />
                 </Prop>
                 <Prop icon={FlagIcon} label="Prioridad">
@@ -452,8 +474,8 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                   </div>
                 </Prop>
               </div>
-              <div className="ador-props mt-3 rounded-[18px] bg-white/[0.035]">
-                <Prop icon={CalendarIcon} label="Fecha límite" hint="Es el plazo: decide cuándo aparece en Hoy y cuándo se marca atrasada.">
+              <div className="ador-props mt-3 rounded-[18px] bg-white/[0.035] max-md:!mx-0">
+                <Prop icon={CalendarIcon} label="Fecha límite" full hint="Es el plazo: decide cuándo aparece en Hoy y cuándo se marca atrasada.">
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-2">
                       <input type="date" value={dueValue} onChange={(e) => setDue(e.target.value ? new Date(`${e.target.value}T00:00:00`) : null)} className={dateClass} />
@@ -463,7 +485,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                         </span>
                       )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-1 px-1">
+                    <div className="flex flex-wrap items-center gap-1 px-1 max-md:gap-1.5 max-md:px-0">
                       {[
                         ['Hoy', () => plusDays(0)],
                         ['Mañana', () => plusDays(1)],
@@ -481,8 +503,8 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                     </div>
                   </div>
                 </Prop>
-                <Prop icon={BellIcon} label="Recordarme" hint="No cambia cuándo vence: solo cuándo vuelve a salir en «Para retomar» de Mis tareas y en la campana.">
-                  <div className="flex flex-wrap items-center gap-1 px-1">
+                <Prop icon={BellIcon} label="Recordarme" full hint="No cambia cuándo vence: solo cuándo vuelve a salir en «Para retomar» de Mis tareas y en la campana.">
+                  <div className="flex flex-wrap items-center gap-1 px-1 max-md:gap-1.5 max-md:px-0">
                     {task.remindAt && <span className="mr-1 text-[12px] font-medium text-[#E8C15A]">{remindLabel(task)}</span>}
                     {REMIND_OPTIONS.map((o) => (
                       <button key={o.days} type="button" onClick={() => applyUpdate({ remindAt: remindDate(o.days) })} className="rounded-md bg-white/[0.06] px-2 py-[3px] text-[11.5px] text-[#B0B0B0] transition-colors hover:bg-white/[0.12] hover:text-[#F5F5F5]">
@@ -495,7 +517,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                     )}
                   </div>
                 </Prop>
-                <Prop icon={TimelineIcon} label="Timeline" hint="Es el tramo de trabajo: se dibuja como barra en la vista Timeline.">
+                <Prop icon={TimelineIcon} label="Timeline" full hint="Es el tramo de trabajo: se dibuja como barra en la vista Timeline.">
                   <div className="flex items-center gap-1">
                     <input type="date" value={startValue} onChange={(e) => applyUpdate({ startDate: e.target.value ? new Date(`${e.target.value}T00:00:00`) : null })} className={dateClass} />
                     <span className="text-[#8A8A8A]">→</span>
@@ -503,7 +525,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                   </div>
                 </Prop>
               </div>
-              <div className="ador-props mt-3 rounded-[18px] bg-white/[0.035]">
+              <div className="ador-props mt-3 rounded-[18px] bg-white/[0.035] max-md:!mx-0">
                 <Prop icon={TargetIcon} label="Objetivo" hint="Conecta esta tarea al Objetivo del trimestre que está empujando.">
                   <select value={task.objetivoId || ''} onChange={(e) => applyUpdate({ objetivoId: e.target.value || null })} className={`${fieldClass} max-w-full`} style={task.objetivoId ? undefined : { color: '#8A8A8A' }}>
                     <option value="">Ninguno</option>
@@ -524,7 +546,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                     ))}
                   </select>
                 </Prop>
-                <Prop icon={LockIcon} label="Depende de" hint="Esta tarea espera a las de aquí. En Timeline se dibuja una flecha, en rojo si empieza antes de que termine la previa.">
+                <Prop icon={LockIcon} label="Depende de" full hint="Esta tarea espera a las de aquí. En Timeline se dibuja una flecha, en rojo si empieza antes de que termine la previa.">
                   <div className="flex flex-col gap-1.5">
                     {blockers.length > 0 && (
                       <div className="flex flex-wrap gap-1.5 px-1">

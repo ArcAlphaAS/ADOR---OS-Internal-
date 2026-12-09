@@ -902,6 +902,11 @@ html.light .ador-glass :is([class~='bg-white/[0.04]'], [class~='bg-white/[0.045]
   .ador-props .ador-prop > div { display: flex; justify-content: flex-end; text-align: right; min-width: 0; flex: 0 1 auto; }
   .ador-props .ador-prop input[type='date'],
   .ador-props .ador-prop select { text-align: right; background: transparent; }
+  /* Controles largos (estado, fechas, dependencias): el nombre arriba y el control debajo, a todo el
+     ancho y alineado a la izquierda, en vez de apretarse a la derecha de la etiqueta. */
+  .ador-props .ador-prop.is-full > div { flex: 1 1 100%; justify-content: flex-start; text-align: left; }
+  .ador-props .ador-prop.is-full > div > * { max-width: 100%; }
+  .ador-props .ador-prop.is-full input[type='date'], .ador-props .ador-prop.is-full select { text-align: left; }
 }
 
 
