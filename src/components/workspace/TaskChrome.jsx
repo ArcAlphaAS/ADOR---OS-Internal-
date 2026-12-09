@@ -1,3 +1,4 @@
+import { BranchGroup, BranchRow } from '../common/BranchTree'
 import { useEffect, useRef, useState } from 'react'
 import { updateTask } from '../../lib/firestore'
 import { withTimeout } from '../../lib/workspace'
@@ -110,10 +111,14 @@ export function SubtasksBlock({ task, embedded = false, focusKey = 0 }) {
     save([...subtasks, { id: Math.random().toString(36).slice(2, 10), title, done: false, startDate: null, dueDate: null }])
   }
 
+  // Las subtareas cuelgan de la tarea como ramas. La línea de acento baja hasta la última
+  // completada: de un vistazo se ve cuánto avanzó el árbol.
+  const lastDone = subtasks.reduce((n, x, i) => (x.done ? i : n), -1)
   return (
-    <div className={embedded ? 'flex flex-col gap-1' : 'mb-1 ml-9 mr-2 flex flex-col gap-0.5 border-l border-white/[0.08] pb-2 pl-3'} onClick={(e) => e.stopPropagation()}>
-      {subtasks.map((s) => (
-        <div key={s.id}>
+    <div className={embedded ? '' : 'mb-1 ml-7 mr-2 pb-1'} onClick={(e) => e.stopPropagation()}>
+    <BranchGroup fold={false} indent={22} trunk={8}>
+      {subtasks.map((s, i) => (
+        <BranchRow key={s.id} mid={14} active={s.done} reached={i <= lastDone}>
         <div className="group/sub flex items-center gap-2 rounded-md px-1 py-1 hover:bg-white/[0.035]">
           <button
             type="button"
@@ -165,8 +170,9 @@ export function SubtasksBlock({ task, embedded = false, focusKey = 0 }) {
             )}
           </div>
         )}
-        </div>
+        </BranchRow>
       ))}
+      <BranchRow mid={14}>
       <div className="flex items-center gap-2 px-1 py-1">
         <span className="flex h-[15px] w-[15px] flex-shrink-0 items-center justify-center text-[#8A8A8A]">
           <PlusIcon size={11} />
@@ -180,6 +186,8 @@ export function SubtasksBlock({ task, embedded = false, focusKey = 0 }) {
           className="min-w-0 flex-1 bg-transparent text-[13px] text-[#F5F5F5] outline-none placeholder:text-[#8A8A8A]"
         />
       </div>
+      </BranchRow>
+    </BranchGroup>
     </div>
   )
 }

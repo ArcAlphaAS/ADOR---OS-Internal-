@@ -1,0 +1,80 @@
+/* Árbol con ramas (adaptado de React Bits "BranchedMenu"): un tronco con ramas curvas hacia cada
+   fila, y una línea de acento que baja hasta la fila elegida. Se dibuja con CSS (no con un SVG de
+   alto fijo) para que las filas puedan tener la altura que necesiten: una subtarea con su editor
+   de fechas abierto, una intervención con dos líneas, etc. La rama sale siempre de la primera
+   línea de la fila (`--bt-mid`).
+   Reglas de uso: sin `gap` entre filas (el tronco es continuo), y cada fila declara su `mid`. */
+.bt-group {
+  --bt-line: rgba(255, 255, 255, 0.16);
+  --bt-accent: #f4eee2;
+  --bt-indent: 22px;
+  --bt-trunk: 8px;
+  --bt-mid: 16px;
+  --bt-r: 8px;
+  --bt-w: 1.5px;
+  --bt-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 2px 0 2px var(--bt-indent);
+}
+
+.bt-row {
+  position: relative;
+}
+
+/* Tramo del tronco que pasa por esta fila (se solapa 1 px con la siguiente: sin costuras). */
+.bt-row::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--bt-trunk) - var(--bt-indent));
+  top: 0;
+  bottom: -1px;
+  width: var(--bt-w);
+  border-radius: 1px;
+  background: var(--bt-line);
+  transition: background-color 260ms var(--bt-ease);
+}
+.bt-row:first-child::before { top: -2px; }
+.bt-row:last-child::before {
+  bottom: auto;
+  height: calc(var(--bt-mid) - var(--bt-r) + 1px);
+}
+.bt-row:first-child:last-child::before { height: calc(var(--bt-mid) - var(--bt-r) + 3px); }
+
+/* La rama curva hasta la fila. */
+.bt-row::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--bt-trunk) - var(--bt-indent));
+  top: calc(var(--bt-mid) - var(--bt-r));
+  width: calc(var(--bt-indent) - var(--bt-trunk) - 5px);
+  height: var(--bt-r);
+  box-sizing: border-box;
+  border-left: var(--bt-w) solid var(--bt-line);
+  border-bottom: var(--bt-w) solid var(--bt-line);
+  border-bottom-left-radius: var(--bt-r);
+  pointer-events: none;
+  transition: border-color 260ms var(--bt-ease);
+}
+
+/* Línea de acento: el tronco llega (reached) y la rama se enciende (active). */
+.bt-row[data-reached]::before { background: var(--bt-accent); }
+.bt-row[data-active]::after { border-color: var(--bt-accent); }
+
+/* Pliegue de una sección. */
+.bt-fold {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 300ms var(--bt-ease);
+}
+.bt-fold[data-open] { grid-template-rows: 1fr; }
+.bt-fold-in { min-height: 0; overflow: hidden; }
+.bt-fold:not([data-open]) .bt-fold-in { visibility: hidden; transition: visibility 0s 300ms; }
+
+.bt-chev { transition: transform 220ms var(--bt-ease); }
+.bt-head[data-open] .bt-chev { transform: rotate(90deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  .bt-fold, .bt-chev, .bt-row::before, .bt-row::after { transition: none; }
+}

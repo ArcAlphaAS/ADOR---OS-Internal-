@@ -19,6 +19,7 @@ import { statusMeta, groupByArea, areaCounts, isDirectorioAdmin, STATUSES, missi
 import { dmIdFor } from '../../lib/firestore'
 import { withTimeout } from '../../lib/workspace'
 import PersonCard from './PersonCard'
+import { BranchGroup, BranchRow, BranchHead, BranchChevron, visibleRows } from '../common/BranchTree'
 import PersonDetailPanel from './PersonDetailPanel'
 import AddPersonModal from './AddPersonModal'
 import CellPopover from '../workspace/CellPopover'
@@ -548,8 +549,60 @@ function RolesTab({ people }) {
   )
 }
 
-function DefaultSidebar({ people, teams }) {
+// Áreas y equipos como árbol: cada grupo se pliega y trae a su gente (se ven 5 y "Ver N más", para
+// que no se alargue). Tocar a alguien abre su ficha. El primer grupo empieza abierto.
+function PeopleTree({ groups, onOpen }) {
+  const [open, setOpen] = useState(() => new Set(groups.length ? [groups[0].key] : []))
+  const [more, setMore] = useState(() => new Set())
+  const touched = useRef(false)
+  // Si los datos llegan después de abrir la página, el primer grupo se abre igual (salvo que ya hayas tocado algo).
+  useEffect(() => {
+    if (!touched.current && groups.length && open.size === 0) setOpen(new Set([groups[0].key]))
+  }, [groups.length]) // eslint-disable-line react-hooks/exhaustive-deps
+  const flip = (set, key) => { touched.current = true; const n = new Set(set); if (n.has(key)) n.delete(key); else n.add(key); return n }
+  return (
+    <div className="flex flex-col">
+      {groups.map((g) => {
+        const isOpen = open.has(g.key)
+        const shown = visibleRows(g.people, 5, more.has(g.key))
+        return (
+          <div key={g.key} className="border-t border-white/[0.05] first:border-0">
+            <BranchHead open={isOpen} onClick={() => setOpen((o) => flip(o, g.key))} className="flex w-full items-center gap-2 py-2 text-left text-[#888888] transition-colors hover:text-[#F5F5F5]">
+              <BranchChevron size={9} />
+              <span className="min-w-0 flex-1 truncate text-[12.5px]">{g.label}</span>
+              <span className="text-[11px] text-[#8A8A8A]">{g.people.length}</span>
+            </BranchHead>
+            <BranchGroup open={isOpen} indent={26} trunk={4}>
+              {shown.map((p) => (
+                <BranchRow key={p.id} mid={15}>
+                  <button type="button" onClick={(e) => onOpen(p, e.currentTarget.getBoundingClientRect())} className="flex w-full items-center gap-2 rounded-lg py-1 pl-1.5 pr-1 text-left transition-colors hover:bg-white/[0.05]">
+                    <Avatar photoURL={p.photoDataUrl} displayName={p.name} size={22} />
+                    <span className="min-w-0 flex-1 truncate text-[12.5px] text-[#D8D8D8]">{p.name}</span>
+                  </button>
+                </BranchRow>
+              ))}
+              {g.people.length > 6 && (
+                <BranchRow mid={14}>
+                  <button type="button" onClick={() => setMore((m) => flip(m, g.key))} className="w-full rounded-lg py-1 pl-1.5 text-left text-[12px] text-[#8A8A8A] transition-colors hover:text-[#F5F5F5]">
+                    {more.has(g.key) ? 'Ver menos' : `Ver ${g.people.length - 5} más`}
+                  </button>
+                </BranchRow>
+              )}
+            </BranchGroup>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function DefaultSidebar({ people, teams, onOpenPerson }) {
   const counts = areaCounts(people)
+  const areaGroups = [
+    ...(people.some((p) => p.isDirectivo) ? [{ key: 'a:Dirección', label: 'Dirección', people: people.filter((p) => p.isDirectivo) }] : []),
+    ...groupByArea(people.filter((p) => !p.isDirectivo)).sort((a, b) => b.members.length - a.members.length).map(({ area, members }) => ({ key: `a:${area}`, label: area, people: members })),
+  ]
+  const teamGroups = teams.map((t) => ({ key: `t:${t.id}`, label: t.name, people: (t.memberIds || []).map((id) => people.find((p) => p.id === id)).filter(Boolean) }))
   const soon = upcomingDates(people, 30).slice(0, 4)
   return (
     <div className="flex flex-col gap-4">
@@ -583,12 +636,7 @@ function DefaultSidebar({ people, teams }) {
         {counts.length === 0 ? (
           <EmptyState compact title="Sin datos todavía" hint="Se llena al añadir personas al directorio." />
         ) : (
-          counts.map(({ area, count }) => (
-            <div key={area} className="flex items-center justify-between border-t border-white/[0.05] py-2 first:border-0">
-              <span className="text-[12.5px] text-[#888888]">{area}</span>
-              <span className="text-[11px] text-[#8A8A8A]">{count} miembros</span>
-            </div>
-          ))
+          <PeopleTree groups={areaGroups} onOpen={onOpenPerson} />
         )}
       </div>
 
@@ -600,12 +648,7 @@ function DefaultSidebar({ people, teams }) {
         {teams.length === 0 ? (
           <p className="py-2 text-[12px] text-[#8A8A8A]">Aún no hay equipos creados</p>
         ) : (
-          teams.map((t) => (
-            <div key={t.id} className="flex items-center justify-between border-t border-white/[0.05] py-2 first:border-0">
-              <span className="text-[12.5px] text-[#888888]">{t.name}</span>
-              <span className="text-[11px] text-[#8A8A8A]">{(t.memberIds || []).length} miembros</span>
-            </div>
-          ))
+          <PeopleTree groups={teamGroups} onOpen={onOpenPerson} />
         )}
       </div>
 
@@ -793,7 +836,7 @@ export default function DirectorioModule({ user, focus, onFocusHandled, onNaviga
               onEdit={isAdmin ? () => setModalPerson(selectedPerson) : null}
             />
           ) : (
-            <DefaultSidebar people={people} teams={teams} />
+            <DefaultSidebar people={people} teams={teams} onOpenPerson={(p, rect) => { setSelectedPersonId(p.id); setPersonOrigin(rect || null) }} />
           )}
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { BranchGroup, BranchRow, BranchHead, BranchChevron } from '../common/BranchTree'
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import {
@@ -405,6 +406,9 @@ function TemplateTab({ user }) {
   const [layers, setLayers] = useState(null) // { '1': [{id,title,priority}], … }
   const [saved, setSaved] = useState(null)
   const [saving, setSaving] = useState(false)
+  // Las 7 capas se pliegan: al entrar solo está abierta la primera que tiene tareas, así la página
+  // no se alarga con la plantilla completa.
+  const [openLayers, setOpenLayers] = useState(null)
 
   useEffect(() => subscribeInterventionTemplate((t) => {
     setSaved(JSON.stringify(t?.layers || {}))
@@ -416,6 +420,9 @@ function TemplateTab({ user }) {
   const list = (i) => layers[String(i + 1)] || []
   const setList = (i, next) => setLayers((l) => ({ ...l, [String(i + 1)]: next }))
   const total = LAYERS.reduce((n, _, i) => n + list(i).filter((t) => t.title.trim()).length, 0)
+  const firstWithTasks = Math.max(0, LAYERS.findIndex((_, i) => list(i).length > 0))
+  const openSet = openLayers ?? new Set([firstWithTasks])
+  const toggleLayer = (i) => setOpenLayers((cur) => { const n = new Set(cur ?? [firstWithTasks]); if (n.has(i)) n.delete(i); else n.add(i); return n })
 
   const save = async () => {
     setSaving(true)
@@ -444,42 +451,58 @@ function TemplateTab({ user }) {
         </p>
       </div>
 
+      <div className="-mb-2 flex justify-end px-1">
+        <button type="button" onClick={() => setOpenLayers(openSet.size === LAYERS.length ? new Set() : new Set(LAYERS.map((_, k) => k)))} className="text-[12.5px] text-[#8A8A8A] transition-colors hover:text-[#F5F5F5]">
+          {openSet.size === LAYERS.length ? 'Plegar todas' : 'Desplegar todas'}
+        </button>
+      </div>
+
       {LAYERS.map((name, i) => {
         const span = layerWeekSpan(i + 1, 8)
+        const isOpen = openSet.has(i)
+        const n = list(i).filter((t) => t.title.trim()).length
         return (
           <div key={name} className={card}>
-            <div className="flex flex-wrap items-baseline gap-x-3">
+            <BranchHead open={isOpen} onClick={() => toggleLayer(i)} className="flex w-full flex-wrap items-center gap-x-3 gap-y-0.5 text-left">
               <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2C2C2E] text-[11px] font-semibold text-[#F5F5F5]">{i + 1}</span>
-              <h4 className="text-[14px] font-semibold text-[#F5F5F5]">{name}</h4>
+              <span className="text-[14px] font-semibold text-[#F5F5F5]">{name}</span>
               {span && <span className="text-[11.5px] text-[#8A8A8A]">{span.startWeek === span.endWeek ? `Semana ${span.startWeek}` : `Semanas ${span.startWeek}–${span.endWeek}`} de 8</span>}
-            </div>
-            <div className="mt-3 flex flex-col gap-1.5">
+              <span className="ml-auto flex items-center gap-2 text-[11.5px] text-[#8A8A8A]">
+                {n > 0 ? `${n} ${n === 1 ? 'tarea' : 'tareas'}` : 'Sin tareas'}
+                <BranchChevron size={11} />
+              </span>
+            </BranchHead>
+            <BranchGroup open={isOpen} indent={34} trunk={12} className="mt-1">
               {list(i).map((t, j) => (
-                <div key={t.id} className="flex items-center gap-2">
-                  <input
-                    value={t.title}
-                    onChange={(e) => setList(i, list(i).map((x, k) => (k === j ? { ...x, title: e.target.value } : x)))}
-                    placeholder="Título de la tarea"
-                    className={inputClass}
-                  />
-                  <select
-                    value={t.priority || 'media'}
-                    onChange={(e) => setList(i, list(i).map((x, k) => (k === j ? { ...x, priority: e.target.value } : x)))}
-                    className="flex-shrink-0 rounded-xl border border-white/[0.08] bg-[#1A1A1A] px-2.5 py-2.5 text-[12.5px] text-[#F5F5F5] outline-none"
-                  >
-                    {PRIORITIES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-                  </select>
-                  <button type="button" onClick={() => setList(i, list(i).filter((_, k) => k !== j))} className="flex-shrink-0 px-2 text-[16px] text-[#8A8A8A] hover:text-[#EF5350]" title="Quitar tarea">×</button>
-                </div>
+                <BranchRow key={t.id} mid={20} className="py-[3px]">
+                  <div className="flex items-center gap-2">
+                    <input
+                      value={t.title}
+                      onChange={(e) => setList(i, list(i).map((x, k) => (k === j ? { ...x, title: e.target.value } : x)))}
+                      placeholder="Título de la tarea"
+                      className={inputClass}
+                    />
+                    <select
+                      value={t.priority || 'media'}
+                      onChange={(e) => setList(i, list(i).map((x, k) => (k === j ? { ...x, priority: e.target.value } : x)))}
+                      className="flex-shrink-0 rounded-xl border border-white/[0.08] bg-[#1A1A1A] px-2.5 py-2.5 text-[12.5px] text-[#F5F5F5] outline-none"
+                    >
+                      {PRIORITIES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+                    </select>
+                    <button type="button" onClick={() => setList(i, list(i).filter((_, k) => k !== j))} className="flex-shrink-0 px-2 text-[16px] text-[#8A8A8A] hover:text-[#EF5350]" title="Quitar tarea">×</button>
+                  </div>
+                </BranchRow>
               ))}
-              <button
-                type="button"
-                onClick={() => setList(i, [...list(i), { id: Math.random().toString(36).slice(2, 10), title: '', priority: 'media' }])}
-                className="mt-1 w-fit rounded-lg px-2.5 py-1.5 text-[12.5px] text-[#AAAAAA] hover:bg-white/[0.06] hover:text-[#F5F5F5]"
-              >
-                + Agregar tarea
-              </button>
-            </div>
+              <BranchRow mid={17} className="py-[3px]">
+                <button
+                  type="button"
+                  onClick={() => setList(i, [...list(i), { id: Math.random().toString(36).slice(2, 10), title: '', priority: 'media' }])}
+                  className="w-fit rounded-lg px-2.5 py-1.5 text-[12.5px] text-[#AAAAAA] hover:bg-white/[0.06] hover:text-[#F5F5F5]"
+                >
+                  + Agregar tarea
+                </button>
+              </BranchRow>
+            </BranchGroup>
           </div>
         )
       })}

@@ -1,3 +1,4 @@
+import { BranchGroup, BranchRow } from '../common/BranchTree'
 import CardSkeleton from '../common/CardSkeleton'
 import { useGrowFrom } from '../../hooks/useGrowFrom'
 import { useState, useEffect, useMemo, useRef } from 'react'
@@ -183,7 +184,7 @@ function NewSectionRow({ onCreate }) {
           e.stopPropagation()
           setOpen(true)
         }}
-        className="flex items-center gap-1.5 rounded-lg py-1.5 pl-4 pr-2 text-left text-[11.5px] text-[#8A8A8A] transition-colors duration-150 hover:text-[#888888]"
+        className="flex items-center gap-1.5 rounded-lg py-1.5 pl-2.5 pr-2 text-left text-[11.5px] text-[#8A8A8A] transition-colors duration-150 hover:text-[#F5F5F5]"
       >
         <PlusIcon size={10} /> Nueva sección
       </button>
@@ -191,7 +192,7 @@ function NewSectionRow({ onCreate }) {
   }
 
   return (
-    <div className="flex items-center gap-1.5 py-1 pl-4 pr-2">
+    <div className="flex items-center gap-1.5 py-1 pl-2.5 pr-2">
       <input
         autoFocus
         type="text"
@@ -217,7 +218,7 @@ function CountPill({ n }) {
   return n > 0 ? <span className="flex-shrink-0 rounded-md bg-white/[0.08] px-1.5 py-0.5 text-[11px] leading-none text-[#B5B5B5]">{n}</span> : null
 }
 
-function KnowledgeTree({ tree, search, onSearch, counts, subCounts, filter, onSelectAll, onSelectCategory, onSelectSubcategory, onSelectTag, tagList, total, isAdminUser, onCreateSection, dnd, dropKey }) {
+export function KnowledgeTree({ tree, search, onSearch, counts, subCounts, filter, onSelectAll, onSelectCategory, onSelectSubcategory, onSelectTag, tagList, total, isAdminUser, onCreateSection, dnd, dropKey }) {
   const [view, setView] = useState(filter.type === 'tag' ? 'tags' : 'folders')
   useEffect(() => { if (filter.type === 'tag') setView('tags') }, [filter])
   // Como Notas o Finder: las carpetas empiezan cerradas y solo se abre la que estás usando.
@@ -310,32 +311,40 @@ function KnowledgeTree({ tree, search, onSearch, counts, subCounts, filter, onSe
               <AnimatePresence initial={false}>
               {!isCollapsed && (
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ type: 'spring', stiffness: 320, damping: 34 }} className="overflow-hidden">
-                <div className="ml-[19px] flex flex-col pb-1 pt-0.5">
-                  {cat.subcategories.map((sub, si) => {
-                    const lastSub = si === cat.subcategories.length - 1 && !isAdminUser
-                    const Icon = subIcon(sub)
-                    const subActive = filter.type === 'subcategory' && filter.id === sub.id
-                    return (
-                      <button
-                        key={sub.id}
-                        type="button"
-                        {...(dnd ? dnd(`s:${sub.id}`, sub.id) : {})}
-                        onClick={() => onSelectSubcategory(sub.id)}
-                        className="relative ml-4 flex items-center justify-between gap-2 rounded-[9px] py-1.5 pl-2.5 pr-2 text-left text-[12.5px] transition-colors duration-150 hover:bg-white/[0.05]"
-                        style={{ color: subActive ? '#FFFFFF' : '#A0A0A5', background: dropKey === `s:${sub.id}` ? 'rgba(244,238,226,0.22)' : subActive ? 'rgba(255,255,255,0.1)' : 'transparent' }}
-                      >
-                        <span aria-hidden className="absolute -left-4 top-0 w-px bg-white/[0.12]" style={{ height: lastSub ? '50%' : '100%' }} />
-                        <span aria-hidden className="absolute -left-4 top-1/2 h-px w-3.5 bg-white/[0.12]" />
-                        <span className="flex min-w-0 items-center gap-1.5">
-                          <Icon size={12} className="flex-shrink-0" />
-                          <span className="truncate">{sub.label}</span>
-                        </span>
-                        <CountPill n={subCounts[sub.id] || 0} />
-                      </button>
-                    )
-                  })}
-                  {isAdminUser && <NewSectionRow onCreate={(name) => onCreateSection(cat.id, name)} />}
-                </div>
+                {(() => {
+                  const subs = cat.subcategories
+                  const activeIdx = filter.type === 'subcategory' ? subs.findIndex((x) => x.id === filter.id) : -1
+                  return (
+                    <BranchGroup fold={false} indent={24} trunk={8} className="ml-[23px] pb-1">
+                      {subs.map((sub, si) => {
+                        const Icon = subIcon(sub)
+                        const subActive = si === activeIdx
+                        return (
+                          <BranchRow key={sub.id} mid={15} active={subActive} reached={activeIdx >= 0 && si <= activeIdx}>
+                            <button
+                              type="button"
+                              {...(dnd ? dnd(`s:${sub.id}`, sub.id) : {})}
+                              onClick={() => onSelectSubcategory(sub.id)}
+                              className="flex w-full items-center justify-between gap-2 rounded-[9px] py-1.5 pl-2.5 pr-2 text-left text-[12.5px] transition-colors duration-150 hover:bg-white/[0.05]"
+                              style={{ color: subActive ? '#FFFFFF' : '#A0A0A5', background: dropKey === `s:${sub.id}` ? 'rgba(244,238,226,0.22)' : subActive ? 'rgba(255,255,255,0.1)' : 'transparent' }}
+                            >
+                              <span className="flex min-w-0 items-center gap-1.5">
+                                <Icon size={12} className="flex-shrink-0" />
+                                <span className="truncate">{sub.label}</span>
+                              </span>
+                              <CountPill n={subCounts[sub.id] || 0} />
+                            </button>
+                          </BranchRow>
+                        )
+                      })}
+                      {isAdminUser && (
+                        <BranchRow mid={15}>
+                          <NewSectionRow onCreate={(name) => onCreateSection(cat.id, name)} />
+                        </BranchRow>
+                      )}
+                    </BranchGroup>
+                  )
+                })()}
                 </motion.div>
               )}
               </AnimatePresence>

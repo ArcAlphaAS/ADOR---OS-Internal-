@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BranchGroup, BranchRow, BranchHead, BranchChevron, visibleRows } from '../common/BranchTree'
 import { UsersIcon, BriefcaseIcon } from '../icons'
 import ContextMenu from '../common/ContextMenu'
 import ConfirmDeleteModal from '../common/ConfirmDeleteModal'
@@ -92,6 +93,39 @@ function WorkloadPanel({ workload }) {
   )
 }
 
+// Una sección del árbol: cabecera que se pliega + filas con ramas. La línea de acento baja hasta
+// el proyecto elegido. Muestra 8 filas y "Ver N más" (el elegido siempre se ve).
+const LIMIT = 8
+function BranchSection({ label, open, onToggle, total, list, selectedId, more, onMore, renderRow, midOf, footer }) {
+  const selIdx = list.findIndex((w) => w.id === selectedId)
+  const expanded = more || selIdx >= LIMIT
+  const shown = visibleRows(list, LIMIT, expanded)
+  return (
+    <div className="flex flex-col">
+      <BranchHead open={open} onClick={onToggle} className="flex w-full items-center gap-1.5 rounded-lg px-3 py-1.5 text-left text-[#8E8E93] transition-colors duration-150 hover:text-[#F5F5F5]">
+        <BranchChevron />
+        <span className="text-[13px] font-semibold">{label}</span>
+        {total > 0 && <span className="ml-auto text-[12px] font-normal tabular-nums text-[#6E6E73]">{total}</span>}
+      </BranchHead>
+      <BranchGroup open={open} indent={34} trunk={17}>
+        {shown.map((w, i) => (
+          <BranchRow key={w.id} mid={midOf(w)} active={w.id === selectedId} reached={selIdx >= 0 && i <= selIdx}>
+            {renderRow(w, w.id === selectedId)}
+          </BranchRow>
+        ))}
+        {list.length > LIMIT + 1 && selIdx < LIMIT && (
+          <BranchRow mid={16}>
+            <button type="button" onClick={onMore} className="w-full rounded-[10px] px-3 py-1.5 text-left text-[12.5px] text-[#8E8E93] transition-colors hover:bg-white/[0.05] hover:text-[#F5F5F5]">
+              {more ? 'Ver menos' : `Ver ${list.length - LIMIT} más`}
+            </button>
+          </BranchRow>
+        )}
+        {footer}
+      </BranchGroup>
+    </div>
+  )
+}
+
 // Restructured 2026-09-16: "Hoy" moved out to its own tab (see
 // WorkspaceModule.jsx), so this sidebar now only scopes the team views
 // (Lista/Kanban/Timeline) — Personal (everything assigned to me, any
@@ -110,6 +144,17 @@ export default function WorkspaceSidebar({ canManage = false, taskCounts = {}, o
   const [renaming, setRenaming] = useState(null)
   const [deleting, setDeleting] = useState(null)
   const showToast = useToast()
+  // Las dos listas son un árbol que se pliega (se recuerda cómo lo dejaste) y no se alarga: hasta 8
+  // proyectos y "Ver N más"; el elegido nunca queda escondido.
+  const [closed, setClosed] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('ador_ws_branches') || '{}') } catch { return {} }
+  })
+  const [more, setMore] = useState({})
+  const toggleBranch = (k) => setClosed((c) => {
+    const n = { ...c, [k]: !c[k] }
+    try { localStorage.setItem('ador_ws_branches', JSON.stringify(n)) } catch { /* sin almacenamiento */ }
+    return n
+  })
   const intervenciones = workstreams.filter((w) => w.kind === 'intervencion')
   const proyectos = workstreams.filter((w) => w.kind === 'proyecto_interno')
   const totalOpen = Object.values(openCounts).reduce((n, v) => n + v, 0)
@@ -124,36 +169,53 @@ export default function WorkspaceSidebar({ canManage = false, taskCounts = {}, o
       </div>
 
       {intervenciones.length > 0 && (
-        <div className="flex flex-col gap-0.5">
-          <span className={sectionTitle}>Intervenciones</span>
-          {intervenciones.map((w) => (
+        <BranchSection
+          id="int"
+          label="Intervenciones"
+          open={!closed.int}
+          onToggle={() => toggleBranch('int')}
+          total={intervenciones.reduce((n, w) => n + (openCounts[w.id] || 0), 0)}
+          list={intervenciones}
+          selectedId={!personalActive && !onlyMine ? selectedId : null}
+          more={more.int}
+          onMore={() => setMore((m) => ({ ...m, int: !m.int }))}
+          renderRow={(w, active) => (
             <NavItem
-              key={w.id}
               label={w.name}
               sublabel={`Semana ${w.interventionWeek} de ${w.interventionTotalWeeks}`}
               count={openCounts[w.id]}
               accentColor="#F4EEE2"
-              active={!personalActive && !onlyMine && selectedId === w.id}
+              active={active}
               onClick={() => onSelect(w.id)}
             />
-          ))}
-        </div>
+          )}
+          midOf={() => 28}
+        />
       )}
 
-      <div className="flex flex-col gap-0.5">
-        <span className={sectionTitle}>Proyectos internos</span>
-        {proyectos.map((w) => (
-          <NavItem key={w.id} label={w.name} count={openCounts[w.id]} accentColor="#B8860B" active={!personalActive && !onlyMine && selectedId === w.id} onClick={() => onSelect(w.id)} {...bind(w)} />
-        ))}
-        <button
-          type="button"
-          onClick={onNewProyecto}
-          className="mt-1 flex items-center gap-3 rounded-[10px] px-3 py-2 text-left text-[14px] font-medium text-[#F4EEE2] transition-colors hover:bg-white/[0.05]"
-        >
-          <span className="flex h-[9px] w-[9px] items-center justify-center text-[15px] leading-none">+</span>
-          Nuevo proyecto
-        </button>
-      </div>
+      <BranchSection
+        id="proy"
+        label="Proyectos internos"
+        open={!closed.proy}
+        onToggle={() => toggleBranch('proy')}
+        total={proyectos.reduce((n, w) => n + (openCounts[w.id] || 0), 0)}
+        list={proyectos}
+        selectedId={!personalActive && !onlyMine ? selectedId : null}
+        more={more.proy}
+        onMore={() => setMore((m) => ({ ...m, proy: !m.proy }))}
+        renderRow={(w, active) => (
+          <NavItem label={w.name} count={openCounts[w.id]} accentColor="#B8860B" active={active} onClick={() => onSelect(w.id)} {...bind(w)} />
+        )}
+        midOf={() => 19}
+        footer={
+          <BranchRow mid={19}>
+            <button type="button" onClick={onNewProyecto} className="flex w-full items-center gap-3 rounded-[10px] px-3 py-2 text-left text-[14px] font-medium text-[#F4EEE2] transition-colors hover:bg-white/[0.05]">
+              <span className="flex h-[9px] w-[9px] items-center justify-center text-[15px] leading-none">+</span>
+              Nuevo proyecto
+            </button>
+          </BranchRow>
+        }
+      />
 
       {intervenciones.length === 0 && (
         <p className="px-3 text-[12px] leading-relaxed text-[#6E6E73]">Las intervenciones aparecen aquí solas cuando un SPC pasa a Intervención Activa en Clientes.</p>
