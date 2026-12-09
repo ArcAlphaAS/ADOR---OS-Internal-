@@ -4,6 +4,9 @@ import { registerUndo } from '../../lib/undo'
 import { restoreTask } from '../../lib/firestore'
 import { shareLink } from '../../lib/share'
 import { useEffect, useId, useRef, useState } from 'react'
+import usePhone from '../../hooks/usePhone'
+import { useSheetDrag } from '../../hooks/useSheetDrag'
+import { PhoneChips, StatusSheet, PrioritySheet, AssigneeSheet, DateSheet, RecurrenceSheet } from './TaskPhoneParts'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { applyTaskUpdate, deleteTask, subscribeTaskHistory, subscribeObjetivos, subscribeTaskViewers, pingTaskViewing, clearTaskViewing } from '../../lib/firestore'
@@ -118,6 +121,14 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
   const [history, setHistory] = useState([])
   const [objetivos, setObjetivos] = useState([])
   const [viewers, setViewers] = useState({})
+  // Teléfono: el panel es una hoja que sube desde abajo (se arrastra hacia abajo para cerrar), con
+  // píldoras arriba, hojas de opciones, "Más detalles" plegado y una barra de acción abajo.
+  const phone = usePhone()
+  const closeRef = useRef(null)
+  const sheet = useSheetDrag(() => closeRef.current?.(), phone)
+  const [picker, setPicker] = useState(null)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const [done, setDone] = useState(false)
 
   useEffect(() => {
     if (!task?.id) return
@@ -137,6 +148,9 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
     setMenuOpen(false)
     setStatusOpen(false)
     setConfirmingDelete(false)
+    setPicker(null)
+    setMoreOpen(false)
+    setDone(false)
   }, [task?.id, initialSection])
 
   // Auto-grow title and description.
@@ -249,6 +263,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
     flush()
     onCloseRaw()
   }
+  closeRef.current = onClose
   const go = (delta) => {
     if (!onSwitch || index === -1) return
     const target = siblings[index + delta]
@@ -288,27 +303,30 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
-        className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[6px]"
+        className="fixed inset-0 z-50"
         onClick={onClose}
-      />
+      >
+        {/* Al arrastrar la hoja hacia abajo, el fondo se aclara (solo en teléfono). */}
+        <motion.div className="absolute inset-0 bg-black/40 backdrop-blur-[6px]" style={phone ? { opacity: sheet.backdrop } : undefined} />
+      </motion.div>
       <motion.div
         key="task-panel"
-        initial={origin ? { ...origin, opacity: 0 } : { x: 520, opacity: 0 }}
-        animate={{ x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1 }}
-        exit={origin ? { ...origin, opacity: 0 } : { x: 520, opacity: 0 }}
-        transition={origin ? { ...SHEET, opacity: { duration: 0.16 } } : SHEET}
-        {...swipeToClose('x', onClose)}
-        className="fixed right-0 top-0 z-50 h-full w-[540px] max-w-full md:right-3 md:top-3 md:h-[calc(100%-24px)] md:rounded-[26px]"
-        style={{ boxShadow: '-40px 0 80px -30px rgba(0,0,0,0.7)', ...(origin ? { transformOrigin: '0 0' } : null) }}
+        initial={phone ? { y: '100%' } : origin ? { ...origin, opacity: 0 } : { x: 520, opacity: 0 }}
+        animate={phone ? { y: 0 } : { x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1 }}
+        exit={phone ? { y: '100%' } : origin ? { ...origin, opacity: 0 } : { x: 520, opacity: 0 }}
+        transition={origin && !phone ? { ...SHEET, opacity: { duration: 0.16 } } : SHEET}
+        className="fixed right-0 top-0 z-50 h-full w-[540px] max-w-full max-md:inset-x-0 max-md:bottom-0 max-md:top-[calc(env(safe-area-inset-top)+10px)] max-md:h-auto max-md:w-full md:right-3 md:top-3 md:h-[calc(100%-24px)] md:rounded-[26px]"
+        style={{ boxShadow: '-40px 0 80px -30px rgba(0,0,0,0.7)', ...(origin && !phone ? { transformOrigin: '0 0' } : null) }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="ador-modal-surface ador-grain flex h-full flex-col overflow-y-auto border-l border-white/[0.06] md:rounded-[26px] md:border md:border-white/[0.09]">
+        <motion.div ref={sheet.sheetRef} data-sheet-managed style={{ y: sheet.y }} className="h-full">
+        <div ref={sheet.scrollRef} className="ador-modal-surface ador-grain flex h-full flex-col overflow-y-auto border-l border-white/[0.06] max-md:rounded-t-[28px] max-md:border-l-0 max-md:border-t max-md:border-white/[0.08] md:rounded-[26px] md:border md:border-white/[0.09]">
           {/* Sticky header: where this task lives, who else is looking, ‹ ›
               through the list, the ⋯ menu and close. */}
-          <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-[#0C0C0C]/90 px-6 py-3 backdrop-blur-md max-md:px-2 max-md:pb-1 max-md:pt-[calc(env(safe-area-inset-top)+6px)]">
-            <button type="button" onClick={onClose} aria-label="Atrás" className="flex min-h-[44px] items-center gap-0.5 rounded-full pl-1 pr-3 text-[17px] text-[#F4EEE2] active:opacity-60 md:hidden">
-              <svg width="12" height="20" viewBox="0 0 12 20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M10 2 2 10l8 8" /></svg>
-              Atrás
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-2 bg-[#0C0C0C]/90 px-6 py-3 backdrop-blur-md max-md:px-2 max-md:pb-1 max-md:pt-[18px]">
+            <span className="pointer-events-none absolute left-1/2 top-2 h-[5px] w-10 -translate-x-1/2 rounded-full bg-white/[0.22] md:hidden" aria-hidden />
+            <button type="button" onClick={onClose} aria-label="Cerrar" className="flex min-h-[44px] items-center rounded-full px-3 text-[17px] text-[#F4EEE2] active:opacity-60 md:hidden">
+              Cerrar
             </button>
             <span className="flex min-w-0 items-center gap-2 text-[12px] text-[#9A9A9A] max-md:hidden">
               <span className="h-2 w-2 flex-shrink-0 rounded-full" style={{ background: accent }} />
@@ -400,7 +418,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                 className="mt-[7px] flex-shrink-0 transition-transform active:scale-90"
                 style={{ color: statusColor }}
               >
-                {completed ? <CheckCircleIcon size={22} /> : <span className="block h-[19px] w-[19px] rounded-full border-2 border-current" style={task.status === 'en_progreso' ? { background: `${statusColor}55` } : undefined} />}
+                <motion.span key={completed ? 'done' : 'open'} initial={{ scale: completed ? 0.6 : 1 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 520, damping: 14 }} className="flex">{completed ? <CheckCircleIcon size={22} /> : <span className="block h-[19px] w-[19px] rounded-full border-2 border-current" style={task.status === 'en_progreso' ? { background: `${statusColor}55` } : undefined} />}</motion.span>
               </button>
               <button type="button" onClick={() => setStatusOpen((v) => !v)} title={`Estado: ${status.label}`} className="mt-[9px] flex h-5 w-5 flex-shrink-0 items-center justify-center rounded text-[#8A8A8A] transition-colors hover:bg-white/[0.08] hover:text-[#F5F5F5]">
                 <ChevronDownIcon size={12} />
@@ -459,9 +477,11 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
               })}
             </div>
 
-            {/* Detalles */}
-            <div className={tab === 'details' ? 'block' : 'hidden'}>
-              <div className="ador-props mt-3 rounded-[18px] bg-white/[0.035] max-md:!mx-0">
+            {/* Detalles. En teléfono: píldoras → subtareas → descripción → "Más detalles" (las propiedades que se
+                usan poco, plegadas). En escritorio el orden de siempre. */}
+            <div className={tab === 'details' ? 'block max-md:flex max-md:flex-col' : 'hidden'}>
+              {phone && <div className="order-[0]"><PhoneChips task={task} userById={userById} dueDate={dueDate} rel={rel} open={setPicker} more={() => setMoreOpen(true)} /></div>}
+              <div className={`ador-props mt-3 rounded-[18px] bg-white/[0.035] max-md:!mx-0 max-md:order-[4] ${moreOpen ? '' : 'max-md:hidden'}`}>
                 <Prop icon={CheckCircleIcon} label="Estado" full>
                   <Chips label="Estado" options={STATUSES} value={task.status} onChange={(id) => applyUpdate({ status: id })} />
                 </Prop>
@@ -474,7 +494,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                   </div>
                 </Prop>
               </div>
-              <div className="ador-props mt-3 rounded-[18px] bg-white/[0.035] max-md:!mx-0">
+              <div className={`ador-props mt-3 rounded-[18px] bg-white/[0.035] max-md:!mx-0 max-md:order-[4] ${moreOpen ? '' : 'max-md:hidden'}`}>
                 <Prop icon={CalendarIcon} label="Fecha límite" full hint="Es el plazo: decide cuándo aparece en Hoy y cuándo se marca atrasada.">
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-2">
@@ -525,7 +545,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                   </div>
                 </Prop>
               </div>
-              <div className="ador-props mt-3 rounded-[18px] bg-white/[0.035] max-md:!mx-0">
+              <div className={`ador-props mt-3 rounded-[18px] bg-white/[0.035] max-md:!mx-0 max-md:order-[4] ${moreOpen ? '' : 'max-md:hidden'}`}>
                 <Prop icon={TargetIcon} label="Objetivo" hint="Conecta esta tarea al Objetivo del trimestre que está empujando.">
                   <select value={task.objetivoId || ''} onChange={(e) => applyUpdate({ objetivoId: e.target.value || null })} className={`${fieldClass} max-w-full`} style={task.objetivoId ? undefined : { color: '#8A8A8A' }}>
                     <option value="">Ninguno</option>
@@ -572,7 +592,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                 </Prop>
               </div>
 
-              <div className="mt-3">
+              <div className="mt-3 max-md:order-[2]">
                 <textarea
                   key={task.id}
                   ref={descRef}
@@ -588,7 +608,12 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                 />
               </div>
 
-              <div className="pt-5">
+              <button type="button" onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen} className="order-[3] mt-4 flex items-center justify-between rounded-2xl bg-[#1C1C1E] px-4 py-3.5 text-left text-[16px] text-[#F5F5F5] active:opacity-70 md:hidden">
+                Más detalles
+                <span className="text-[#8E8E93]" style={{ transform: moreOpen ? 'rotate(180deg)' : 'none', transition: 'transform 200ms' }}>⌄</span>
+              </button>
+
+              <div className="pt-5 max-md:order-[1]">
                 <div className="mb-2 flex items-center gap-3">
                   <span className="text-[13px] font-semibold text-[#F5F5F5]">Subtareas</span>
                   {subs.length > 0 && (
@@ -629,8 +654,51 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
               )}
             </div>
           </div>
+          {/* Barra de acción (teléfono): lo principal al alcance del pulgar. */}
+          {phone && tab === 'details' && (
+            <div className="sticky bottom-0 z-20 mt-auto flex items-center gap-2.5 px-4 pt-6 pb-[calc(10px+var(--sab))]" style={{ background: 'linear-gradient(to top, #0C0C0C 62%, rgba(12,12,12,0))' }}>
+              <button
+                type="button"
+                onClick={() => setTab('updates')}
+                className="flex h-[52px] flex-shrink-0 items-center gap-2 rounded-full bg-[#2C2C2E] px-5 text-[15px] text-[#F5F5F5] active:scale-[0.97]"
+              >
+                <span aria-hidden>💬</span>
+                {(task.commentCount || 0) > 0 ? task.commentCount : 'Comentar'}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (completed) return applyUpdate({ status: 'por_hacer' })
+                  applyUpdate({ status: 'completado' })
+                  setDone(true)
+                  setTimeout(onClose, 750) // se ve un instante la confirmación y la hoja se cierra sola
+                }}
+                className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-full text-[16px] font-semibold transition-colors active:scale-[0.98]"
+                style={completed || done ? { background: '#2C2C2E', color: '#F4EEE2' } : { background: '#F4EEE2', color: '#0A0A0A' }}
+              >
+                {completed || done ? (done ? '✓ Completada' : 'Reabrir') : 'Completar'}
+              </button>
+            </div>
+          )}
         </div>
+        </motion.div>
       </motion.div>
+
+      {/* Hojas de opciones (teléfono). */}
+      {phone && picker === 'status' && <StatusSheet value={task.status} onPick={(id) => applyUpdate({ status: id })} onClose={() => setPicker(null)} />}
+      {phone && picker === 'priority' && <PrioritySheet value={task.priority} onPick={(id) => applyUpdate({ priority: id })} onClose={() => setPicker(null)} />}
+      {phone && picker === 'assignee' && <AssigneeSheet users={users} assignedTo={assignedTo} pendingIds={task.pendingConfirmations || []} onChange={(next) => applyUpdate({ assignedTo: next })} onClose={() => setPicker(null)} />}
+      {phone && picker === 'due' && <DateSheet title="Fecha límite" value={dueDate} onPick={(d) => setDue(d)} onClose={() => setPicker(null)} />}
+      {phone && picker === 'remind' && (
+        <DateSheet
+          title="Recordarme"
+          value={task.remindAt?.toDate?.() || null}
+          quick={REMIND_OPTIONS.map((o) => [o.label, remindDate(o.days)])}
+          onPick={(d) => applyUpdate({ remindAt: d ? new Date(new Date(d).setHours(9, 0, 0, 0)) : null })}
+          onClose={() => setPicker(null)}
+        />
+      )}
+      {phone && picker === 'recurrence' && <RecurrenceSheet value={task.recurrence} onPick={(id) => applyUpdate({ recurrence: id })} onClose={() => setPicker(null)} />}
     </AnimatePresence>,
     document.body
   )
