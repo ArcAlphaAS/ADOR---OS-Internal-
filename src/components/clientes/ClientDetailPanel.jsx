@@ -1,6 +1,11 @@
 import BellToggle from '../common/BellToggle'
 import { setClientFollowing } from '../../lib/firestore'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import usePhone from '../../hooks/usePhone'
+import { useSheetDrag } from '../../hooks/useSheetDrag'
+import { ClientChips, StageSheet, OwnerSheet } from './ClientPhoneParts'
+import { BellIcon } from '../icons'
+import { moveClientStage, updateClient } from '../../lib/firestore'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { CloseIcon } from '../icons'
@@ -13,6 +18,7 @@ import HistorialTab from './tabs/HistorialTab'
 import { SHEET, swipeToClose } from '../../lib/motion'
 import { contractStatus, currencyPEN, everyMeta, modalityLabel, serviceLabel, serviceModality } from '../../lib/clientStages'
 import { declineContractOption, exerciseContractOption } from '../../lib/firestore'
+import { haptic } from '../../lib/haptics'
 import { useToast } from '../../hooks/useToast'
 import { useEscape } from '../../hooks/useEscape'
 
@@ -254,34 +260,67 @@ function originTransform(originRect) {
 export default function ClientDetailPanel({ client, users, actorName, uid, originRect, onClose, services = [], onComplete, onNewService, onConfigure }) {
   useEscape(onClose)
   const [activeTab, setActiveTab] = useState('general')
+  // Teléfono: la ficha es una hoja que sube desde abajo, con píldoras, hojas de opciones y una
+  // barra de acción (igual que la de una tarea). En escritorio, el panel lateral de siempre.
+  const phone = usePhone()
+  const showToast = useToast()
+  const closeRef = useRef(null)
+  closeRef.current = onClose
+  const sheet = useSheetDrag(() => closeRef.current?.(), phone)
+  const [picker, setPicker] = useState(null)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const [logged, setLogged] = useState(false)
 
   if (!client) return null
+  const owner = users?.find((u) => u.id === client.assignedTo) || null
+  const following = (client.followers || []).includes(uid)
   const type = clientType(client.stage)
   const origin = originTransform(originRect)
 
   return createPortal(
     <AnimatePresence>
       <motion.div
+        key="client-backdrop"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.2 }}
-        className="fixed inset-0 z-50 bg-black/40 backdrop-blur-[6px]"
+        className="fixed inset-0 z-50"
         onClick={onClose}
-      />
+      >
+        <motion.div className="absolute inset-0 bg-black/40 backdrop-blur-[6px]" style={phone ? { opacity: sheet.backdrop } : undefined} />
+      </motion.div>
       <motion.div
         key={client.id}
-        initial={origin ? { x: origin.x, y: origin.y, scaleX: origin.scaleX, scaleY: origin.scaleY, opacity: 0 } : { x: 480, opacity: 0 }}
-        animate={{ x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1 }}
-        exit={origin ? { x: origin.x, y: origin.y, scaleX: origin.scaleX, scaleY: origin.scaleY, opacity: 0 } : { x: 480, opacity: 0 }}
+        initial={phone ? { y: '100%' } : origin ? { x: origin.x, y: origin.y, scaleX: origin.scaleX, scaleY: origin.scaleY, opacity: 0 } : { x: 480, opacity: 0 }}
+        animate={phone ? { y: 0 } : { x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1 }}
+        exit={phone ? { y: '100%' } : origin ? { x: origin.x, y: origin.y, scaleX: origin.scaleX, scaleY: origin.scaleY, opacity: 0 } : { x: 480, opacity: 0 }}
         transition={SHEET}
-        {...swipeToClose('x', onClose)}
-        style={{ transformOrigin: '0 0', width: PANEL_WIDTH }}
-        className="fixed right-0 top-0 z-50 h-full"
+        {...(phone ? {} : swipeToClose('x', onClose))}
+        style={{ transformOrigin: '0 0', ...(phone ? null : { width: PANEL_WIDTH }) }}
+        className="fixed right-0 top-0 z-50 h-full max-md:inset-x-0 max-md:bottom-0 max-md:top-[calc(env(safe-area-inset-top)+10px)] max-md:h-auto max-md:w-full"
         onClick={(e) => e.stopPropagation()}
       >
-      <div className="ador-modal-surface ador-grain flex h-full flex-col">
-        <div className="flex items-start justify-between px-7 pt-7">
+      <motion.div ref={sheet.sheetRef} data-sheet-managed style={{ y: sheet.y }} className="h-full">
+      <div ref={sheet.scrollRef} className="ador-modal-surface ador-grain flex h-full flex-col max-md:overflow-y-auto max-md:rounded-t-[28px] max-md:border-t max-md:border-white/[0.08] max-md:[&>*]:flex-shrink-0">
+        {/* Teléfono: asa, cerrar y seguir */}
+        <div className="relative flex flex-shrink-0 items-center justify-between px-2 pb-1 pt-[18px] md:hidden">
+          <span className="pointer-events-none absolute left-1/2 top-2 h-[5px] w-10 -translate-x-1/2 rounded-full bg-white/[0.22]" aria-hidden />
+          <button type="button" onClick={onClose} aria-label="Cerrar" className="flex min-h-[44px] items-center rounded-full px-3 text-[17px] text-[#F4EEE2] active:opacity-60">Cerrar</button>
+          {uid && uid !== 'preview' && (
+            <button
+              type="button"
+              aria-pressed={following}
+              aria-label="Seguir este cliente"
+              onClick={() => setClientFollowing(client.id, uid, !following).catch(() => {})}
+              className="flex h-11 w-11 items-center justify-center rounded-full active:opacity-60"
+              style={{ color: following ? '#F4EEE2' : '#9A9A9A', background: following ? 'rgba(244,238,226,0.14)' : 'transparent' }}
+            >
+              <BellIcon size={20} />
+            </button>
+          )}
+        </div>
+        <div className="flex items-start justify-between px-7 pt-7 max-md:px-4 max-md:pt-2">
           <div>
             <div className="flex items-center gap-2">
               <span
@@ -299,28 +338,38 @@ export default function ClientDetailPanel({ client, users, actorName, uid, origi
                 <span className="font-mono text-[10px] tracking-[0.04em] text-[#8A8A8A]">{client.code}</span>
               )}
             </div>
-            <h2 className="mt-1 text-[20px] font-semibold text-[#F5F5F5]">{client.name}</h2>
+            <h2 className="mt-1 text-[20px] font-semibold text-[#F5F5F5] max-md:text-[26px] max-md:leading-[1.15] max-md:tracking-[-0.02em]">{client.name}</h2>
           </div>
           <div className="flex flex-shrink-0 items-center gap-2">
             {uid && uid !== 'preview' && (
-              <BellToggle size="sm" radius={18} waves badge={false} pressed={(client.followers || []).includes(uid)} offLabel="Seguir" onLabel="Siguiendo" label="Seguir este cliente" onChange={(v) => setClientFollowing(client.id, uid, v).catch(() => {})} />
+              <span className="max-md:hidden"><BellToggle size="sm" radius={18} waves badge={false} pressed={(client.followers || []).includes(uid)} offLabel="Seguir" onLabel="Siguiendo" label="Seguir este cliente" onChange={(v) => setClientFollowing(client.id, uid, v).catch(() => {})} /></span>
             )}
             <button
               type="button"
               onClick={onClose}
-              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[#888888] hover:bg-white/[0.08] hover:text-[#F5F5F5]"
+              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[#888888] hover:bg-white/[0.08] hover:text-[#F5F5F5] max-md:hidden"
             >
               <CloseIcon size={16} />
             </button>
           </div>
         </div>
 
-        <ClientHero client={client} users={users} actorName={actorName} />
+        <div className="max-md:hidden"><ClientHero client={client} users={users} actorName={actorName} /></div>
+        {phone && (
+          <div className="px-4">
+            <ClientChips client={client} owner={owner} open={setPicker} goTab={(id) => { setActiveTab(id); setMoreOpen(false) }} />
+            {client.nextStep && (
+              <p className="mt-3 rounded-2xl bg-[#1C1C1E] px-4 py-3 text-[14px] leading-snug text-[#D0D0D0]"><span className="text-[#8E8E93]">Siguiente paso · </span>{client.nextStep}</p>
+            )}
+          </div>
+        )}
 
-        {(type !== 'SP' || client.lost) && <LostControl client={client} actorName={actorName} />}
-        <ServiceBar client={client} services={services} actorName={actorName} onComplete={onComplete} onNewService={onNewService} onConfigure={onConfigure} />
+        <div className="max-md:hidden">
+          {(type !== 'SP' || client.lost) && <LostControl client={client} actorName={actorName} />}
+          <ServiceBar client={client} services={services} actorName={actorName} onComplete={onComplete} onNewService={onNewService} onConfigure={onConfigure} />
+        </div>
 
-        <div className="mt-5 flex gap-1 px-7">
+        <div className="mt-5 flex gap-1 px-7 max-md:overflow-x-auto max-md:px-4" data-keep-scroll>
           {TABS.map((tab) => (
             <button
               key={tab.id}
@@ -341,16 +390,57 @@ export default function ClientDetailPanel({ client, users, actorName, uid, origi
           ))}
         </div>
 
-        <div className="mx-7 mt-4 h-px bg-white/[0.06]" />
+        <div className="mx-7 mt-4 h-px bg-white/[0.06] max-md:mx-4" />
 
-        <div className="flex-1 overflow-y-auto px-7 py-6">
+        <div className="flex-1 overflow-y-auto px-7 py-6 max-md:flex-none max-md:overflow-visible max-md:px-4">
           {activeTab === 'general' && <GeneralTab client={client} />}
           {activeTab === 'pagos' && <PagosTab client={client} actorName={actorName} />}
           {activeTab === 'documentos' && <DocumentosTab client={client} actorName={actorName} />}
           {activeTab === 'historial' && <HistorialTab client={client} actorName={actorName} />}
         </div>
+
+        {/* Teléfono: lo que se usa poco (marcar perdido, servicio) queda plegado. */}
+        {phone && (
+          <div className="px-4 pb-4">
+            <button type="button" onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen || client.lost} className="flex w-full items-center justify-between rounded-2xl bg-[#1C1C1E] px-4 py-3.5 text-left text-[16px] text-[#F5F5F5] active:opacity-70">
+              Servicio y estado
+              <span className="text-[#8E8E93]" style={{ transform: moreOpen || client.lost ? 'rotate(180deg)' : 'none', transition: 'transform 200ms' }}>⌄</span>
+            </button>
+            {(moreOpen || client.lost) && (
+              <div className="-mx-3 mt-1">
+                {(type !== 'SP' || client.lost) && <LostControl client={client} actorName={actorName} />}
+                <ServiceBar client={client} services={services} actorName={actorName} onComplete={onComplete} onNewService={onNewService} onConfigure={onConfigure} />
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Teléfono: barra de acción */}
+        {phone && (
+          <div className="sticky bottom-0 z-20 mt-auto flex items-center gap-2.5 px-4 pt-6 pb-[calc(10px+var(--sab))]" style={{ background: 'linear-gradient(to top, #0C0C0C 62%, rgba(12,12,12,0))' }}>
+            <button type="button" onClick={() => setActiveTab('pagos')} className="flex h-[52px] flex-shrink-0 items-center rounded-full bg-[#2C2C2E] px-5 text-[15px] text-[#F5F5F5] active:scale-[0.97]">Pagos</button>
+            <button
+              type="button"
+              onClick={() => {
+                if (logged) return
+                haptic('success')
+                setLogged(true)
+                setTimeout(() => setLogged(false), 1600)
+                registerContact(client, actorName).then(() => showToast('Contacto registrado.')).catch((e) => showToast(`No se pudo registrar: ${e.message}`))
+              }}
+              className="flex h-[52px] flex-1 items-center justify-center rounded-full text-[16px] font-semibold transition-colors active:scale-[0.98]"
+              style={logged ? { background: '#2C2C2E', color: '#F4EEE2' } : { background: '#F4EEE2', color: '#0A0A0A' }}
+            >
+              {logged ? '✓ Contacto registrado' : 'Registrar contacto'}
+            </button>
+          </div>
+        )}
       </div>
       </motion.div>
+      </motion.div>
+
+      {phone && picker === 'stage' && <StageSheet value={client.stage} onPick={(id) => id !== client.stage && moveClientStage(client, id, actorName).catch((e) => showToast(`No se pudo mover: ${e.message}`))} onClose={() => setPicker(null)} />}
+      {phone && picker === 'owner' && <OwnerSheet users={users || []} value={client.assignedTo} onPick={(id) => updateClient(client.id, { assignedTo: id }).catch((e) => showToast(`No se pudo cambiar: ${e.message}`))} onClose={() => setPicker(null)} />}
     </AnimatePresence>,
     document.body
   )
