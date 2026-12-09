@@ -172,8 +172,47 @@ export function firestore(env, idToken) {
     remove(path) {
       return fetch(`${base}/${path}`, { method: 'DELETE', headers }).catch(() => {})
     },
+    // Documentos con un campo igual a un texto (un solo campo: no necesita índice).
+    async queryEq(collectionId, field, value) {
+      const where = { fieldFilter: { field: { fieldPath: field }, op: 'EQUAL', value: { stringValue: value } } }
+      const res = await fetch(`${base}:runQuery`, { method: 'POST', headers, body: JSON.stringify({ structuredQuery: { from: [{ collectionId }], where, limit: 200 } }) })
+      if (!res.ok) throw Object.assign(new Error(`Firestore ${res.status}`), { status: res.status })
+      return (await res.json()).filter((r) => r.document).map((r) => ({ id: r.document.name.split('/').pop(), ...decodeFields(r.document.fields) }))
+    },
+    // Cambia solo esos campos de un documento. Valores: texto, número, booleano, null, { __ts: ms } (fecha)
+    // y listas de números.
+    patch(path, data) {
+      const enc = (v) =>
+        v === null ? { nullValue: null }
+        : typeof v === 'string' ? { stringValue: v }
+        : typeof v === 'boolean' ? { booleanValue: v }
+        : typeof v === 'number' ? { integerValue: String(Math.round(v)) }
+        : Array.isArray(v) ? { arrayValue: { values: v.map(enc) } }
+        : v.__ts ? { timestampValue: new Date(v.__ts).toISOString() }
+        : { nullValue: null }
+      const mask = Object.keys(data).map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join('&')
+      return fetch(`${base}/${path}?${mask}`, { method: 'PATCH', headers, body: JSON.stringify({ fields: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, enc(v)])) }) }).catch(() => {})
+    },
   }
 }
+
+// ---- Preferencias de avisos (Configuración → Avisos): users/{uid}.notifyPrefs ----
+// Cada tipo se puede apagar por persona; sin dato = encendido. Aquí se decide el tipo de cada aviso.
+export const NOTIFY_CATEGORIES = ['mensajes', 'menciones', 'llamadas', 'tareas', 'clientes', 'comunidad', 'anuncios', 'recordatorios', 'resumen']
+export function categoryOf(note, reason) {
+  if (note.kind === 'call') return 'llamadas'
+  if (reason === 'mention' || reason === 'important') return 'menciones'
+  if (reason) return 'mensajes'
+  const tag = String(note.tag || '')
+  if (tag.startsWith('task:')) return 'tareas'
+  if (tag.startsWith('client:') || tag.startsWith('renewal:')) return 'clientes'
+  if (tag.startsWith('community:') || tag.startsWith('kudos:')) return 'comunidad'
+  if (tag.startsWith('news:')) return 'anuncios'
+  if (tag.startsWith('deadline:') || tag.startsWith('remind:')) return 'recordatorios'
+  if (tag.startsWith('digest:')) return 'resumen'
+  return null
+}
+export const wantsCategory = (profile, cat) => !cat || profile?.notifyPrefs?.[cat] !== false
 
 // ---- Who hears about what (mirrors lib/chat.js notifyLevel + the bell) ----
 function notifyLevel(profile, key, kind) {
@@ -314,6 +353,15 @@ export async function pushSend({ method, headers, body }, env) {
       }
     } else {
       return json(400, { error: 'Evento desconocido.' })
+    }
+
+    // Preferencias por tipo de aviso: quien apagó "Tareas" no recibe avisos de tareas.
+    if (event.kind !== 'test' && notes.size) {
+      const profiles = await fs.getMany([...notes.keys()].map((u) => `users/${u}`))
+      for (const [uid, note] of [...notes]) {
+        const reason = event.kind === 'message' ? (event.targets || []).find((t) => t?.uid === uid)?.reason || 'message' : null
+        if (!wantsCategory(profiles[`users/${uid}`], categoryOf(note, reason))) notes.delete(uid)
+      }
     }
 
     let sent = 0

@@ -5,7 +5,8 @@
 import { cloudflare } from './cloudflare.js'
 import { googleExchange, googleRefresh, meetSpace, adorIA } from './handlers.js'
 import { pushConfig, pushSend } from './push.js'
-import { runDeadlineReminders, deadlinesRun } from './deadlines.js'
+import { deadlinesRun } from './deadlines.js'
+import { runJobs, jobsRun } from './jobs.js'
 import { linkPreview } from './linkPreview.js'
 
 const ROUTES = {
@@ -17,6 +18,7 @@ const ROUTES = {
   '/api/push/send': cloudflare(pushSend),
   '/api/link-preview': cloudflare(linkPreview),
   '/api/deadlines/run': cloudflare(deadlinesRun),
+  '/api/jobs/run': cloudflare(jobsRun),
 }
 
 export default {
@@ -27,8 +29,8 @@ export default {
     if (pathname.startsWith('/api/')) return new Response(JSON.stringify({ error: 'No encontrado' }), { status: 404, headers: { 'Content-Type': 'application/json' } })
     return env.ASSETS.fetch(request)
   },
-  // Cron (cada 30 min, wrangler.jsonc): avisos de fechas límite con la app cerrada.
+  // Cron (cada 30 min, wrangler.jsonc): trabajos en segundo plano con la app cerrada (server/jobs.js).
   async scheduled(_event, env, ctx) {
-    ctx.waitUntil(runDeadlineReminders(env).catch((e) => console.error('deadlines', e.message)))
+    ctx.waitUntil(runJobs(env).catch((e) => console.error('jobs', e.message)))
   },
 }

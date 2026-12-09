@@ -35,7 +35,7 @@ const COPY = {
   over3: (t) => ({ title: 'Pendiente hace 3 días · ' + t, body: 'Si ya no aplica, ciérrala o cámbiale la fecha.' }),
 }
 
-async function signIn(env) {
+export async function signIn(env) {
   const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${env.FIREBASE_API_KEY}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

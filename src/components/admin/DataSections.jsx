@@ -156,6 +156,16 @@ export function DeadlineTestSection({ user }) {
   const [state, setState] = useState(null)
   useEffect(() => (user?.uid && user.uid !== 'preview' ? subscribeUserProfile(user.uid, setProfile) : undefined), [user?.uid])
   if (!profile || !isAdmin(profile)) return null
+  const runAll = async () => {
+    setState({ busy: true })
+    try {
+      const token = await auth.currentUser.getIdToken()
+      const res = await fetch('/api/jobs/run', { method: 'POST', headers: { Authorization: `Bearer ${token}` } })
+      setState({ all: await res.json() })
+    } catch (e) {
+      setState({ all: { ok: false, error: e.message } })
+    }
+  }
   const run = async () => {
     setState({ busy: true })
     try {
@@ -172,6 +182,15 @@ export function DeadlineTestSection({ user }) {
       <span className="block text-[13px] font-medium text-[#F5F5F5]">Avisos de fecha límite</span>
       <span className="mt-0.5 block text-[12px] leading-relaxed text-[#888888]">Cada 30 minutos el servidor avisa de las tareas que vencen mañana, hoy o ya vencieron, aunque la app esté cerrada. Aquí puedes probarlo ahora.</span>
       <button type="button" onClick={run} disabled={state?.busy} className="mt-2.5 rounded-lg bg-[#F5F5F5] px-3 py-1.5 text-[12px] font-medium text-[#0A0A0A] disabled:opacity-60">{state?.busy ? 'Probando…' : 'Probar avisos de fecha'}</button>
+      <button type="button" onClick={runAll} disabled={state?.busy} className="ml-2 mt-2.5 rounded-lg bg-white/[0.1] px-3 py-1.5 text-[12px] font-medium text-[#F5F5F5] disabled:opacity-60">Ejecutar todos los trabajos ahora</button>
+      {state?.all && (
+        <p className="mt-2 text-[12px] leading-relaxed" style={{ color: state.all.ok ? '#8FD19A' : '#EF8A88' }}>
+          {state.all.ok && state.all.report?.skipped && 'Faltan variables en Cloudflare: no hizo nada.'}
+          {state.all.ok && !state.all.report?.skipped && Object.entries(state.all.report || {}).map(([k, v]) => `${k}: ${v}`).join(' · ')}
+          {!state.all.ok && state.all.missing && `Faltan en Cloudflare: ${state.all.missing.join(', ')}.`}
+          {!state.all.ok && !state.all.missing && `No funcionó: ${state.all.error || 'error desconocido'}.`}
+        </p>
+      )}
       {r && (
         <p className="mt-2 text-[12px] leading-relaxed" style={{ color: r.ok ? '#8FD19A' : '#EF8A88' }}>
           {r.ok && r.skipped && 'Faltan variables en Cloudflare: no hizo nada.'}
