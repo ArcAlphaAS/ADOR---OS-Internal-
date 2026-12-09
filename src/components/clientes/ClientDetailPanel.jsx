@@ -1,3 +1,5 @@
+import BellToggle from '../common/BellToggle'
+import { setClientFollowing } from '../../lib/firestore'
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -249,7 +251,7 @@ function originTransform(originRect) {
   }
 }
 
-export default function ClientDetailPanel({ client, users, actorName, originRect, onClose, services = [], onComplete, onNewService, onConfigure }) {
+export default function ClientDetailPanel({ client, users, actorName, uid, originRect, onClose, services = [], onComplete, onNewService, onConfigure }) {
   useEscape(onClose)
   const [activeTab, setActiveTab] = useState('general')
 
@@ -299,13 +301,18 @@ export default function ClientDetailPanel({ client, users, actorName, originRect
             </div>
             <h2 className="mt-1 text-[20px] font-semibold text-[#F5F5F5]">{client.name}</h2>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[#888888] hover:bg-white/[0.08] hover:text-[#F5F5F5]"
-          >
-            <CloseIcon size={16} />
-          </button>
+          <div className="flex flex-shrink-0 items-center gap-2">
+            {uid && uid !== 'preview' && (
+              <BellToggle size="sm" radius={18} waves badge={false} pressed={(client.followers || []).includes(uid)} offLabel="Seguir" onLabel="Siguiendo" label="Seguir este cliente" onChange={(v) => setClientFollowing(client.id, uid, v).catch(() => {})} />
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-[#888888] hover:bg-white/[0.08] hover:text-[#F5F5F5]"
+            >
+              <CloseIcon size={16} />
+            </button>
+          </div>
         </div>
 
         <ClientHero client={client} users={users} actorName={actorName} />

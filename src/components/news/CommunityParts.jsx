@@ -1,10 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { setCommunityRsvp, toggleCommunityVote, updateCommunityPost } from '../../lib/firestore'
 import PersonAvatar from '../chat/PersonAvatar'
 import { mentionQueryAt } from '../../lib/chat'
 import { SERIF } from './NewsLayout'
 import { CalendarIcon, FileIcon } from '../icons'
 import { notifyFail } from '../../lib/notifyFail'
+import BellToggle from '../common/BellToggle'
+import { subscribeMyReminders, createChatReminder, deleteChatReminder } from '../../lib/firestore'
 
 // What each Comunidad post type adds on top of text + photos, borrowed from
 // the social networks that do it best:
@@ -155,8 +157,25 @@ const RSVP = [
   { id: 'no', label: 'No puedo' },
 ]
 
+// "Avísame": un recordatorio 30 min antes del encuentro. Usa el mismo sistema de recordatorios
+// del chat (aparece como tarjeta y en la campana cuando llega la hora con ADOR OS abierto).
+function useEventReminder(post, uid, start) {
+  const [mine, setMine] = useState(null)
+  useEffect(() => {
+    if (!uid || uid === 'preview') return undefined
+    return subscribeMyReminders(uid, (list) => setMine(list.find((r) => r.kind === 'event' && r.postId === post.id && !r.done) || null))
+  }, [uid, post.id])
+  const toggle = () => {
+    if (mine) return deleteChatReminder(mine.id).catch(notifyFail)
+    const at = new Date(Math.max(start.getTime() - 30 * 60000, Date.now() + 60000))
+    return createChatReminder(uid, at, { id: post.id, text: `${post.title || 'Encuentro'} · ${start.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit', hour12: false })}`, authorName: '' }, { kind: 'event', postId: post.id, convType: 'community', conversationLabel: 'Comunidad ADOR' }).catch(notifyFail)
+  }
+  return { on: Boolean(mine), toggle }
+}
+
 export function EventBlock({ post, uid, name }) {
   const start = eventDate(post.event)
+  const reminder = useEventReminder(post, uid, start || new Date())
   if (!start) return null
   const past = start.getTime() + 3 * 3600e3 < Date.now()
   const rsvp = post.rsvp || {}
@@ -218,6 +237,7 @@ export function EventBlock({ post, uid, name }) {
               </button>
             ))}
           </div>
+          <BellToggle size="sm" radius={18} badge={false} pressed={reminder.on} offLabel="Avísame" onLabel="Te avisaremos" label="Avisarme antes del encuentro" onChange={() => reminder.toggle()} />
           <div className="flex gap-3 text-[12px]">
             <a href={links.google} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-[#AAAAAA] hover:text-[#F5F5F5]">
               <CalendarIcon size={12} /> Google Calendar

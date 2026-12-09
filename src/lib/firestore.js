@@ -28,6 +28,7 @@ import {
   arrayRemove,
   queryEqual,
 } from 'firebase/firestore'
+import { getAuth } from 'firebase/auth'
 import { app, isFirebaseConfigured } from '../firebase'
 import { describeTaskChange, advanceByRecurrence, recurrenceMeta, layerWeekSpan, LAYERS } from './workspace'
 import { advanceRecurringDate } from './finance'
@@ -209,6 +210,37 @@ function pushNotify(toUids, note, sender) {
   import('./push').then((m) => m.sendPush({ kind: 'notify', toUids: to, ...note }, sender)).catch(() => {})
 }
 const firstWord = (name) => (name || 'Alguien').split(' ')[0]
+const myUid = () => {
+  try {
+    return getAuth(app)?.currentUser?.uid || null
+  } catch {
+    return null
+  }
+}
+
+// ---- Seguir ----
+// "Seguir" una tarea o un cliente: quien la sigue recibe avisos de lo que cambia (aunque no sea
+// responsable). Se guarda como `followers: [uid]` en el propio documento.
+export function setTaskFollowing(taskId, uid, on) {
+  if (!db || !taskId || !uid) return Promise.resolve()
+  return updateDoc(doc(db, COLLECTIONS.tasks, taskId), { followers: on ? arrayUnion(uid) : arrayRemove(uid) })
+}
+export function setClientFollowing(clientId, uid, on) {
+  if (!db || !clientId || !uid) return Promise.resolve()
+  return updateDoc(doc(db, COLLECTIONS.clients, clientId), { followers: on ? arrayUnion(uid) : arrayRemove(uid) })
+}
+function notifyClientFollowers(client, title, body, actorName) {
+  const me = myUid()
+  const to = (client.followers || []).filter((u) => u && u !== me)
+  if (!to.length) return
+  pushNotify(to, { title, body: `${client.name}: ${body}`.slice(0, 170), tag: `client:${client.id}`, url: `/?open=clientes&client=${client.id}` }, { uid: me, name: actorName })
+}
+function notifyTaskFollowers(task, title, body, actorName) {
+  const me = myUid()
+  const to = (task.followers || []).filter((u) => u && u !== me)
+  if (!to.length) return
+  pushNotify(to, { title, body: `${task.title || 'Tarea'}: ${body}`.slice(0, 170), tag: `task:${task.id}`, url: `/?open=workspace&task=${task.id}` }, { uid: me, name: actorName })
+}
 
 export function createTask(data, actorName, actorUserId) {
   if (!db) return Promise.reject(new Error('Firestore no configurado'))
@@ -278,7 +310,10 @@ export function toggleTaskComplete(task, actorName) {
     status: completing ? 'completado' : 'por_hacer',
     completedAt: completing ? serverTimestamp() : null,
   })
-    .then(() => addTaskHistoryEvent(task.id, `${completing ? 'Marcada como completada' : 'Reabierta'} por ${actorName}`))
+    .then(() => {
+      notifyTaskFollowers(task, `${completing ? '✓' : '↺'} ${firstWord(actorName)} ${completing ? 'completó' : 'reabrió'} una tarea que sigues`, completing ? 'completada' : 'reabierta', actorName)
+      return addTaskHistoryEvent(task.id, `${completing ? 'Marcada como completada' : 'Reabierta'} por ${actorName}`)
+    })
     .then(() => (completing ? spawnRecurringTask(task, actorName) : undefined))
 }
 
@@ -323,7 +358,7 @@ export function addTaskComment(task, text, mentions, author, attachments = []) {
   batch.update(doc(db, COLLECTIONS.tasks, task.id), { commentCount: increment(1) })
   // Un aviso por persona para la campana (`taskAlerts`, se limpia al abrir la tarea).
   const mentioned = (mentions || []).map((m) => m.uid)
-  const others = (task.assignedTo || []).filter((u) => !mentioned.includes(u))
+  const others = [...new Set([...(task.assignedTo || []), ...(task.followers || [])])].filter((u) => !mentioned.includes(u))
   for (const [uid, kind] of [...mentioned.map((u) => [u, 'mention']), ...others.map((u) => [u, 'comment'])]) {
     if (uid === author.uid) continue
     batch.set(doc(collection(db, 'taskAlerts')), { toUid: uid, taskId: task.id, taskTitle: task.title || '', fromName: author.name, kind, text: (text || '📎 archivo adjunto').slice(0, 140), read: false, createdAt: serverTimestamp() })
@@ -465,6 +500,7 @@ export function applyTaskUpdate(task, data, actorUserId, actorName) {
   const dateChanges = taskDateChanges(task, data)
   return updateTask(task.id, patch).then(() => {
     notifyDateChanges(task, data, dateChanges, actorUserId, actorName)
+    if ('status' in data && data.status !== task.status) notifyTaskFollowers(task, `${firstWord(actorName)} cambió una tarea que sigues`, describeTaskChange({ status: data.status }), actorName)
     pushNotify(newlyAssigned, { title: `📋 ${firstWord(actorName)} te asignó una tarea`, body: task.title || '', tag: `task:${task.id}`, url: `/?open=workspace&task=${task.id}` }, { uid: actorUserId, name: actorName })
     const done = addTaskHistoryEvent(task.id, `${describeTaskChange(data)} — ${actorName}`)
     return data.status === 'completado' && task.status !== 'completado' ? done.then(() => spawnRecurringTask(task, actorName)) : done
@@ -870,6 +906,7 @@ export async function moveClientStage(client, newStageId, actorName) {
       meta: { from: client.stage, to: newStageId },
     })
   }
+  notifyClientFollowers(client, `${firstWord(actorName)} movió un cliente que sigues`, becomesSP && !wasSP ? 'pasó a SP — Intervención Activa' : 'cambió de etapa', actorName)
 }
 
 // Lost is a flag on top of whatever stage the client froze at, not a STAGES
@@ -1004,6 +1041,7 @@ export async function markCobroReceived(client, cobroId, date, actorName) {
     type: 'payment',
     description: `${c?.label || 'Cobro'} recibido — registrado por ${actorName}`,
   })
+  notifyClientFollowers(client, `💰 ${firstWord(actorName)} registró un cobro`, `${c?.label || 'Cobro'} recibido`, actorName)
 }
 
 // Renewal options of a contract: the client decides each one. Exercising it
@@ -1096,6 +1134,7 @@ export async function registerPayment(client, key, amount, actorName) {
     type: 'payment',
     description: `${key === 'pago1' ? 'Pago 1 (60%)' : 'Pago 2 (40%)'} recibido — registrado por ${actorName}`,
   })
+  notifyClientFollowers(client, `💰 ${firstWord(actorName)} registró un pago`, `${key === 'pago1' ? 'Pago 1 (60%)' : 'Pago 2 (40%)'} recibido`, actorName)
   const otherReceived = client[other]?.status === 'Recibido'
   if (otherReceived) {
     await addHistoryEvent(client.id, {

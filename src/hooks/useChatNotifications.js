@@ -132,6 +132,7 @@ export function useChatNotifications(uid, onNavigate) {
       time: timeAgo(r.remindAt),
       onClick: () => {
         updateChatReminder(r.id, { done: true }).catch(() => {})
+        if (r.kind === 'event') return onNavigate('news', { type: 'community' })
         onNavigate('chat', { type: 'chat', convType: r.convType, convId: r.convId, participantUids: r.participantUids, messageId: r.messageId, threadParentId: r.threadParentId })
       },
     }))

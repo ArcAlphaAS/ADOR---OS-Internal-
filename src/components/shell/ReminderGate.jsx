@@ -50,6 +50,7 @@ export default function ReminderGate({ user, onNavigate }) {
   const snooze = () => updateChatReminder(current.id, { remindAt: Timestamp.fromMillis(Date.now() + 60 * 60000) }).catch(notifyFail)
   const open = () => {
     done()
+    if (current.kind === 'event') return onNavigate('news', { type: 'community' })
     onNavigate('chat', {
       type: 'chat',
       convType: current.convType,

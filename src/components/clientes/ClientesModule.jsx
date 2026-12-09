@@ -588,6 +588,7 @@ export default function ClientesModule({ user, focusClientId, onFocusHandled }) 
         client={selectedClient}
         users={users}
         actorName={actorName}
+        uid={user?.uid}
         services={services}
         onComplete={setCompleting}
         onNewService={setReopening}

@@ -1,3 +1,5 @@
+import BellToggle from '../common/BellToggle'
+import { setTaskFollowing } from '../../lib/firestore'
 import { registerUndo } from '../../lib/undo'
 import { restoreTask } from '../../lib/firestore'
 import { shareLink } from '../../lib/share'
@@ -310,6 +312,11 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
               <span className="hidden flex-shrink-0 text-[#8A8A8A] sm:inline">· {workstream?.kind === 'intervencion' ? 'Intervención' : 'Proyecto'}</span>
             </span>
             <div className="relative flex flex-shrink-0 items-center gap-1">
+              {real && (
+                <span className="mr-1">
+                  <BellToggle size="sm" radius={18} waves badge={false} pressed={(task.followers || []).includes(actorUserId)} offLabel="Seguir" onLabel="Siguiendo" label="Seguir esta tarea" onChange={(v) => setTaskFollowing(task.id, actorUserId, v).catch(() => {})} />
+                </span>
+              )}
               {othersViewing.length > 0 && (
                 <span className="mr-1 flex items-center gap-1.5 rounded-full bg-white/[0.06] py-0.5 pl-0.5 pr-2.5 text-[11px] text-[#BBBBBB]" title={`${othersViewing.map((v) => v.name).join(', ')} ${othersViewing.length > 1 ? 'están viendo' : 'está viendo'} esta tarea`}>
                   <span className="flex -space-x-1.5">
