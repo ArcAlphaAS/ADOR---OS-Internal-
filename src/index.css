@@ -1076,3 +1076,25 @@ html.ador-diag body { background: transparent !important; }
 html.ador-diag::after { content: ''; position: fixed; left: 0; right: 0; bottom: 0; height: 8px; background: #00e5ff; z-index: 2147483647; pointer-events: none; }
 html.ador-diag::before { content: ''; position: fixed; left: 0; right: 0; top: 0; height: 8px; background: #00ff66; z-index: 2147483647; pointer-events: none; }
 html.ador-diag .ador-app-root { outline: 3px solid #ffd400; outline-offset: -3px; }
+
+
+/* Fondo de la app: negro con luces muy suaves. En escritorio (puntero fino, pantalla ancha) más presente:
+   resplandor superior más grande, dos luces laterales y un filo de luz arriba, como las apps de firmas tech. */
+.ador-app-bg {
+  background-image:
+    radial-gradient(ellipse 90% 55% at 50% -5%, rgba(244, 238, 226, 0.1) 0%, transparent 70%),
+    radial-gradient(ellipse 70% 50% at 100% 105%, rgba(232, 193, 90, 0.05) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 45% at 0% 100%, rgba(150, 160, 200, 0.045) 0%, transparent 70%);
+}
+@media (min-width: 1024px) and (hover: hover) {
+  .ador-app-bg {
+    background-image:
+      linear-gradient(90deg, transparent 12%, rgba(244, 238, 226, 0.22) 50%, transparent 88%),
+      radial-gradient(ellipse 80% 60% at 50% -12%, rgba(244, 238, 226, 0.2) 0%, transparent 68%),
+      radial-gradient(ellipse 45% 55% at -5% 35%, rgba(120, 140, 210, 0.09) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 105% 25%, rgba(232, 193, 90, 0.085) 0%, transparent 70%),
+      radial-gradient(ellipse 70% 40% at 50% 112%, rgba(244, 238, 226, 0.06) 0%, transparent 70%);
+    background-size: 100% 1px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+    background-repeat: no-repeat;
+  }
+}

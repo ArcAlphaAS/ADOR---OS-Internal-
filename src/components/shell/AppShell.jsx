@@ -395,11 +395,7 @@ export default function AppShell({ user, onSignOut, onUpdateDisplayName, onReset
 
   return (
     <div
-      className="ador-app-root relative isolate flex h-screen w-screen flex-col overflow-hidden bg-[#000000]"
-      style={{
-        backgroundImage:
-          'radial-gradient(ellipse 90% 55% at 50% -5%, rgba(244,238,226,0.10) 0%, transparent 70%), radial-gradient(ellipse 70% 50% at 100% 105%, rgba(232,193,90,0.05) 0%, transparent 70%), radial-gradient(ellipse 60% 45% at 0% 100%, rgba(150,160,200,0.045) 0%, transparent 70%)',
-      }}
+      className="ador-app-root ador-app-bg relative isolate flex h-screen w-screen flex-col overflow-hidden bg-[#000000]"
     >
       <div className="ador-bg-grain" aria-hidden="true" />
       {/* El contenido se desvanece al subir bajo la barra (sin vidrio): da profundidad. */}
