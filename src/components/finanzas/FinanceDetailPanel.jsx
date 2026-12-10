@@ -5,6 +5,8 @@ import { EXPENSE_CATEGORIES } from '../../lib/finance'
 import { CloseIcon, ArrowRightIcon } from '../icons'
 import { SHEET, swipeToClose } from '../../lib/motion'
 import { useEscape } from '../../hooks/useEscape'
+import usePhone from '../../hooks/usePhone'
+import BottomSheet from '../common/BottomSheet'
 
 // Slide-in drill-down for the two clickable Salud Financiera metrics — same
 // portal + transform-split pattern as every other panel in the app
@@ -17,31 +19,14 @@ import { useEscape } from '../../hooks/useEscape'
 // duplicating that UI here.
 export default function FinanceDetailPanel({ mode, pendingPayments, categoryTotals, monthlyBurnRate, cashBalance, onNavigate, onClose }) {
   useEscape(onClose)
+  const phone = usePhone()
   if (!mode) return null
 
   const title = mode === 'porCobrar' ? 'Por cobrar' : '¿Qué está consumiendo caja?'
   const sortedCategories = EXPENSE_CATEGORIES.filter((c) => categoryTotals.has(c)).sort((a, b) => categoryTotals.get(b) - categoryTotals.get(a))
 
-  return createPortal(
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} className="fixed inset-0 z-50 bg-black/50" onClick={onClose}>
-      <motion.div
-        initial={{ x: 40, opacity: 0 }}
-        animate={{ x: 0, opacity: 1 }}
-        exit={{ x: 40, opacity: 0 }}
-        transition={SHEET}
-        {...swipeToClose('x', onClose)}
-        onClick={(e) => e.stopPropagation()}
-        className="fixed right-0 top-0 h-full w-full max-w-[420px]"
-      >
-        <div className="ador-modal-surface ador-grain flex h-full flex-col overflow-y-auto p-7">
-          <div className="flex items-center justify-between">
-            <h2 className="text-[16px] font-semibold text-[#F5F5F5]">{title}</h2>
-            <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full text-[#888888] transition-colors duration-150 hover:bg-white/[0.06] hover:text-[#F5F5F5]">
-              <CloseIcon size={16} />
-            </button>
-          </div>
-
-          {mode === 'porCobrar' ? (
+  // Teléfono: una hoja desde abajo (como las demás), con asa, arrastrar para cerrar y margen del indicador de inicio.
+  const body = mode === 'porCobrar' ? (
             pendingPayments.length === 0 ? (
               <p className="mt-6 text-[13px] text-[#8A8A8A]">Nada pendiente de cobro.</p>
             ) : (
@@ -116,7 +101,30 @@ export default function FinanceDetailPanel({ mode, pendingPayments, categoryTota
 
               <p className="text-[11px] text-[#8A8A8A]">Caja actual: {currencyPEN.format(cashBalance)}. Ajustable en la tarjeta de Proyección.</p>
             </div>
-          )}
+          )
+
+  if (phone) return <BottomSheet title={title} onClose={onClose} initial="large"><div className="pb-4 pt-1">{body}</div></BottomSheet>
+
+  return createPortal(
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }} className="fixed inset-0 z-50 bg-black/50" onClick={onClose}>
+      <motion.div
+        initial={{ x: 40, opacity: 0 }}
+        animate={{ x: 0, opacity: 1 }}
+        exit={{ x: 40, opacity: 0 }}
+        transition={SHEET}
+        {...swipeToClose('x', onClose)}
+        onClick={(e) => e.stopPropagation()}
+        className="fixed right-0 top-0 h-full w-full max-w-[420px]"
+      >
+        <div className="ador-modal-surface ador-grain flex h-full flex-col overflow-y-auto p-7">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[16px] font-semibold text-[#F5F5F5]">{title}</h2>
+            <button type="button" onClick={onClose} className="flex h-8 w-8 items-center justify-center rounded-full text-[#888888] transition-colors duration-150 hover:bg-white/[0.06] hover:text-[#F5F5F5]">
+              <CloseIcon size={16} />
+            </button>
+          </div>
+
+          {body}
         </div>
       </motion.div>
     </motion.div>,
