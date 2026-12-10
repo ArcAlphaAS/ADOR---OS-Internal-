@@ -7,6 +7,7 @@ import { useEscape } from '../../hooks/useEscape'
 const GROUPS = [
   { title: 'General', rows: [['⌘K', 'Paleta de comandos'], ['⌘/', 'Ver estos atajos'], ['⌘Z', 'Deshacer la última acción'], ['Esc', 'Cerrar paneles y ventanas']] },
   { title: 'Ir a', rows: [['⌥1', 'Inicio'], ['⌥2', 'Workspace'], ['⌥3', 'Objetivos'], ['⌥4', 'Clientes'], ['⌥5', 'Finanzas'], ['⌥6', 'Comunicación'], ['⌥7', 'Calendario'], ['⌥8', 'Conocimiento'], ['⌥9', 'News']] },
+  { title: 'Ir a, con letras (G y luego…)', rows: [['G H', 'Inicio'], ['G W', 'Workspace'], ['G O', 'Objetivos'], ['G C', 'Clientes'], ['G F', 'Finanzas'], ['G M', 'Mensajes'], ['G K', 'Calendario'], ['G B', 'Conocimiento'], ['G N', 'News'], ['G D', 'Directorio'], ['G A', 'ADOR IA']] },
 ]
 
 export default function ShortcutsHelp({ open, onClose }) {
