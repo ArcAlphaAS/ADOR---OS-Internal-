@@ -697,6 +697,12 @@ export function saveUserProfile(userId, data) {
   return setDoc(doc(db, COLLECTIONS.users, userId), data, { merge: true })
 }
 
+// Enciende o apaga un tipo de aviso push (ver lib/notifyPrefs.js).
+export function setNotifyPref(userId, category, on) {
+  if (!db || !userId) return Promise.resolve()
+  return setDoc(doc(db, COLLECTIONS.users, userId), { notifyPrefs: { [category]: on } }, { merge: true })
+}
+
 // Reemplaza un campo completo del perfil (updateDoc). saveUserProfile mezcla los
 // mapas y no permitiría quitar una clave (p. ej. restaurar un aviso archivado).
 export function replaceUserField(userId, field, value) {

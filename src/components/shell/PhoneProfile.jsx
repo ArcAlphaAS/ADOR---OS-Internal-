@@ -1,4 +1,5 @@
 import BellToggle from '../common/BellToggle'
+import NotifyPrefs from './NotifyPrefs'
 import FaceLockToggle from '../common/FaceLockToggle'
 import VoiceQualityPicker from '../common/VoiceQualityPicker'
 import { lockNow } from '../../hooks/useIdleLock'
@@ -220,6 +221,10 @@ export default function PhoneProfile({ user, isAdmin, onClose, onEditProfile, on
           {isAdmin && <Row icon={I.shield} label="Administración" hint="Accesos, plantillas y datos" onClick={onAdmin} />}
         </Group>
 
+        <p className="mb-2 mt-6 px-3 text-[13px] font-medium text-[#8E8E93]">Qué avisos recibir</p>
+        <Group>
+          <NotifyPrefs user={user} phone />
+        </Group>
         <p className="mb-2 mt-6 px-3 text-[13px] font-medium text-[#8E8E93]">Preferencias</p>
         <Group>
           <Row icon={I.moon} label="Pantalla de reposo" hint="Bloquear ahora" onClick={() => { onClose?.(); setTimeout(lockNow, 250) }} />

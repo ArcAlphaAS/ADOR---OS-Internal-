@@ -6,6 +6,7 @@ import Avatar from './Avatar'
 import { useUserPhoto } from '../../hooks/useUserPhoto'
 import { SPRING } from '../../lib/motion'
 import { useEscape } from '../../hooks/useEscape'
+import NotifyPrefs from './NotifyPrefs'
 import FaceLockToggle from '../common/FaceLockToggle'
 import VoiceQualityPicker from '../common/VoiceQualityPicker'
 import { IDLE_KEY, IDLE_OPTIONS, readIdlePref } from '../../hooks/useIdleLock'
@@ -118,6 +119,11 @@ export default function SettingsModal({ user, onClose, onResetPassword, onShowOn
           <div className="mt-6 flex flex-col gap-5">
             <Section title="Avisos">
               <PushNotificationsCard user={user} />
+            </Section>
+
+            <Section title="Qué avisos recibir">
+              <NotifyPrefs user={user} />
+              <p className="mt-2 px-1 text-[12px] leading-snug text-[#8A8A8A]">Es para las notificaciones del teléfono o la computadora. Dentro de ADOR OS, la campana sigue mostrándote todo.</p>
             </Section>
 
             <Section title="Notas de voz">
