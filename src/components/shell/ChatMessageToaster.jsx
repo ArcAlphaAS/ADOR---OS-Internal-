@@ -79,7 +79,7 @@ export default function ChatMessageToaster({ user, activeModule, onNavigate }) {
     // moment. A real new message is one that was written after ADOR OS opened; anything
     // older is backlog — recorded as seen, never toasted. (30 s of margin for clock skew.)
     const unseen = incoming.filter((i) => !seenRef.current.has(i.key))
-    const fresh = unseen.filter((i) => i.at >= mountedAt.current - 30000)
+    let fresh = unseen.filter((i) => i.at >= mountedAt.current - 30000)
     unseen.filter((i) => !fresh.includes(i)).forEach((i) => seenRef.current.add(i.key))
     if (!fresh.length) return
     fresh.forEach((i) => seenRef.current.add(i.key))
@@ -88,6 +88,9 @@ export default function ChatMessageToaster({ user, activeModule, onNavigate }) {
     // still collect everything for later. En reunión: shown, but silent.
     const availability = presenceOf(myPresence).status
     if (availability === 'dnd') return
+    // Concentrado: se callan los grupos; llegan menciones, mensajes directos y recordatorios.
+    if (availability === 'focus') fresh = fresh.filter((i) => !String(i.key).startsWith('g:'))
+    if (!fresh.length) return
     const silent = availability === 'meeting'
 
     // ADOR OS not in front (background tab, or another app focused): OS

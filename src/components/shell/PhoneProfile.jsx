@@ -13,8 +13,9 @@ import { useUserPhoto } from '../../hooks/useUserPhoto'
 import { useToast } from '../../hooks/useToast'
 import { useEscape } from '../../hooks/useEscape'
 import Avatar from './Avatar'
+import StatusPanel from './StatusPanel'
 import PersonAvatar from '../chat/PersonAvatar'
-import { subscribeMyPresence, setDoNotDisturb, subscribeUsers, dmIdFor } from '../../lib/firestore'
+import { subscribeMyPresence, subscribeUsers, dmIdFor } from '../../lib/firestore'
 import { presenceOf, userLabel } from '../../lib/chat'
 import { isAdmin as isAdminProfile } from '../../lib/permissions'
 import { withTimeout } from '../../lib/workspace'
@@ -104,16 +105,6 @@ function MiniSheet({ title, onClose, children }) {
   )
 }
 
-const dndChoices = () => {
-  const t9 = new Date(); t9.setDate(t9.getDate() + 1); t9.setHours(9, 0, 0, 0)
-  return [
-    { label: '30 minutos', until: new Date(Date.now() + 30 * 60000) },
-    { label: '1 hora', until: new Date(Date.now() + 60 * 60000) },
-    { label: '2 horas', until: new Date(Date.now() + 120 * 60000) },
-    { label: 'Hasta mañana 9:00', until: t9 },
-  ]
-}
-
 export default function PhoneProfile({ user, isAdmin, onClose, onEditProfile, onResetPassword, onShowOnboarding, onAdmin, onSignOut, onNavigate }) {
   useEscape(onClose)
   const [sheet, setSheet] = useState(null) // null | 'estado' | 'idioma' | 'ayuda'
@@ -122,13 +113,7 @@ export default function PhoneProfile({ user, isAdmin, onClose, onEditProfile, on
   useEffect(() => subscribeMyPresence(user?.uid, setPresence), [user?.uid])
   useEffect(() => subscribeUsers(setPeople), [])
   const p = presenceOf(presence)
-  const me = p.status === 'dnd' || p.status === 'meeting' ? p : { label: 'Disponible', color: '#4CAF50' }
-  const pickStatus = (until) => {
-    setSheet(null)
-    withTimeout(setDoNotDisturb(user.uid, until))
-      .then(() => showToast(until ? `No molestar hasta ${until.toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}` : 'Estás disponible'))
-      .catch(() => showToast('No se pudo cambiar tu estado'))
-  }
+  const me = ['dnd', 'meeting', 'focus'].includes(p.status) ? p : { label: 'Disponible', color: '#4CAF50' }
   const admins = people.filter((u) => u.id !== user?.uid && isAdminProfile(u)).slice(0, 4)
   const writeTo = (other) => {
     setSheet(null)
@@ -268,14 +253,7 @@ export default function PhoneProfile({ user, isAdmin, onClose, onEditProfile, on
       <AnimatePresence>
         {sheet === 'estado' && (
           <MiniSheet key="estado" title="Tu estado" onClose={() => setSheet(null)}>
-            <Group>
-              <Row icon={<span style={{ color: '#4CAF50' }}>{I.dot}</span>} label="Disponible" hint="Recibes avisos y llamadas con normalidad" onClick={() => pickStatus(null)} right={me.label === 'Disponible' ? <span className="text-[#F4EEE2]">✓</span> : <span />} />
-            </Group>
-            <p className="mb-2 mt-4 px-3 text-[13px] font-medium text-[#8E8E93]">No molestar durante…</p>
-            <Group>
-              {dndChoices().map((o) => <Row key={o.label} icon={<span style={{ color: '#EF5350' }}>{I.dot}</span>} label={o.label} onClick={() => pickStatus(o.until)} right={<span />} />)}
-            </Group>
-            <p className="mt-3 px-3 text-[12.5px] leading-snug text-[#8E8E93]">En No molestar no suenan las llamadas ni salen avisos. «En reunión» se pone solo mientras tengas un evento en tu Google Calendar.</p>
+            <StatusPanel uid={user.uid} presence={presence} big onDone={() => setSheet(null)} />
           </MiniSheet>
         )}
         {sheet === 'idioma' && (

@@ -221,7 +221,25 @@ function notifyLevel(profile, key, kind) {
   if (profile?.chatMuted?.[key]) return 'none'
   return kind === 'channel' ? 'mentions' : 'all'
 }
-export const inDnd = (presence, now) => (presence?.dnd?.until || 0) > now
+// Horario de No molestar (misma lógica que src/lib/statusCore.js). `tz` = minutos respecto a UTC de quien lo configuró.
+function scheduleActive(sch, now) {
+  if (!sch?.on || !sch.from || !sch.to) return false
+  const tz = typeof sch.tz === 'number' ? sch.tz : 300
+  const local = new Date(now - tz * 60000)
+  const mins = local.getUTCHours() * 60 + local.getUTCMinutes()
+  const toMin = (h) => { const [a, b] = String(h).split(':').map(Number); return (a || 0) * 60 + (b || 0) }
+  const from = toMin(sch.from), to = toMin(sch.to)
+  const dayOk = (d) => (sch.days === 'weekdays' ? d >= 1 && d <= 5 : sch.days === 'weekends' ? d === 0 || d === 6 : true)
+  let day = local.getUTCDay()
+  if (from <= to) return mins >= from && mins < to && dayOk(day)
+  if (mins >= from) return dayOk(day)
+  if (mins < to) return dayOk((day + 6) % 7)
+  return false
+}
+export const inDnd = (presence, now) =>
+  (presence?.dnd?.until || 0) > now || (presence?.mode?.kind === 'ooo' && (presence.mode.until || 0) > now) || scheduleActive(presence?.schedule, now)
+// Concentrado: solo pasan llamadas, menciones y mensajes directos.
+export const inFocus = (presence, now) => presence?.mode?.kind === 'focus' && (presence.mode.until || 0) > now
 
 const VERB = { mention: 'te mencionó', quote: 'citó tu mensaje', important: 'marcó un mensaje como importante', reply: 'respondió en un hilo' }
 // Quita el formato del chat (**negrita**, _cursiva_, ~tachado~, `código`) y los saltos de línea.
@@ -329,6 +347,7 @@ export async function pushSend({ method, headers, body }, env) {
       for (const uid of uids) {
         const reason = reasons.get(uid)
         if (inDnd(docs[`presence/${uid}`], now)) continue
+        if (reason === 'message' && kind !== 'dm' && inFocus(docs[`presence/${uid}`], now)) continue
         const level = notifyLevel(docs[`users/${uid}`], convId, kind)
         if (level === 'none') continue
         if (reason === 'message' && level !== 'all') continue

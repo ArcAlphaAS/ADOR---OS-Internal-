@@ -2293,6 +2293,23 @@ export function setDoNotDisturb(uid, until) {
   return setDoc(doc(db, COLLECTIONS.presence, uid), { dnd: until ? { until: Timestamp.fromDate(until) } : null }, { merge: true })
 }
 
+// Estado manual: 'available' | 'focus' | 'dnd' | 'ooo'. Un solo estado a la vez; el horario es independiente.
+export function setStatusMode(uid, kind, until) {
+  if (!db || !uid) return Promise.resolve()
+  const t = until ? Timestamp.fromDate(until) : null
+  const patch = {
+    dnd: kind === 'dnd' && t ? { until: t } : null,
+    mode: (kind === 'focus' || kind === 'ooo') && t ? { kind, until: t } : null,
+  }
+  return setDoc(doc(db, COLLECTIONS.presence, uid), patch, { merge: true })
+}
+
+// Horario de No molestar (p. ej. 20:00–08:00). Vive en la presencia para que también lo lea el servidor de avisos.
+export function setDndSchedule(uid, schedule) {
+  if (!db || !uid) return Promise.resolve()
+  return setDoc(doc(db, COLLECTIONS.presence, uid), { schedule: schedule ? { ...schedule, tz: new Date().getTimezoneOffset() } : null }, { merge: true })
+}
+
 // Written by the person's own ADOR OS from their Google Calendar (see
 // usePresenceHeartbeat): only "busy until HH:MM" and whether it's a
 // meeting — never the event's title or guests.

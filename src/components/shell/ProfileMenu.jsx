@@ -3,8 +3,9 @@ import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 import useDeferredReveal from '../../hooks/useDeferredReveal'
-import { subscribeMyPresence, setDoNotDisturb, subscribeUsers, dmIdFor } from '../../lib/firestore'
+import { subscribeMyPresence, subscribeUsers, dmIdFor } from '../../lib/firestore'
 import { presenceOf, userLabel } from '../../lib/chat'
+import StatusPanel from './StatusPanel'
 import { isAdmin as isAdminProfile } from '../../lib/permissions'
 import PersonAvatar from '../chat/PersonAvatar'
 import { notifyFail } from '../../lib/notifyFail'
@@ -70,9 +71,7 @@ function StatusAndHelp({ user, onClose, onSelect, onNavigate }) {
   useEffect(() => subscribeMyPresence(user?.uid, setPresence), [user?.uid])
   useEffect(() => subscribeUsers(setPeople), [])
   const p = presenceOf(presence)
-  const me = p.status === 'dnd' || p.status === 'meeting' ? p : { label: 'Disponible', color: '#4CAF50' }
-  const t9 = new Date(); t9.setDate(t9.getDate() + 1); t9.setHours(9, 0, 0, 0)
-  const choices = [['Disponible', null], ['No molestar 30 min', new Date(Date.now() + 30 * 60000)], ['No molestar 1 h', new Date(Date.now() + 3600000)], ['No molestar hasta mañana 9:00', t9]]
+  const me = ['dnd', 'meeting', 'focus'].includes(p.status) ? p : { label: 'Disponible', color: '#4CAF50' }
   const admins = people.filter((u) => u.id !== user?.uid && isAdminProfile(u)).slice(0, 4)
   const row = 'flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left text-[13px] text-[#E8E8E8] transition-colors duration-150 hover:bg-white/[0.07]'
   return (
@@ -82,10 +81,8 @@ function StatusAndHelp({ user, onClose, onSelect, onNavigate }) {
         <span className="min-w-0 flex-1"><span className="block">Estado</span><span className="block truncate text-[11.5px] text-[#8A8A8A]">{me.label}</span></span>
       </button>
       {panel === 'estado' && (
-        <div className="mb-1 ml-10 flex flex-col">
-          {choices.map(([label, until]) => (
-            <button key={label} type="button" onClick={() => { setDoNotDisturb(user.uid, until).catch(notifyFail); setPanel(null); onClose?.() }} className="rounded-lg px-2.5 py-1.5 text-left text-[12.5px] text-[#C9C9C9] hover:bg-white/[0.07]">{label}</button>
-          ))}
+        <div className="mb-2 mt-1 rounded-2xl bg-white/[0.03] p-2">
+          <StatusPanel uid={user.uid} presence={presence} onDone={() => { setPanel(null); onClose?.() }} />
         </div>
       )}
       <button type="button" onClick={() => { onClose?.(); setTimeout(lockNow, 120) }} className={row}>

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { dmIdFor } from '../../lib/firestore'
+import StatusPanel from '../shell/StatusPanel'
 import { isPrivate, userLabel, groupLabel, presenceOf, shortTime } from '../../lib/chat'
 import { PlusIcon, SearchIcon, LockIcon, InboxIcon, AtIcon, BookmarkIcon, FolderIcon, EditIcon, PinIcon } from '../icons'
 import { useChatDrafts } from '../../lib/chatDrafts'
@@ -400,7 +401,7 @@ export default function ChatSidebar({ channels, groups, users, presence, current
   return (
     <div className="flex w-full flex-shrink-0 flex-col gap-5 overflow-y-auto overflow-x-hidden pb-4 max-md:pb-[calc(112px+var(--sab))] [overscroll-behavior-x:none] md:w-[230px]">
       <div>
-        <MeHeader presence={presence[currentUid]} uid={currentUid} onSetDnd={onSetDnd} calendarConnected={calendarConnected} />
+        <MeHeader presence={presence[currentUid]} uid={currentUid} calendarConnected={calendarConnected} />
         <div className={phone ? 'mt-3 flex items-center gap-2.5 rounded-full bg-[#1C1C1E] px-4' : 'mt-3 flex items-center gap-2 rounded-full border border-white/[0.1] bg-white/[0.03] px-3 py-1.5'} style={phone ? { height: 44 } : undefined}>
           <SearchIcon size={phone ? 16 : 12} className={phone ? 'text-[#8E8E93]' : 'text-[#858585]'} />
           <input
@@ -576,14 +577,10 @@ function dndOptions(now = new Date()) {
 // pattern). Disponible, or No molestar for a while: calls don't ring and
 // messages don't pop up until it ends. "En reunión" isn't picked here — it
 // comes on its own from your Google Calendar while an event is happening.
-function MeHeader({ presence, uid, onSetDnd, calendarConnected }) {
+function MeHeader({ presence, uid, calendarConnected }) {
   const [open, setOpen] = useState(false)
   const p = presenceOf(presence)
-  const current = p.status === 'dnd' || p.status === 'meeting' ? p : { status: 'available', label: 'Disponible', color: '#4CAF50' }
-  const pick = (until) => {
-    onSetDnd(until)
-    setOpen(false)
-  }
+  const current = ['dnd', 'meeting', 'focus'].includes(p.status) ? p : { status: 'available', label: 'Disponible', color: '#4CAF50' }
 
   return (
     <div>
@@ -602,21 +599,9 @@ function MeHeader({ presence, uid, onSetDnd, calendarConnected }) {
       </div>
 
       {open && (
-        <div className="mt-3 flex flex-col gap-0.5 rounded-xl border border-white/[0.08] bg-white/[0.02] p-1.5">
-          <button type="button" onClick={() => pick(null)} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12.5px] text-[#DDDDDD] hover:bg-white/[0.05]">
-            <span className="h-2 w-2 rounded-full bg-[#4CAF50]" /> Disponible
-          </button>
-          <p className="px-2 pt-1 text-[11px] text-[#8A8A8A]">No molestar durante…</p>
-          {dndOptions().map((o) => (
-            <button key={o.label} type="button" onClick={() => pick(o.until)} className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[12.5px] text-[#DDDDDD] hover:bg-white/[0.05]">
-              <span className="h-2 w-2 rounded-full bg-[#EF5350]" /> {o.label}
-            </button>
-          ))}
-          <p className="px-2 pt-1.5 pb-1 text-[11px] leading-relaxed text-[#8A8A8A]">
-            {calendarConnected
-              ? '“En reunión” se pone solo mientras tengas un evento en tu Google Calendar.'
-              : 'Conecta Google (Calendario o Llamar) y “En reunión” se pondrá solo durante tus eventos.'}
-          </p>
+        <div className="mt-3 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-2">
+          <StatusPanel uid={uid} presence={presence} onDone={() => setOpen(false)} />
+          {!calendarConnected && <p className="px-2 pt-2 text-[11px] leading-relaxed text-[#8A8A8A]">Conecta Google (Calendario o Llamar) y «En reunión» se pondrá solo durante tus eventos.</p>}
         </div>
       )}
     </div>

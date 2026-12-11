@@ -1,3 +1,5 @@
+import { subscribeMyPresence } from '../../lib/firestore'
+import { presenceOf } from '../../lib/chat'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
@@ -246,6 +248,9 @@ function XmasFrame({ children }) {
 function ProfileTrigger({ user, expanded, onToggleExpanded, menuOpen, onToggleMenu, onCloseAll, onSelect, onNavigate, isAdmin }) {
   const triggerRef = useRef(null)
   const [rect, setRect] = useState(null)
+  const [myPresence, setMyPresence] = useState(null)
+  useEffect(() => subscribeMyPresence(user?.uid, setMyPresence), [user?.uid])
+  const myStatus = presenceOf(myPresence)
   const photoURL = useUserPhoto(user?.uid, user?.photoURL)
 
   // Measured continuously (not just while the menu is open) so ProfileMenu
@@ -332,7 +337,12 @@ function ProfileTrigger({ user, expanded, onToggleExpanded, menuOpen, onToggleMe
               </motion.span>
             )}
           </AnimatePresence>
-          <XmasFrame><Avatar photoURL={photoURL} displayName={user?.displayName} email={user?.email} size={32} /></XmasFrame>
+          <span className="relative flex-shrink-0">
+            <XmasFrame><Avatar photoURL={photoURL} displayName={user?.displayName} email={user?.email} size={32} /></XmasFrame>
+            {myStatus.color && ['dnd', 'focus', 'meeting'].includes(myStatus.status) && (
+              <span title={myStatus.label} className="absolute bottom-0 right-0 h-[9px] w-[9px] rounded-full ring-2 ring-black" style={{ background: myStatus.color }} />
+            )}
+          </span>
         </div>
       </motion.div>
 

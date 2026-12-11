@@ -1,3 +1,4 @@
+import { isOpenEnded, scheduleState } from './statusCore'
 // Comunicación — the pure rules behind Chat's architecture (CLAUDE.md §34).
 // Kept out of ChatModule.jsx so "who can see what" lives in one place and
 // can be read without wading through UI code.
@@ -239,8 +240,22 @@ export function ago(ms) {
 // then en línea / ausente / activo hace X.
 export function presenceOf(p, now = Date.now()) {
   const hm = (ts) => ts.toDate().toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })
+  const dayLabel = (ts) => ts.toDate().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'short' }).replace('.', '')
   if (p?.dnd?.until?.toMillis && p.dnd.until.toMillis() > now) {
-    return { status: 'dnd', label: `No molestar hasta ${hm(p.dnd.until)}`, color: '#EF5350', quiet: true }
+    const open = isOpenEnded(p.dnd.until.toMillis(), now)
+    return { status: 'dnd', label: open ? 'No molestar' : `No molestar hasta ${hm(p.dnd.until)}`, color: '#EF5350', quiet: true }
+  }
+  if (p?.mode?.kind === 'ooo' && p.mode.until?.toMillis && p.mode.until.toMillis() > now) {
+    const open = isOpenEnded(p.mode.until.toMillis(), now)
+    return { status: 'dnd', kind: 'ooo', label: open ? 'Fuera de oficina' : `Fuera de oficina · vuelve ${dayLabel(p.mode.until)}`, color: '#D4A373', quiet: true }
+  }
+  const sched = scheduleState(p?.schedule, now)
+  if (sched.active) {
+    return { status: 'dnd', kind: 'schedule', label: `No molestar (horario) hasta ${new Date(sched.endsAtMs).toLocaleTimeString('es', { hour: '2-digit', minute: '2-digit' })}`, color: '#EF5350', quiet: true }
+  }
+  if (p?.mode?.kind === 'focus' && p.mode.until?.toMillis && p.mode.until.toMillis() > now) {
+    const open = isOpenEnded(p.mode.until.toMillis(), now)
+    return { status: 'focus', label: open ? 'Concentrado' : `Concentrado hasta ${hm(p.mode.until)}`, color: '#7FA8D9' }
   }
   if (p?.calendar?.until?.toMillis && p.calendar.until.toMillis() > now) {
     return { status: 'meeting', label: `${p.calendar.meeting ? 'En reunión' : 'Ocupado'} hasta ${hm(p.calendar.until)}`, color: '#A78BDA', muted: true }
