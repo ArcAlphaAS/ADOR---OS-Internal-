@@ -284,7 +284,7 @@ export function AssigneeCell({ assignedTo = [], userById, users = [], pendingIds
   const filtered = q ? available.filter((u) => (u.displayName || u.email || '').toLowerCase().includes(q)) : available
 
   return (
-    <div>
+    <div data-col="asignado">
       <button
         ref={triggerRef}
         type="button"

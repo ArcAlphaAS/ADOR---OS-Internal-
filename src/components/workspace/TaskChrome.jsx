@@ -122,6 +122,20 @@ export function TaskTitleCell({ task, completed, expanded, onToggleExpand, onOpe
 // a row and inside the task panel.
 export function SubtasksBlock({ task, embedded = false, focusKey = 0 }) {
   const inputRef = useRef(null)
+  const boxRef = useRef(null)
+  // Debajo de una fila de tabla, el responsable de cada subtarea se alinea bajo la columna "Asignado".
+  const [ownerLeft, setOwnerLeft] = useState(null)
+  useEffect(() => {
+    const box = boxRef.current
+    const row = box?.previousElementSibling
+    const cell = row?.matches?.('[data-task-row]') ? row.querySelector('[data-col="asignado"]') : null
+    if (!box || !cell) { setOwnerLeft(null); return undefined }
+    const measure = () => setOwnerLeft(Math.round(cell.getBoundingClientRect().left - box.getBoundingClientRect().left))
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(row)
+    return () => ro.disconnect()
+  }, [])
   useEffect(() => {
     if (focusKey) inputRef.current?.focus()
   }, [focusKey])
@@ -158,22 +172,24 @@ export function SubtasksBlock({ task, embedded = false, focusKey = 0 }) {
   // completada: de un vistazo se ve cuánto avanzó el árbol.
   const lastDone = subtasks.reduce((n, x, i) => (x.done ? i : n), -1)
   return (
-    <div className={embedded ? '' : 'mb-1 ml-7 mr-2 pb-1'} onClick={(e) => e.stopPropagation()}>
+    <div ref={boxRef} className={`${embedded ? '' : 'mb-1 ml-7 mr-2 pb-1'} relative`} onClick={(e) => e.stopPropagation()}>
     {menu && (
       <ContextMenu
         x={menu.x}
         y={menu.y}
-        title={menu.sub.title}
-        subtitle="Subtarea"
+        title={menu.only ? 'Responsable' : menu.sub.title}
+        subtitle={menu.only ? menu.sub.title : 'Subtarea'}
         onClose={() => setMenu(null)}
         items={[
           ...people.map((p) => ({ label: `${menu.sub.assignee === p.id ? '✓ ' : ''}Asignar a ${(p.displayName || p.email || '').split(' ')[0]}`, onClick: () => patch(menu.sub.id, { assignee: menu.sub.assignee === p.id ? null : p.id }) })),
           menu.sub.assignee && { label: 'Quitar responsable', onClick: () => patch(menu.sub.id, { assignee: null }) },
+          ...(menu.only ? [] : [
           people.length > 0 && { divider: true },
           { label: menu.sub.done ? 'Marcar pendiente' : 'Marcar hecha', onClick: () => patch(menu.sub.id, { done: !menu.sub.done }) },
           { label: 'Fecha límite y timeline', onClick: () => setEditingDates(menu.sub.id) },
           { divider: true },
           { label: 'Eliminar subtarea', danger: true, onClick: () => save(subtasks.filter((x) => x.id !== menu.sub.id)) },
+          ]),
         ]}
       />
     )}
@@ -189,19 +205,28 @@ export function SubtasksBlock({ task, embedded = false, focusKey = 0 }) {
           >
             {s.done ? '✓' : ''}
           </button>
-          <span className="min-w-0 flex-1 truncate text-[13px]" style={{ color: s.done ? '#777777' : '#DDDDDD', textDecoration: s.done ? 'line-through' : 'none' }}>
+          <span className="min-w-0 flex-1 truncate text-[13px]" style={{ color: s.done ? '#777777' : '#DDDDDD', textDecoration: s.done ? 'line-through' : 'none', maxWidth: ownerLeft != null ? Math.max(120, ownerLeft - 70) : undefined, flexGrow: ownerLeft != null ? 0 : 1 }}>
             {s.title}
           </span>
           {people.length > 0 && (() => {
             const owner = people.find((p) => p.id === s.assignee)
+            const aligned = ownerLeft != null
             return (
               <button
                 type="button"
-                onClick={() => cycleOwner(s)}
-                title={owner ? `Responsable: ${owner.displayName} (clic para cambiar)` : 'Asignar a una persona'}
-                className={`flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center overflow-hidden rounded-full transition-opacity ${owner ? 'opacity-100' : 'border border-dashed border-[#777] text-[#8A8A8A] hover:border-[#BBB]'}`}
+                onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMenu({ x: r.left, y: r.bottom + 6, sub: s, only: true }) }}
+                title={owner ? `Responsable: ${owner.displayName}` : 'Asignar a una persona'}
+                className={`flex flex-shrink-0 items-center gap-1.5 rounded-full transition-colors ${aligned ? 'absolute top-1/2 -translate-y-1/2' : ''} ${owner ? 'py-0.5 pl-0.5 pr-2 hover:bg-white/[0.08]' : 'h-[22px] w-[22px] justify-center border border-dashed border-[#777] text-[#8A8A8A] hover:border-[#CFCFCF] hover:text-[#F5F5F5]'}`}
+                style={aligned ? { left: ownerLeft } : undefined}
               >
-                {owner ? <Avatar photoURL={owner.photoDataUrl || owner.photoURL} displayName={owner.displayName} email={owner.email} size={18} /> : <span className="text-[10px] leading-none">+</span>}
+                {owner ? (
+                  <>
+                    <Avatar photoURL={owner.photoDataUrl || owner.photoURL} displayName={owner.displayName} email={owner.email} size={22} />
+                    <span className="max-w-[72px] truncate text-[12px] text-[#D8D8D8]">{(owner.displayName || owner.email || '').split(' ')[0]}</span>
+                  </>
+                ) : (
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"><circle cx="10" cy="8" r="3.6" /><path d="M3 20c.6-3.7 3.3-5.6 7-5.6M18 14v6M15 17h6" /></svg>
+                )}
               </button>
             )
           })()}
@@ -213,7 +238,7 @@ export function SubtasksBlock({ task, embedded = false, focusKey = 0 }) {
                 type="button"
                 onClick={() => setEditingDates((v) => (v === s.id ? null : s.id))}
                 title="Fecha límite y timeline"
-                className={`flex-shrink-0 rounded-full px-2 py-0.5 text-[11px] transition-opacity hover:bg-white/[0.08] ${label ? 'opacity-100' : 'opacity-0 group-hover/sub:opacity-100'}`}
+                className={`ml-auto flex-shrink-0 rounded-full px-2 py-0.5 text-[11px] transition-opacity hover:bg-white/[0.08] ${label ? 'opacity-100' : 'opacity-0 group-hover/sub:opacity-100'}`}
                 style={{ color: late ? '#EF5350' : label ? '#BBBBBB' : '#888888' }}
               >
                 {label || '+ fecha'}
