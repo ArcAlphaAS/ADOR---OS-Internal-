@@ -389,12 +389,12 @@ function OrganigramaTab({ people }) {
             return (
               <div
                 key={p.id}
-                className={`ador-glass flex flex-col items-center gap-2 rounded-2xl ${top ? 'px-7 py-5' : 'px-5 py-4'}`}
-                style={top ? { transform: 'translateY(-14px)', boxShadow: 'inset 0 0 0 1px rgba(232,193,90,0.28)' } : undefined}
+                className={`ador-glass flex flex-col items-center gap-2 rounded-2xl px-5 py-4`}
+                style={top ? { transform: 'translateY(-4px)', boxShadow: 'inset 0 0 0 1px rgba(232,193,90,0.1)' } : undefined}
               >
-                <Avatar photoURL={p.photoDataUrl} displayName={p.name} size={top ? 60 : 48} />
+                <Avatar photoURL={p.photoDataUrl} displayName={p.name} size={48} />
                 <div className="text-center">
-                  <p className={`${top ? 'text-[14px]' : 'text-[13px]'} font-semibold text-[#F5F5F5]`}>{p.name}</p>
+                  <p className={`text-[13px] font-semibold text-[#F5F5F5]`}>{p.name}</p>
                   <p className="text-[11px] text-[#888888]">{p.role}</p>
                 </div>
               </div>
