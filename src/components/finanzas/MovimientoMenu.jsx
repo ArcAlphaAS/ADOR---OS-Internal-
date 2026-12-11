@@ -7,6 +7,7 @@ import { EXPENSE_CATEGORIES } from '../../lib/finance'
 import { withTimeout } from '../../lib/workspace'
 import { useToast } from '../../hooks/useToast'
 import { SPRING } from '../../lib/motion'
+import Select from '../common/Select'
 
 // Right-click (or the ⋯ button) on a row of Movimientos: edit or delete it.
 // Only manual entries can change here; income that comes from a client's
@@ -156,11 +157,11 @@ export function EditMovimientoModal({ movement, onClose }) {
             {isExpense && (
               <div>
                 <label className={labelClass}>Categoría</label>
-                <select className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)}>
+                <Select className={inputClass} value={category} onChange={(e) => setCategory(e.target.value)}>
                   {EXPENSE_CATEGORIES.map((c) => (
                     <option key={c} value={c}>{c}</option>
                   ))}
-                </select>
+                </Select>
               </div>
             )}
             <div className="grid grid-cols-2 gap-3">

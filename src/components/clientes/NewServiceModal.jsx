@@ -6,6 +6,7 @@ import { BILLING_EVERY, STAGES, modalityLabel, serviceLabel, serviceModality, to
 import { withTimeout } from '../../lib/workspace'
 import { useToast } from '../../hooks/useToast'
 import { SPRING } from '../../lib/motion'
+import Select from '../common/Select'
 
 // Defines a client's service and how it is billed. Two entry points:
 //  - mode "reopen": a client that finished (Completado) comes back; the old
@@ -112,11 +113,11 @@ export default function NewServiceModal({ client, services, actorName, mode = 'r
 
           <label className="mt-5 block text-[12.5px] text-[#8A8A8A]">
             Tipo de servicio <span className="text-[#5E5E5E]">· {modalityLabel(modality)}</span>
-            <select value={serviceType} onChange={(e) => setServiceType(e.target.value)} className={field}>
+            <Select value={serviceType} onChange={(e) => setServiceType(e.target.value)} className={field}>
               {services.map((s) => (
                 <option key={s.id} value={s.id}>{s.label}</option>
               ))}
-            </select>
+            </Select>
           </label>
 
           {modality === 'proyecto' ? (
@@ -128,11 +129,11 @@ export default function NewServiceModal({ client, services, actorName, mode = 'r
               {mode === 'reopen' && (
                 <label className="block text-[12.5px] text-[#8A8A8A]">
                   Empieza en
-                  <select value={stage} onChange={(e) => setStage(e.target.value)} className={field}>
+                  <Select value={stage} onChange={(e) => setStage(e.target.value)} className={field}>
                     {STAGES.map((s) => (
                       <option key={s.id} value={s.id}>{s.label}</option>
                     ))}
-                  </select>
+                  </Select>
                 </label>
               )}
             </div>
@@ -152,11 +153,11 @@ export default function NewServiceModal({ client, services, actorName, mode = 'r
                 <div className="mt-4 grid grid-cols-2 gap-3">
                   <label className="block text-[12.5px] text-[#8A8A8A]">
                     Se cobra
-                    <select value={effectiveEvery} onChange={(e) => setEvery(e.target.value)} className={field}>
+                    <Select value={effectiveEvery} onChange={(e) => setEvery(e.target.value)} className={field}>
                       {BILLING_EVERY.map((e) => (
                         <option key={e.id} value={e.id}>{e.label}</option>
                       ))}
-                    </select>
+                    </Select>
                   </label>
                   {modality === 'contrato' && (
                     <label className="block text-[12.5px] text-[#8A8A8A]">

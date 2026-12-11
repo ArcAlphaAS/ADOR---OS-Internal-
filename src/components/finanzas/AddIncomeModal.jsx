@@ -6,6 +6,7 @@ import { RECURRING_FREQUENCIES, advanceRecurringDate } from '../../lib/finance'
 import { useToast } from '../../hooks/useToast'
 import { SPRING } from '../../lib/motion'
 import { useEscape } from '../../hooks/useEscape'
+import Select from '../common/Select'
 
 const labelClass = 'mb-1.5 block font-medium text-[#8A8A8A]'
 const labelStyle = { fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase' }
@@ -115,27 +116,27 @@ export default function AddIncomeModal({ clients, actorName, onClose }) {
             <label className={labelClass} style={labelStyle}>
               SP relacionado
             </label>
-            <select value={clientId} onChange={(e) => setClientId(e.target.value)} className={inputClass}>
+            <Select value={clientId} onChange={(e) => setClientId(e.target.value)} className={inputClass}>
               <option value="">Ninguno</option>
               {clients.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
             <label className={labelClass} style={labelStyle}>
               Repetir
             </label>
-            <select value={repeat} onChange={(e) => setRepeat(e.target.value)} className={inputClass}>
+            <Select value={repeat} onChange={(e) => setRepeat(e.target.value)} className={inputClass}>
               <option value="none">No se repite</option>
               {RECURRING_FREQUENCIES.map((f) => (
                 <option key={f.id} value={f.id}>
                   {f.label}
                 </option>
               ))}
-            </select>
+            </Select>
             {repeat !== 'none' && (
               <p className="mt-1 text-[11px] text-[#8A8A8A]">
                 Se registra hoy y volverá a registrarse solo {RECURRING_FREQUENCIES.find((f) => f.id === repeat).label.toLowerCase()}, el día {Number(date.slice(8))}. Lo gestionas desde “Recurrentes”.

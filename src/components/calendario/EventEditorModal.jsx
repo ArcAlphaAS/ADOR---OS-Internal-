@@ -15,6 +15,7 @@ import PersonAvatar from '../chat/PersonAvatar'
 import usePhone from '../../hooks/usePhone'
 import { subscribeUsers, subscribeDirectoryPeople } from '../../lib/firestore'
 import HoldButton from '../common/HoldButton'
+import Select from '../common/Select'
 
 // Crear o editar un evento de tu Google Calendar. Mismo patrón de portal + envoltorio con
 // transform separado del vidrio que el resto de modales (CLAUDE.md §11). Nada se manda a
@@ -334,10 +335,10 @@ export default function EventEditorModal({ event, draft, busy, events = [], onSa
                           <p className="mt-0.5 text-[12.5px] leading-snug text-[#8E8E93]">{remText}</p>
                           <p className="mt-2.5 text-[13px] font-medium text-[#F4EEE2]">Cambiar</p>
                         </div>
-                        <select value={String(reminder)} onChange={(e) => { const v = e.target.value; setReminder(v === 'default' ? 'default' : v === 'null' ? null : Number(v)) }} className="absolute inset-0 h-full w-full rounded-[26px] opacity-0" aria-label="Alerta">
+                        <Select value={String(reminder)} onChange={(e) => { const v = e.target.value; setReminder(v === 'default' ? 'default' : v === 'null' ? null : Number(v)) }} className="absolute inset-0 h-full w-full rounded-[26px] opacity-0" aria-label="Alerta">
                           {reminder === 'default' && <option value="default">Predeterminada</option>}
                           {REMINDERS.map(([m, l]) => <option key={String(m)} value={String(m)}>{m === null ? 'Ninguna' : m === 0 ? 'Al empezar' : `${l} antes`}</option>)}
-                        </select>
+                        </Select>
                       </div>
                       <div className="relative flex h-[150px] w-[168px] flex-shrink-0 snap-start flex-col justify-between rounded-[26px] bg-white/[0.06] p-4" style={{ opacity: hasGuests ? 1 : 0.5 }}>
                         <svg className="text-[#F5F5F5]" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M3 8l9 6 9-6" /></svg>

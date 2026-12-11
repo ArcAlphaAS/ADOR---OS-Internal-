@@ -7,6 +7,7 @@ import { withTimeout } from '../../lib/workspace'
 import { useToast } from '../../hooks/useToast'
 import { SPRING } from '../../lib/motion'
 import { useEscape } from '../../hooks/useEscape'
+import Select from '../common/Select'
 
 const labelClass = 'mb-1.5 block font-medium text-[#8A8A8A]'
 const labelStyle = { fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase' }
@@ -126,14 +127,14 @@ export default function NewObjetivoModal({ quarterKey, actorName, users, preset,
                 <label className={labelClass} style={labelStyle}>
                   Responsable
                 </label>
-                <select value={ownerId} onChange={(e) => setOwnerId(e.target.value)} className={inputClass}>
+                <Select value={ownerId} onChange={(e) => setOwnerId(e.target.value)} className={inputClass}>
                   <option value="">Sin asignar</option>
                   {users?.map((u) => (
                     <option key={u.id} value={u.id}>
                       {u.displayName || u.email}
                     </option>
                   ))}
-                </select>
+                </Select>
               </div>
             </div>
 
@@ -166,13 +167,13 @@ export default function NewObjetivoModal({ quarterKey, actorName, users, preset,
                   <label className={labelClass} style={labelStyle}>
                     Métrica
                   </label>
-                  <select value={metric} onChange={(e) => setMetric(e.target.value)} className={inputClass}>
+                  <Select value={metric} onChange={(e) => setMetric(e.target.value)} className={inputClass}>
                     {OBJETIVO_METRICS.map((m) => (
                       <option key={m.id} value={m.id}>
                         {m.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                   {metricDef?.live && (
                     <p className="mt-1.5 text-[11px] text-[#8A8A8A]">
                       Se calcula solo con datos reales de {metricDef.label.includes('Ingresos') ? 'Finanzas' : metricDef.label.includes('tarea') ? 'Workspace' : 'Clientes'} — no se edita a mano.

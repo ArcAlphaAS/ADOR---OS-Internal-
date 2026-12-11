@@ -19,6 +19,7 @@ import { quarterKey } from '../../lib/finance'
 import { CloseIcon, CheckCircleIcon, FlagIcon, UsersIcon, CalendarIcon, TimelineIcon, TargetIcon, ClockIcon, LockIcon, MoreIcon, ChevronDownIcon, BellIcon } from '../icons'
 import { SHEET, swipeToClose } from '../../lib/motion'
 import { useToast } from '../../hooks/useToast'
+import Select from '../common/Select'
 
 function formatHistoryDate(value) {
   const date = value?.toDate?.()
@@ -538,14 +539,14 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
               </div>
               <div className={`ador-props mt-3 rounded-[18px] bg-white/[0.035] max-md:!mx-0 max-md:order-[4] ${moreOpen ? '' : 'max-md:hidden'}`}>
                 <Prop icon={TargetIcon} label="Objetivo" hint="Conecta esta tarea al Objetivo del trimestre que está empujando.">
-                  <select value={task.objetivoId || ''} onChange={(e) => applyUpdate({ objetivoId: e.target.value || null })} className={`${fieldClass} max-w-full`} style={task.objetivoId ? undefined : { color: '#8A8A8A' }}>
+                  <Select value={task.objetivoId || ''} onChange={(e) => applyUpdate({ objetivoId: e.target.value || null })} className={`${fieldClass} max-w-full`} style={task.objetivoId ? undefined : { color: '#8A8A8A' }}>
                     <option value="">Ninguno</option>
                     {currentQuarterObjetivos.map((o) => (
                       <option key={o.id} value={o.id}>
                         {o.title}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </Prop>
                 <Prop icon={ClockIcon} label="Estimación" hint="Horas que tomará. Con esto la carga del equipo se calcula en horas, no solo en número de tareas.">
                   <div className="flex items-center gap-2">
@@ -555,22 +556,22 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                 </Prop>
                 {activeAssignees(task).length >= 2 && (
                   <Prop icon={ClockIcon} label="Responsable" hint="Quien responde por la tarea cuando la trabajan varias personas. Las demás colaboran.">
-                    <select value={ownerOf(task) || ''} onChange={(e) => applyUpdate({ ownerId: e.target.value || null })} className={fieldClass}>
+                    <Select value={ownerOf(task) || ''} onChange={(e) => applyUpdate({ ownerId: e.target.value || null })} className={fieldClass}>
                       {activeAssignees(task).map((u) => (
                         <option key={u} value={u}>{userById[u]?.displayName || userById[u]?.email || u}</option>
                       ))}
-                    </select>
+                    </Select>
                   </Prop>
                 )}
                 <Prop icon={ClockIcon} label="Repetir" hint="Al completarla, se crea sola la siguiente con la fecha límite corrida.">
-                  <select value={task.recurrence || ''} onChange={(e) => applyUpdate({ recurrence: e.target.value || null })} className={fieldClass} style={task.recurrence ? undefined : { color: '#8A8A8A' }}>
+                  <Select value={task.recurrence || ''} onChange={(e) => applyUpdate({ recurrence: e.target.value || null })} className={fieldClass} style={task.recurrence ? undefined : { color: '#8A8A8A' }}>
                     <option value="">No se repite</option>
                     {RECURRENCES.map((r) => (
                       <option key={r.id} value={r.id}>
                         {r.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </Prop>
                 <Prop icon={LockIcon} label="Depende de" full hint="Esta tarea espera a las de aquí. En Timeline se dibuja una flecha, en rojo si empieza antes de que termine la previa.">
                   <div className="flex flex-col gap-1.5">
@@ -586,14 +587,14 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                         ))}
                       </div>
                     )}
-                    <select value="" onChange={(e) => e.target.value && applyUpdate({ blockedBy: [...(task.blockedBy || []), e.target.value] })} className={`${fieldClass} max-w-full`} style={{ color: '#8A8A8A' }}>
+                    <Select value="" onChange={(e) => e.target.value && applyUpdate({ blockedBy: [...(task.blockedBy || []), e.target.value] })} className={`${fieldClass} max-w-full`} style={{ color: '#8A8A8A' }}>
                       <option value="">{blockerOptions.length ? '+ Agregar tarea previa' : 'No hay otras tareas en el proyecto'}</option>
                       {blockerOptions.map((o) => (
                         <option key={o.id} value={o.id}>
                           {o.title}
                         </option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 </Prop>
               </div>

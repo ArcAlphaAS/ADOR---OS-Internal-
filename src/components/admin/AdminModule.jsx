@@ -31,6 +31,7 @@ import PhotoCropper from '../common/PhotoCropper'
 import { DriveFolderSection, BackupSection, ScreenDiagnosticSection, SeasonSection, RhythmSection, DeadlineTestSection } from './DataSections'
 import ServicesTab from './ServicesTab'
 import HoldButton from '../common/HoldButton'
+import Select from '../common/Select'
 
 // Administración (admins only — lib/access.js). Four tabs:
 //   Personas — who has access, their role, invite / resend / remove
@@ -55,7 +56,7 @@ function actorNameFor(user) {
 
 function RoleSelect({ value, disabled, onChange }) {
   return (
-    <select
+    <Select
       value={value}
       disabled={disabled}
       onChange={(e) => onChange(e.target.value)}
@@ -63,7 +64,7 @@ function RoleSelect({ value, disabled, onChange }) {
     >
       <option value="admin">Administrador</option>
       <option value="miembro">Miembro</option>
-    </select>
+    </Select>
   )
 }
 
@@ -475,13 +476,13 @@ function TemplateTab({ user }) {
                       placeholder="Título de la tarea"
                       className={inputClass}
                     />
-                    <select
+                    <Select
                       value={t.priority || 'media'}
                       onChange={(e) => setList(i, list(i).map((x, k) => (k === j ? { ...x, priority: e.target.value } : x)))}
                       className="flex-shrink-0 rounded-xl border border-white/[0.08] bg-[#1A1A1A] px-2.5 py-2.5 text-[12.5px] text-[#F5F5F5] outline-none"
                     >
                       {PRIORITIES.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-                    </select>
+                    </Select>
                     <button type="button" onClick={() => setList(i, list(i).filter((_, k) => k !== j))} className="flex-shrink-0 px-2 text-[16px] text-[#8A8A8A] hover:text-[#EF5350]" title="Quitar tarea">×</button>
                   </div>
                 </BranchRow>

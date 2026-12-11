@@ -11,6 +11,7 @@ import {
 } from '../../lib/clientStages'
 import { updateClient, moveClientStage } from '../../lib/firestore'
 import { EditIcon, ArrowRightIcon, SearchIcon } from '../icons'
+import Select from '../common/Select'
 
 function AsociadoAvatar({ uid, users }) {
   const person = users.find((u) => u.id === uid)
@@ -128,7 +129,7 @@ export default function ListView({ clients, users, onOpenClient, onContextClient
   return (
     <div>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <select
+        <Select
           value={filters.stage}
           onChange={(e) => setFilters((f) => ({ ...f, stage: e.target.value }))}
           className="ador-glass rounded-full px-3 py-2 text-[12px] text-[#888888] outline-none"
@@ -139,9 +140,9 @@ export default function ListView({ clients, users, onOpenClient, onContextClient
               {s.label}
             </option>
           ))}
-        </select>
+        </Select>
 
-        <select
+        <Select
           value={filters.type}
           onChange={(e) => setFilters((f) => ({ ...f, type: e.target.value }))}
           className="ador-glass rounded-full px-3 py-2 text-[12px] text-[#888888] outline-none"
@@ -149,9 +150,9 @@ export default function ListView({ clients, users, onOpenClient, onContextClient
           <option value="all">SPC y SP</option>
           <option value="SPC">Solo SPC</option>
           <option value="SP">Solo SP</option>
-        </select>
+        </Select>
 
-        <select
+        <Select
           value={filters.assignedTo}
           onChange={(e) => setFilters((f) => ({ ...f, assignedTo: e.target.value }))}
           className="ador-glass rounded-full px-3 py-2 text-[12px] text-[#888888] outline-none"
@@ -162,9 +163,9 @@ export default function ListView({ clients, users, onOpenClient, onContextClient
               {u.displayName || u.email}
             </option>
           ))}
-        </select>
+        </Select>
 
-        <select
+        <Select
           value={filters.payment}
           onChange={(e) => setFilters((f) => ({ ...f, payment: e.target.value }))}
           className="ador-glass rounded-full px-3 py-2 text-[12px] text-[#888888] outline-none"
@@ -175,7 +176,7 @@ export default function ListView({ clients, users, onOpenClient, onContextClient
               {p}
             </option>
           ))}
-        </select>
+        </Select>
       </div>
 
       <div className="ador-glass ador-grain overflow-hidden rounded-2xl">
@@ -255,7 +256,7 @@ export default function ListView({ clients, users, onOpenClient, onContextClient
                       </span>
                     </td>
                     <td className="px-5 py-3">
-                      <select
+                      <Select
                         value={client.stage}
                         onClick={(e) => e.stopPropagation()}
                         onChange={(e) => moveClientStage(client, e.target.value, actorName)}
@@ -266,7 +267,7 @@ export default function ListView({ clients, users, onOpenClient, onContextClient
                         {STAGES.map((st) => (
                           <option key={st.id} value={st.id} style={{ color: '#111' }}>{st.label}</option>
                         ))}
-                      </select>
+                      </Select>
                     </td>
                     <td className="px-5 py-3 text-[12px]" style={{ color: urgencyColor(days) }}>
                       {days === null ? '—' : days === 0 ? 'Hoy' : `${days}d`}
@@ -277,7 +278,7 @@ export default function ListView({ clients, users, onOpenClient, onContextClient
                     <td className="px-5 py-3">
                       <div className="relative" onClick={(e) => e.stopPropagation()} title="Cambiar responsable">
                         <AsociadoAvatar uid={client.assignedTo} users={users} />
-                        <select
+                        <Select
                           value={client.assignedTo || ''}
                           onChange={(e) => updateClient(client.id, { assignedTo: e.target.value || null })}
                           className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
@@ -286,7 +287,7 @@ export default function ListView({ clients, users, onOpenClient, onContextClient
                           {users.map((u) => (
                             <option key={u.id} value={u.id}>{u.displayName || u.email}</option>
                           ))}
-                        </select>
+                        </Select>
                       </div>
                     </td>
                     <td className="px-5 py-3 text-[12px] text-[#888888]">

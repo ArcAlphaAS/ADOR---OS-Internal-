@@ -5,6 +5,7 @@ import { createDecision } from '../../lib/firestore'
 import { useToast } from '../../hooks/useToast'
 import { SPRING } from '../../lib/motion'
 import { useEscape } from '../../hooks/useEscape'
+import Select from '../common/Select'
 
 const labelClass = 'mb-1.5 block font-medium text-[#8A8A8A]'
 const labelStyle = { fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase' }
@@ -89,14 +90,14 @@ export default function RegisterDecisionModal({ workstreams, actorName, onClose 
             <label className={labelClass} style={labelStyle}>
               Vinculada a
             </label>
-            <select value={linkedId} onChange={(e) => setLinkedId(e.target.value)} className={inputClass}>
+            <Select value={linkedId} onChange={(e) => setLinkedId(e.target.value)} className={inputClass}>
               <option value="">Ninguna</option>
               {workstreams.map((w) => (
                 <option key={w.id} value={w.id}>
                   {w.kind === 'intervencion' ? `${w.name} (Intervención)` : `${w.name} (Proyecto Interno)`}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
 

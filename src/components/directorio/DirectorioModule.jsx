@@ -37,6 +37,7 @@ import ConfirmDeleteModal from '../common/ConfirmDeleteModal'
 import { useContextMenu } from '../../hooks/useContextMenu'
 import EmptyState from '../common/EmptyState'
 import CardSkeleton from '../common/CardSkeleton'
+import Select from '../common/Select'
 
 function actorNameFor(user) {
   return user?.displayName || user?.email?.split('@')[0] || 'Usuario'
@@ -212,20 +213,20 @@ function PersonasTab({ people, search, onOpen, selectedPersonId, onEdit, onDelet
     <div className="flex flex-col gap-8">
       {!phone && (
         <div className="-mb-2 flex flex-wrap items-center gap-2">
-          <select value={fArea} onChange={(e) => setFArea(e.target.value)} className={selectCls}>
+          <Select value={fArea} onChange={(e) => setFArea(e.target.value)} className={selectCls}>
             <option value="">Todas las áreas</option>
             {areaChoices.map((a) => <option key={a} value={a}>{a}</option>)}
-          </select>
+          </Select>
           {locChoices.length > 0 && (
-            <select value={fLoc} onChange={(e) => setFLoc(e.target.value)} className={selectCls}>
+            <Select value={fLoc} onChange={(e) => setFLoc(e.target.value)} className={selectCls}>
               <option value="">Toda ubicación</option>
               {locChoices.map((a) => <option key={a} value={a}>{a}</option>)}
-            </select>
+            </Select>
           )}
-          <select value={fStatus} onChange={(e) => setFStatus(e.target.value)} className={selectCls}>
+          <Select value={fStatus} onChange={(e) => setFStatus(e.target.value)} className={selectCls}>
             <option value="">Toda modalidad</option>
             {STATUSES.map((st) => <option key={st.id} value={st.id}>{st.label}</option>)}
-          </select>
+          </Select>
           {filtersOn && <button type="button" onClick={() => { setFArea(''); setFLoc(''); setFStatus('') }} className="rounded-full px-3 py-1.5 text-[12.5px] text-[#8A8A8A] hover:text-[#F5F5F5]">Limpiar</button>}
           <div className="ml-auto flex items-center gap-1 rounded-full bg-white/[0.06] p-1">
             {[['tabla', 'Tabla'], ['tarjetas', 'Tarjetas']].map(([id, label]) => (

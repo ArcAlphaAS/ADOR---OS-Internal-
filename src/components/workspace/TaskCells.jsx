@@ -3,6 +3,7 @@ import AvatarStack from './AvatarStack'
 import CellPopover from './CellPopover'
 import Avatar from '../shell/Avatar'
 import { CloseIcon } from '../icons'
+import Select from '../common/Select'
 
 // Shared, presentational cell editors — used by both TaskRow (an existing
 // task, writes straight to Firestore) and ListaView's NewTaskRow (a draft
@@ -67,7 +68,7 @@ export function PillCell({ options, value, meta, onChange, emptyLabel, tint = fa
 
 // Workstream ("Proyecto") picker. Two looks share the same popover: the
 // default bordered-button trigger for the draft add-rows in Hoy/Personal
-// (replacing a native <select> so it doesn't read as the one control still
+// (replacing a native <Select> so it doesn't read as the one control still
 // wearing the browser's own default styling), and a plain colored-label
 // trigger (`variant="label"`) for existing rows in ProjectTaskRow — those
 // already show the project name as a small uppercase accent-colored label,

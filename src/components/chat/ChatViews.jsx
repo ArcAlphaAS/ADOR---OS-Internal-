@@ -5,6 +5,7 @@ import { InboxIcon, AtIcon, BookmarkIcon, FolderIcon, FileIcon, MicIcon, LockIco
 import PersonAvatar from './PersonAvatar'
 import PreviewText from './PreviewText'
 import { useChatDrafts } from '../../lib/chatDrafts'
+import Select from '../common/Select'
 
 function timeAgo(ts) {
   if (!ts?.toDate) return ''
@@ -443,22 +444,22 @@ export function SearchView({ query, onQueryChange, conversations, onOpen }) {
 
       {results.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-2 text-[12.5px]">
-          <select value={author} onChange={(e) => setAuthor(e.target.value)} className="rounded-full border border-white/[0.1] bg-[#141414] px-3 py-1 text-[#CCCCCC] outline-none">
+          <Select value={author} onChange={(e) => setAuthor(e.target.value)} className="rounded-full border border-white/[0.1] bg-[#141414] px-3 py-1 text-[#CCCCCC] outline-none">
             <option value="">De: cualquiera</option>
             {authors.map((a) => (
               <option key={a} value={a}>
                 De: {a}
               </option>
             ))}
-          </select>
-          <select value={where} onChange={(e) => setWhere(e.target.value)} className="rounded-full border border-white/[0.1] bg-[#141414] px-3 py-1 text-[#CCCCCC] outline-none">
+          </Select>
+          <Select value={where} onChange={(e) => setWhere(e.target.value)} className="rounded-full border border-white/[0.1] bg-[#141414] px-3 py-1 text-[#CCCCCC] outline-none">
             <option value="">En: todas</option>
             {places.map((c) => (
               <option key={c.convId} value={c.convId}>
                 En: {c.label}
               </option>
             ))}
-          </select>
+          </Select>
           <span className="ml-auto text-[12.5px] text-[#858585]">
             {shown.length} {shown.length === 1 ? 'resultado' : 'resultados'}
           </span>

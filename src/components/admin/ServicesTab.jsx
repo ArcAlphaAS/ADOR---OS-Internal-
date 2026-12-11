@@ -4,6 +4,7 @@ import { withTimeout } from '../../lib/workspace'
 import { useToast } from '../../hooks/useToast'
 import { useClientServices } from '../../hooks/useClientServices'
 import { MODALITIES } from '../../lib/clientStages'
+import Select from '../common/Select'
 
 // The kinds of service ADOR sells ("Intervención", "Suscripción mensual"…).
 // They are what you pick when opening a new service for a client that came
@@ -83,7 +84,7 @@ export default function ServicesTab({ user }) {
               autoFocus={s.isNew}
               className="min-w-0 flex-1 rounded-[10px] border border-[#262626] bg-[#0A0A0A] px-3.5 py-2 text-[14px] text-[#F5F5F5] outline-none placeholder:text-[#4A4A4A] focus:border-[#F5F5F5]/60"
             />
-            <select
+            <Select
               value={s.modality}
               onChange={(e) => setModality(i, e.target.value)}
               aria-label="Modalidad de cobro"
@@ -93,7 +94,7 @@ export default function ServicesTab({ user }) {
               {MODALITIES.map((m) => (
                 <option key={m.id} value={m.id}>{m.label}</option>
               ))}
-            </select>
+            </Select>
             <button
               type="button"
               onClick={() => remove(i)}

@@ -23,6 +23,7 @@ import NewProyectoModal from './NewProyectoModal'
 import ViewToolbar from './ViewToolbar'
 import BulkBar from './BulkBar'
 import { applyTaskFilters, activeFilterCount, DEFAULT_FILTERS, DEFAULT_SORT, DEFAULT_GROUP } from '../../lib/workspaceFilters'
+import Select from '../common/Select'
 
 function actorNameFor(user) {
   return user?.displayName || user?.email?.split('@')[0] || 'Usuario'
@@ -259,7 +260,7 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
               </div>
             </div>
             {view !== 'hoy' && (
-              <select
+              <Select
                 value={onlyMine ? '__mine' : selectedWorkstreamId || '__all'}
                 onChange={(e) => {
                   const v = e.target.value
@@ -274,7 +275,7 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
                 {workstreams.map((w) => (
                   <option key={w.id} value={w.id}>{w.name}</option>
                 ))}
-              </select>
+              </Select>
             )}
           </div>
         ) : (
@@ -321,7 +322,7 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
           {/* Phones: the side filter column is hidden, so the same choice
               (Personal / Grupo / one workstream) is a compact select here. */}
           {view !== 'hoy' && (
-            <select
+            <Select
               value={onlyMine ? '__mine' : selectedWorkstreamId || '__all'}
               onChange={(e) => {
                 const v = e.target.value
@@ -338,7 +339,7 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
                   {w.name}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
           {view !== 'hoy' && (
             <div>

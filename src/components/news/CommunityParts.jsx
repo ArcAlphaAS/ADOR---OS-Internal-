@@ -7,6 +7,7 @@ import { CalendarIcon, FileIcon } from '../icons'
 import { notifyFail } from '../../lib/notifyFail'
 import BellToggle from '../common/BellToggle'
 import { subscribeMyReminders, createChatReminder, deleteChatReminder } from '../../lib/firestore'
+import Select from '../common/Select'
 
 // What each Comunidad post type adds on top of text + photos, borrowed from
 // the social networks that do it best:
@@ -311,7 +312,7 @@ export function IdeaBar({ post, uid, isAdminUser }) {
         ▲ Me sumo <span className="tabular-nums">{votes.length}</span>
       </button>
       {isAdminUser ? (
-        <select
+        <Select
           value={post.ideaStatus || 'nueva'}
           onChange={(e) => updateCommunityPost(post.id, { ideaStatus: e.target.value }).catch(notifyFail)}
           className="rounded-full border border-white/[0.1] bg-[#141414] px-3 py-1.5 text-[12.5px] outline-none"
@@ -322,7 +323,7 @@ export function IdeaBar({ post, uid, isAdminUser }) {
               {s.label}
             </option>
           ))}
-        </select>
+        </Select>
       ) : (
         <span className="rounded-full px-3 py-1 text-[12.5px] font-medium" style={{ color: status.color, background: `${status.color}1F` }}>
           {status.label}

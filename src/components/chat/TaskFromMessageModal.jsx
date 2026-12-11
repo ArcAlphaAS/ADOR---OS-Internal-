@@ -6,6 +6,7 @@ import { workstreamId } from '../../lib/workspace'
 import { userLabel } from '../../lib/chat'
 import PersonAvatar from './PersonAvatar'
 import { SPRING } from '../../lib/motion'
+import Select from '../common/Select'
 
 const labelClass = 'mb-1.5 block font-medium text-[#8A8A8A]'
 const labelStyle = { fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase' }
@@ -97,14 +98,14 @@ export default function TaskFromMessageModal({ message, conversationLabel, users
                 <label className={labelClass} style={labelStyle}>
                   Para
                 </label>
-                <select value={assignee} onChange={(e) => setAssignee(e.target.value)} className={inputClass}>
+                <Select value={assignee} onChange={(e) => setAssignee(e.target.value)} className={inputClass}>
                   {users.map((u) => (
                     <option key={u.id} value={u.id}>
                       {u.id === currentUid ? `${userLabel(u)} (tú)` : userLabel(u)}
                     </option>
                   ))}
                   <option value="">Sin asignar</option>
-                </select>
+                </Select>
               </div>
               <div>
                 <label className={labelClass} style={labelStyle}>
@@ -141,7 +142,7 @@ export default function TaskFromMessageModal({ message, conversationLabel, users
                 <label className={labelClass} style={labelStyle}>
                   Proyecto
                 </label>
-                <select value={proyectoId} onChange={(e) => setProyectoId(e.target.value)} className={inputClass}>
+                <Select value={proyectoId} onChange={(e) => setProyectoId(e.target.value)} className={inputClass}>
                   <option value="">General</option>
                   {proyectos
                     .filter((p) => p.name !== 'General')
@@ -150,7 +151,7 @@ export default function TaskFromMessageModal({ message, conversationLabel, users
                         {p.name}
                       </option>
                     ))}
-                </select>
+                </Select>
               </div>
             </div>
 

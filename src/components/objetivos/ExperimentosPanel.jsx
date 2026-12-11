@@ -5,6 +5,7 @@ import { withTimeout } from '../../lib/workspace'
 import { useToast } from '../../hooks/useToast'
 import { CloseIcon } from '../icons'
 import Panel, { PanelAction, PanelEmpty } from './Panel'
+import Select from '../common/Select'
 
 function ExperimentRow({ experimento, actorName }) {
   const [editingResult, setEditingResult] = useState(false)
@@ -113,7 +114,7 @@ function NewExperimentRow({ objetivos, actorName, onDone }) {
         className="w-full resize-none rounded-lg border border-white/[0.08] bg-[#1A1A1A] px-2.5 py-1.5 text-[12px] text-[#F5F5F5] outline-none focus:border-white/[0.2]"
       />
       {objetivos.length > 0 && (
-        <select
+        <Select
           value={objetivoId}
           onChange={(e) => setObjetivoId(e.target.value)}
           className="rounded-lg border border-white/[0.08] bg-[#1A1A1A] px-2.5 py-1.5 text-[12px] text-[#F5F5F5] outline-none"
@@ -124,7 +125,7 @@ function NewExperimentRow({ objetivos, actorName, onDone }) {
               {o.title}
             </option>
           ))}
-        </select>
+        </Select>
       )}
       <div className="flex justify-end gap-2">
         <button type="button" onClick={onDone} className="text-[12px] text-[#888888] hover:text-[#F5F5F5]">

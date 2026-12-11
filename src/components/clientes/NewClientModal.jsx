@@ -6,6 +6,7 @@ import { STAGES } from '../../lib/clientStages'
 import { useToast } from '../../hooks/useToast'
 import { SPRING } from '../../lib/motion'
 import { useEscape } from '../../hooks/useEscape'
+import Select from '../common/Select'
 
 const labelClass = 'mb-1.5 block font-medium text-[#8A8A8A]'
 const labelStyle = { fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase' }
@@ -178,7 +179,7 @@ export default function NewClientModal({ users, actorName, onClose, onCreated })
                   <label className={labelClass} style={labelStyle}>
                     Etapa inicial <span style={{ color: '#B8860B' }}>*</span>
                   </label>
-                  <select
+                  <Select
                     value={form.stage}
                     onChange={(e) => setForm((f) => ({ ...f, stage: e.target.value }))}
                     className={inputClass}
@@ -188,13 +189,13 @@ export default function NewClientModal({ users, actorName, onClose, onCreated })
                         {s.label}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 <div>
                   <label className={labelClass} style={labelStyle}>
                     Asociado responsable <span style={{ color: '#B8860B' }}>*</span>
                   </label>
-                  <select
+                  <Select
                     value={form.assignedTo}
                     onChange={(e) => setForm((f) => ({ ...f, assignedTo: e.target.value }))}
                     className={inputClass}
@@ -205,7 +206,7 @@ export default function NewClientModal({ users, actorName, onClose, onCreated })
                         {u.displayName || u.email}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 </div>
                 <Field form={form} setForm={setForm} field="montoAcordado" label="Monto acordado (soles)" type="number" placeholder="Opcional" />
               </motion.div>

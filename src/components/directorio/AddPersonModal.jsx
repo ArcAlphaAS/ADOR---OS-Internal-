@@ -10,6 +10,7 @@ import Avatar from '../shell/Avatar'
 import { useToast } from '../../hooks/useToast'
 import { SPRING } from '../../lib/motion'
 import { useEscape } from '../../hooks/useEscape'
+import Select from '../common/Select'
 
 // Create/edit form for a Directorio entry — same portal + split-transform
 // pattern as every centered modal in the app (CLAUDE.md §11), same
@@ -269,12 +270,12 @@ export default function AddPersonModal({ person, users = [], people = [], actorN
                 {linkableUsers.length > 0 && !invite && (
                   <div>
                     <label className={labelClass} style={labelStyle}>Vincular con cuenta de ADOR OS (opcional)</label>
-                    <select value={linkedUserId} onChange={(e) => applyLinkedUser(e.target.value)} className={inputClass}>
+                    <Select value={linkedUserId} onChange={(e) => applyLinkedUser(e.target.value)} className={inputClass}>
                       <option value="">— Sin vincular —</option>
                       {linkableUsers.map((u) => (
                         <option key={u.id} value={u.id}>{u.displayName || u.email}</option>
                       ))}
-                    </select>
+                    </Select>
                     <p className="mt-1.5 text-[11px] text-[#8A8A8A]">Si ya tiene cuenta en ADOR OS, elígela aquí y se rellenan nombre y correo solos.</p>
                   </div>
                 )}
@@ -301,10 +302,10 @@ export default function AddPersonModal({ person, users = [], people = [], actorN
                     {invite && (
                       <div className="mt-3 flex items-center gap-2 pl-6">
                         <span className="text-[12px] text-[#8A8A8A]">Entra como</span>
-                        <select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} className="rounded-lg border border-white/[0.08] bg-[#1A1A1A] px-2.5 py-1.5 text-[12px] text-[#F5F5F5] outline-none">
+                        <Select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} className="rounded-lg border border-white/[0.08] bg-[#1A1A1A] px-2.5 py-1.5 text-[12px] text-[#F5F5F5] outline-none">
                           <option value="member">Miembro</option>
                           <option value="admin">Administrador</option>
-                        </select>
+                        </Select>
                       </div>
                     )}
                   </div>
@@ -321,11 +322,11 @@ export default function AddPersonModal({ person, users = [], people = [], actorN
                   </div>
                   <div>
                     <label className={labelClass} style={labelStyle}>Modalidad de trabajo</label>
-                    <select value={status} onChange={(e) => setStatus(e.target.value)} className={inputClass}>
+                    <Select value={status} onChange={(e) => setStatus(e.target.value)} className={inputClass}>
                       {STATUSES.map((s) => (
                         <option key={s.id} value={s.id}>{s.label}</option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -341,12 +342,12 @@ export default function AddPersonModal({ person, users = [], people = [], actorN
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className={labelClass} style={labelStyle}>Reporta a</label>
-                    <select value={reportsTo} onChange={(e) => setReportsTo(e.target.value)} className={inputClass}>
+                    <Select value={reportsTo} onChange={(e) => setReportsTo(e.target.value)} className={inputClass}>
                       <option value="">— Nadie —</option>
                       {people.filter((p) => p.id !== person?.id).map((p) => (
                         <option key={p.id} value={p.id}>{p.name}</option>
                       ))}
-                    </select>
+                    </Select>
                   </div>
                   <div>
                     <label className={labelClass} style={labelStyle}>Se unió a ADOR</label>

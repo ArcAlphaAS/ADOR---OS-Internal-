@@ -9,6 +9,7 @@ import { useDrivePicker } from '../../hooks/useDrivePicker'
 import { driveFileKind } from '../../lib/googleDrive'
 import { SPRING } from '../../lib/motion'
 import { useEscape } from '../../hooks/useEscape'
+import Select from '../common/Select'
 
 const labelClass = 'mb-1.5 block font-medium text-[#8A8A8A]'
 const labelStyle = { fontSize: 11, letterSpacing: '0.06em', textTransform: 'uppercase' }
@@ -89,13 +90,13 @@ export default function AddExpenseModal({ actorName, onClose }) {
             <label className={labelClass} style={labelStyle}>
               Categoría <span style={{ color: '#B8860B' }}>*</span>
             </label>
-            <select value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}>
+            <Select value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}>
               {EXPENSE_CATEGORIES.map((c) => (
                 <option key={c} value={c}>
                   {c}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
             <label className={labelClass} style={labelStyle}>
@@ -133,14 +134,14 @@ export default function AddExpenseModal({ actorName, onClose }) {
             <label className={labelClass} style={labelStyle}>
               Repetir
             </label>
-            <select value={repeat} onChange={(e) => setRepeat(e.target.value)} className={inputClass}>
+            <Select value={repeat} onChange={(e) => setRepeat(e.target.value)} className={inputClass}>
               <option value="none">No se repite</option>
               {RECURRING_FREQUENCIES.map((f) => (
                 <option key={f.id} value={f.id}>
                   {f.label}
                 </option>
               ))}
-            </select>
+            </Select>
             {repeat !== 'none' && (
               <p className="mt-1 text-[11px] text-[#8A8A8A]">
                 Se registra hoy y volverá a registrarse solo {RECURRING_FREQUENCIES.find((f) => f.id === repeat).label.toLowerCase()}, el día {Number(date.slice(8))}. Lo gestionas desde “Recurrentes”.

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { subscribeClientHistory, addHistoryEvent, updateClient } from '../../../lib/firestore'
 import { INTERACTION_TYPES } from '../../../lib/clientStages'
+import Select from '../../common/Select'
 
 function formatDate(value) {
   const date = value?.toDate?.()
@@ -57,7 +58,7 @@ export default function HistorialTab({ client, actorName }) {
           onSubmit={handleSubmit}
           className="ador-glass ador-grain flex flex-col gap-3 rounded-xl p-4"
         >
-          <select
+          <Select
             value={type}
             onChange={(e) => setType(e.target.value)}
             className="rounded-lg border border-white/[0.08] bg-[#1A1A1A] px-3 py-2 text-[13px] text-[#F5F5F5] outline-none"
@@ -67,7 +68,7 @@ export default function HistorialTab({ client, actorName }) {
                 {t}
               </option>
             ))}
-          </select>
+          </Select>
           <textarea
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
