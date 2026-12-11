@@ -16,7 +16,9 @@ import {
   pickFocusTask,
   dailyQuote,
   PROJECT_TASK_ROW_GRID,
-  workstreamId as buildWorkstreamId, isDoneFor } from '../../lib/workspace'
+  workstreamId as buildWorkstreamId, isDoneFor, focusReason, waitingOnMe } from '../../lib/workspace'
+import { parseAction } from '../../lib/adorIAActions'
+import { useTaskIndex } from './TaskIndexContext'
 import { CATEGORIES, suggestCategory } from '../../lib/notes'
 import { createNote, updateNote, deleteNote, createTask, applyTaskUpdate, toggleTaskComplete, findOrCreateGeneralProyecto, subscribeObjetivos } from '../../lib/firestore'
 import AvatarStack from './AvatarStack'
@@ -143,17 +145,38 @@ function NoteCard({ note, actorName, onArchive, onDelete }) {
 // same keyword categorizer), so jotting something down doesn't require
 // leaving the screen you're already looking at. `inputRef` lets the Quick
 // Actions rail focus this from anywhere on the page.
-function QuickCapture({ user, actorName, inputRef }) {
+function QuickCapture({ user, actorName, inputRef, users = [], workstreams = [] }) {
   const [text, setText] = useState('')
   const [saving, setSaving] = useState(false)
   const showToast = useToast()
 
-  const submit = async () => {
+  // Si lo escrito trae fecha, prioridad, persona o proyecto se entiende como una tarea ("Enviar propuesta a QANLLA
+  // mañana, alta, para Leo"); si no, se guarda como nota. Alt+Enter fuerza la nota. Lo detectado se ve antes de guardar.
+  const parsed = (() => {
+    const t = text.trim()
+    if (t.length < 3) return null
+    const a = parseAction(`crea una tarea ${t}`, { users, workstreams, tasks: [], actor: users.find((u) => u.id === user?.uid) || null })
+    if (!a || a.type !== 'createTask') return null
+    const detected = Boolean(a.dueDate || a.assigneeGiven || a.workstream) || /\b(alta|baja|urgente)\b/i.test(t)
+    return detected ? a : null
+  })()
+
+  const submit = async (forceNote) => {
     const trimmed = text.trim()
     if (!trimmed || saving) return
     setSaving(true)
     try {
-      await createNote({ text: trimmed, category: suggestCategory(trimmed), authorId: user?.uid || null }, actorName)
+      if (parsed && !forceNote) {
+        const wsId = parsed.workstream?.id || (await findOrCreateGeneralProyecto(actorName).then((pid) => `proyecto:${pid}`))
+        await createTask(
+          { title: parsed.title, description: '', workstreamId: wsId, priority: parsed.priority, assignedTo: [parsed.assignee?.id || user.uid], startDate: null, endDate: null, dueDate: parsed.dueDate || null },
+          actorName,
+          user.uid
+        )
+        showToast('Tarea creada')
+      } else {
+        await createNote({ text: trimmed, category: suggestCategory(trimmed), authorId: user?.uid || null }, actorName)
+      }
       setText('')
     } catch (error) {
       showToast(`No se pudo guardar: ${error.message}`)
@@ -162,18 +185,32 @@ function QuickCapture({ user, actorName, inputRef }) {
     }
   }
 
+  const chip = parsed && [
+    parsed.dueDate && parsed.dueDate.toLocaleDateString('es', { weekday: 'short', day: 'numeric', month: 'short' }),
+    parsed.priority && `prioridad ${parsed.priority}`,
+    parsed.assignee && `para ${(parsed.assignee.displayName || parsed.assignee.email || '').split(' ')[0]}`,
+    parsed.workstream && parsed.workstream.name,
+  ].filter(Boolean)
+
   return (
-    <div className="ador-glass ador-grain flex items-center gap-2 rounded-xl px-4 py-1">
+    <div className="ador-glass ador-grain rounded-xl px-4 py-1">
       <input
         ref={inputRef}
         type="text"
         value={text}
         disabled={saving}
         onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => e.key === 'Enter' && submit()}
-        placeholder="¿Qué necesitas hacer? — Enter para guardar"
-        className="min-w-0 flex-1 bg-transparent py-3 text-[13px] text-[#F5F5F5] placeholder:text-[#8A8A8A] outline-none disabled:opacity-50"
+        onKeyDown={(e) => e.key === 'Enter' && submit(e.altKey)}
+        placeholder="¿Qué necesitas hacer? — “Enviar propuesta mañana, alta, para Leo”"
+        className="w-full min-w-0 bg-transparent py-3 text-[13px] text-[#F5F5F5] placeholder:text-[#8A8A8A] outline-none disabled:opacity-50"
       />
+      {parsed && (
+        <div className="flex flex-wrap items-center gap-1.5 pb-2.5 text-[11.5px]">
+          <span className="rounded-full bg-[#4CAF50]/15 px-2 py-0.5 font-medium text-[#8FD19A]">Tarea: {parsed.title}</span>
+          {chip.map((c) => <span key={c} className="rounded-full bg-white/[0.08] px-2 py-0.5 text-[#CFCFCF]">{c}</span>)}
+          <span className="text-[#8A8A8A]">Enter la crea · Alt+Enter la guarda como nota</span>
+        </div>
+      )}
     </div>
   )
 }
@@ -214,7 +251,7 @@ function HoyHeader({ total, completedCount, overdueCount }) {
 // even with nothing urgent — same "a landing screen should never just
 // disappear" rule NorthStarHero.jsx already established (CLAUDE.md §14):
 // a calm positive state here beats the card silently vanishing.
-function FocusCard({ task, workstream, onStartFocus }) {
+function FocusCard({ task, workstream, onStartFocus, reason }) {
   if (!task) {
     return (
       <div className="ador-glass ador-grain flex items-center gap-3 rounded-2xl px-5 py-4">
@@ -241,6 +278,7 @@ function FocusCard({ task, workstream, onStartFocus }) {
           <p className="truncate text-[15px] font-semibold text-[#F5F5F5]">{task.title}</p>
           <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[#8A8A8A]">
             {workstream && <span>{workstream.name}</span>}
+            {reason && <span className="text-[#BDBDBD]">· {reason}</span>}
             {meta && (
               <span className="flex items-center gap-1" style={{ color: meta.color }}>
                 <FlagIcon size={10} /> {meta.label}
@@ -717,7 +755,9 @@ export default function HoyView({ user, tasks, userId, userById, users, workstre
   // naturally drops out of `mine` and this falls back to the automatic pick,
   // no explicit "clear" step needed.
   const manualFocusTask = manualFocusId ? mine.find((t) => t.id === manualFocusId) : null
-  const focusTask = manualFocusTask || pickFocusTask(vencidas, [...hoy, ...retomar], pendientes)
+  const byId = useTaskIndex()
+  const focusTask = manualFocusTask || pickFocusTask(vencidas, [...hoy, ...retomar], pendientes, byId)
+  const waiting = waitingOnMe(tasks, userId, byId)
 
   const archiveNote = (id) => updateNote(id, { status: 'archivada' }).catch((error) => showToast(`No se pudo actualizar: ${error.message}`))
   const deleteNoteById = (id) => deleteNote(id).catch((error) => showToast(`No se pudo eliminar: ${error.message}`))
@@ -753,7 +793,7 @@ export default function HoyView({ user, tasks, userId, userById, users, workstre
       <div className="flex min-w-0 flex-col gap-5">
         <HoyHeader total={mine.length + completedToday.length} completedCount={completedToday.length} overdueCount={vencidas.length} />
 
-        <QuickCapture user={user} actorName={actorName} inputRef={noteInputRef} />
+        <QuickCapture user={user} actorName={actorName} inputRef={noteInputRef} users={users} workstreams={workstreams} />
 
         {pendingNotes.length > 0 && (
           <div className="flex flex-col gap-2">
@@ -763,7 +803,24 @@ export default function HoyView({ user, tasks, userId, userById, users, workstre
           </div>
         )}
 
-        <FocusCard task={focusTask} workstream={focusTask && workstreamById[focusTask.workstreamId]} onStartFocus={setFocusModeTask} />
+        <FocusCard task={focusTask} workstream={focusTask && workstreamById[focusTask.workstreamId]} onStartFocus={setFocusModeTask} reason={manualFocusTask ? 'Elegida por ti' : focusReason(focusTask, tasks, byId)} />
+
+        {waiting.length > 0 && (
+          <div className="ador-glass ador-grain rounded-2xl px-5 py-4">
+            <p className="text-[12.5px] font-medium text-[#E8C15A]">Esperan por ti · {waiting.length}</p>
+            <ul className="mt-2 flex flex-col gap-1.5">
+              {waiting.slice(0, 5).map(({ task: t, blockedBy }) => (
+                <li key={t.id} className="flex items-center justify-between gap-3 text-[13px]">
+                  <span className="min-w-0 truncate text-[#E4E4E4]">
+                    <span className="text-[#8A8A8A]">{(t.assignedTo || []).map((u) => (userById[u]?.displayName || '').split(' ')[0]).filter(Boolean).join(', ') || 'Alguien'} espera: </span>
+                    {t.title}
+                  </span>
+                  <button type="button" onClick={() => onOpenTask(blockedBy)} className="flex-shrink-0 rounded-full bg-white/[0.08] px-2.5 py-1 text-[11.5px] text-[#F5F5F5] hover:bg-white/[0.14]">Ver lo mío: {blockedBy.title.length > 24 ? `${blockedBy.title.slice(0, 24)}…` : blockedBy.title}</button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         <AnimatePresence>
           {focusModeTask && (

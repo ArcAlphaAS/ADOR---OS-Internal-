@@ -10,7 +10,7 @@ import { PhoneChips, StatusSheet, PrioritySheet, AssigneeSheet, DateSheet, Recur
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { applyTaskUpdate, deleteTask, subscribeTaskHistory, subscribeObjetivos, subscribeTaskViewers, pingTaskViewing, clearTaskViewing } from '../../lib/firestore'
-import { STATUSES, PRIORITIES, RECURRENCES, statusMeta, REMIND_OPTIONS, remindDate, remindLabel } from '../../lib/workspace'
+import { STATUSES, PRIORITIES, RECURRENCES, statusMeta, REMIND_OPTIONS, remindDate, remindLabel, activeAssignees, ownerOf } from '../../lib/workspace'
 import TaskComments from './TaskComments'
 import { SubtasksBlock } from './TaskChrome'
 import { AssigneeCell } from './TaskCells'
@@ -556,6 +556,21 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                     ))}
                   </select>
                 </Prop>
+                <Prop icon={ClockIcon} label="Estimación" hint="Horas que tomará. Con esto la carga del equipo se calcula en horas, no solo en número de tareas.">
+                  <div className="flex items-center gap-2">
+                    <input type="number" min="0" step="0.5" defaultValue={task.estimateHours ?? ''} key={`est-${task.id}`} onBlur={(e) => { const v = e.target.value === '' ? null : Math.max(0, Number(e.target.value)); if (v !== (task.estimateHours ?? null)) applyUpdate({ estimateHours: v }) }} placeholder="—" className={`${fieldClass} w-20`} />
+                    <span className="text-[12px] text-[#8A8A8A]">horas</span>
+                  </div>
+                </Prop>
+                {activeAssignees(task).length >= 2 && (
+                  <Prop icon={ClockIcon} label="Responsable" hint="Quien responde por la tarea cuando la trabajan varias personas. Las demás colaboran.">
+                    <select value={ownerOf(task) || ''} onChange={(e) => applyUpdate({ ownerId: e.target.value || null })} className={fieldClass}>
+                      {activeAssignees(task).map((u) => (
+                        <option key={u} value={u}>{userById[u]?.displayName || userById[u]?.email || u}</option>
+                      ))}
+                    </select>
+                  </Prop>
+                )}
                 <Prop icon={ClockIcon} label="Repetir" hint="Al completarla, se crea sola la siguiente con la fecha límite corrida.">
                   <select value={task.recurrence || ''} onChange={(e) => applyUpdate({ recurrence: e.target.value || null })} className={fieldClass} style={task.recurrence ? undefined : { color: '#8A8A8A' }}>
                     <option value="">No se repite</option>

@@ -59,7 +59,7 @@ const sectionTitle = 'px-3 pb-1 text-[13px] font-semibold text-[#8E8E93]'
 // overloaded this week" wasn't visible anywhere before; "Mis tareas" only
 // shows your own load, never how it compares to your two teammates'.
 function WorkloadRow({ row, maxCount }) {
-  const overloaded = row.dueThisWeekCount >= 5
+  const overloaded = row.dueThisWeekCount >= 5 || row.weekHours > 30
   const pct = maxCount ? Math.round((row.openCount / maxCount) * 100) : 0
   const first = row.displayName.split(' ')[0]
   return (
@@ -69,7 +69,7 @@ function WorkloadRow({ row, maxCount }) {
         <div className="flex items-baseline justify-between gap-2">
           <span className="truncate text-[14px] text-[#E4E4E4]">{first}</span>
           <span className="flex-shrink-0 text-[12px] tabular-nums" style={{ color: overloaded ? '#EF8A85' : '#8E8E93' }}>
-            {row.dueThisWeekCount > 0 ? `${row.dueThisWeekCount} esta sem.` : `${row.openCount} abiertas`}
+            {row.dueThisWeekCount > 0 ? `${row.dueThisWeekCount} esta sem.` : `${row.openCount} abiertas`}{row.hours > 0 ? ` · ${Math.round(row.hours * 10) / 10} h` : ''}
           </span>
         </div>
         <div className="mt-1.5 h-[4px] w-full overflow-hidden rounded-full bg-white/[0.09]">
