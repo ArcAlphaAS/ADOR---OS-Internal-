@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import usePhone from '../../hooks/usePhone'
 import PhoneTaskCard from './PhoneTaskCard'
 import { motion } from 'framer-motion'
-import { applyTaskUpdate, createTask, findOrCreateGeneralProyecto } from '../../lib/firestore'
+import { applyTaskUpdate, updateTask, createTask, findOrCreateGeneralProyecto } from '../../lib/firestore'
 import { STATUSES, priorityMeta, isOverdue, isDueToday, openBlockers, withTimeout, workstreamId as buildWorkstreamId } from '../../lib/workspace'
 import { useTaskIndex } from './TaskIndexContext'
 import { useToast } from '../../hooks/useToast'
@@ -27,7 +27,19 @@ function byUrgency(a, b) {
   return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]
 }
 
-function TaskCard({ task, workstream, workstreams = [], userById, onOpen, resolveDropColumn, actorUserId, actorName }) {
+// Orden de una columna: las tareas nuevas (sin lugar manual) arriba por urgencia; debajo, las que ya colocaste a mano.
+function sortColumn(list, statusId) {
+  if (statusId === 'completado') return [...list].sort((a, b) => (b.completedAt?.toMillis?.() || 0) - (a.completedAt?.toMillis?.() || 0))
+  const hasOrder = (t) => typeof t.kanbanOrder === 'number'
+  return [...list].sort((a, b) => {
+    if (hasOrder(a) && hasOrder(b)) return a.kanbanOrder - b.kanbanOrder
+    if (hasOrder(a)) return 1
+    if (hasOrder(b)) return -1
+    return byUrgency(a, b)
+  })
+}
+
+function TaskCard({ task, workstream, workstreams = [], userById, onOpen, onDropTask, actorUserId, actorName }) {
   const [menu, setMenu] = useState(null)
   const didDragRef = useRef(false)
   const subs = task.subtasks || []
@@ -46,6 +58,7 @@ function TaskCard({ task, workstream, workstreams = [], userById, onOpen, resolv
       layout
       layoutId={task.id}
       drag
+      data-kcard={task.id}
       transition={{ layout: { type: 'spring', stiffness: 420, damping: 36, mass: 0.9 }, scale: { type: 'spring', stiffness: 500, damping: 30 }, rotate: { type: 'spring', stiffness: 400, damping: 22 } }}
       dragSnapToOrigin
       dragMomentum={false}
@@ -61,8 +74,7 @@ function TaskCard({ task, workstream, workstreams = [], userById, onOpen, resolv
       onDragEnd={(_, info) => {
         setTimeout(() => { didDragRef.current = false }, 0)
         delete document.documentElement.dataset.kanbanDrag
-        const targetStatus = resolveDropColumn(info.point.x, info.point.y)
-        if (targetStatus && targetStatus !== task.status) applyTaskUpdate(task, { status: targetStatus }, actorUserId, actorName)
+        onDropTask(task, info.point)
       }}
       onClick={(e) => { if (didDragRef.current) return; onOpen(task, null, e.currentTarget.getBoundingClientRect()) }}
       onContextMenu={(e) => {
@@ -119,14 +131,12 @@ function TaskCard({ task, workstream, workstreams = [], userById, onOpen, resolv
 
 const DONE_VISIBLE = 5
 
-function KanbanColumn({ status, tasks, workstreamById, userById, registerRef, onOpenTask, resolveDropColumn, actorUserId, actorName, maxHeight, onCreate, wip, onWip }) {
+function KanbanColumn({ status, tasks, workstreamById, userById, registerRef, onOpenTask, onDropTask, actorUserId, actorName, maxHeight, onCreate, wip, onWip }) {
   const ref = useRef(null)
   const [showAll, setShowAll] = useState(false)
   // «Completado» crece sin parar: se muestran las más recientes y el resto queda a un clic.
   const isDone = status.id === 'completado'
-  const ordered = isDone
-    ? [...tasks].sort((a, b) => (b.completedAt?.toMillis?.() || 0) - (a.completedAt?.toMillis?.() || 0))
-    : [...tasks].sort(byUrgency)
+  const ordered = sortColumn(tasks, status.id)
   const [adding, setAdding] = useState(false)
   const [draft, setDraft] = useState('')
   const [editWip, setEditWip] = useState(false)
@@ -201,7 +211,7 @@ function KanbanColumn({ status, tasks, workstreamById, userById, registerRef, on
               workstreams={Object.values(workstreamById)}
               userById={userById}
               onOpen={onOpenTask}
-              resolveDropColumn={resolveDropColumn}
+              onDropTask={onDropTask}
               actorUserId={actorUserId}
               actorName={actorName}
             />
@@ -266,6 +276,28 @@ export default function KanbanView({ tasks, workstreamById, userById, onOpenTask
     return null
   }, [])
 
+  // Soltar una tarjeta: cambia de columna si hace falta y se coloca justo donde la soltaste (como Trello).
+  const dropTask = useCallback((task, point) => {
+    const targetStatus = resolveDropColumn(point.x, point.y)
+    if (!targetStatus) return
+    const colEl = columnRefs.current[targetStatus]
+    const cards = [...(colEl?.querySelectorAll('[data-kcard]') || [])].filter((el) => el.getAttribute('data-kcard') !== task.id)
+    let index = 0
+    for (const el of cards) {
+      const r = el.getBoundingClientRect()
+      if (point.y > r.top + r.height / 2) index++
+    }
+    const inColumn = sortColumn(tasks.filter((t) => t.status === targetStatus && t.id !== task.id), targetStatus)
+    if (targetStatus !== 'completado') {
+      const list = [...inColumn]
+      list.splice(Math.min(index, list.length), 0, task)
+      // Si no se movió de lugar ni de columna, no hay nada que escribir.
+      if (targetStatus === task.status && list.every((t, i) => t.id === sortColumn(tasks.filter((x) => x.status === targetStatus), targetStatus)[i]?.id)) return
+      list.forEach((t, i) => { if (t.kanbanOrder !== (i + 1) * 1000) updateTask(t.id, { kanbanOrder: (i + 1) * 1000 }).catch(() => {}) })
+    }
+    if (targetStatus !== task.status) applyTaskUpdate(task, { status: targetStatus }, actorUserId, actorName)
+  }, [tasks, resolveDropColumn, actorUserId, actorName])
+
   const byStatus = STATUSES.map((status) => ({
     status,
     items: tasks.filter((t) => t.status === status.id),
@@ -311,7 +343,7 @@ export default function KanbanView({ tasks, workstreamById, userById, onOpenTask
           userById={userById}
           registerRef={registerRef}
           onOpenTask={onOpenTask}
-          resolveDropColumn={resolveDropColumn}
+          onDropTask={onDropTask}
           actorUserId={actorUserId}
           actorName={actorName}
           maxHeight={maxH}
