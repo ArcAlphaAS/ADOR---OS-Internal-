@@ -15,7 +15,6 @@ import SettingsModal from './SettingsModal'
 import SearchResults from './SearchResults'
 import PhoneSearch from './PhoneSearch'
 import Avatar from './Avatar'
-import { getActiveSeasons } from '../../lib/seasons'
 import useSeasonsOff from '../../hooks/useSeasons'
 import { useClientNotifications } from '../../hooks/useClientNotifications'
 import { useTaskNotifications } from '../../hooks/useTaskNotifications'
@@ -193,21 +192,32 @@ function SearchToggle({ onNavigate, uid, canSee }) {
 // width-leak bug described in Sidebar.jsx. Only the dropdown itself is
 // portaled, since it needs to float above everything at a viewport-anchored
 // position.
-// Navidad: un aro fino rojo, dorado y verde alrededor de la foto, que gira muy despacio, y un gorrito pequeño.
-// Solo en las fechas navideñas y mientras la temporada esté activada (Administración → Datos).
+// Aro de temporada alrededor de la foto: fino, nítido y quieto (sin giro ni brillos), solo en fechas especiales.
+//   diciembre → rojo, dorado y verde · julio → rojo y blanco (Perú) · Semana Santa y octubre (Mes morado) → morado.
+// El resto del año es un aro marfil. El interruptor de temporada de Administración → Datos quita solo los colores.
+function easterSunday(y) {
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25)
+  const g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4
+  const l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451)
+  const month = Math.floor((h + l - 7 * m + 114) / 31), day = ((h + l - 7 * m + 114) % 31) + 1
+  return new Date(y, month - 1, day)
+}
+function seasonRing(now = new Date()) {
+  const m = now.getMonth(), t = new Date(now.getFullYear(), m, now.getDate()).getTime()
+  if (m === 11) return 'conic-gradient(#C8102E, #E8C15A, #1F8A4C, #C8102E)'
+  if (m === 6) return 'conic-gradient(#D91023 0deg 180deg, #F5F5F5 180deg 360deg)'
+  const easter = easterSunday(now.getFullYear()).getTime()
+  const holy = t >= easter - 7 * 86400000 && t <= easter // Domingo de Ramos → Domingo de Resurrección
+  if (m === 9 || holy) return 'conic-gradient(#6B3FA0, #B79AE0, #6B3FA0)'
+  return null
+}
 function XmasFrame({ children }) {
   const off = useSeasonsOff()
-  const xmas = !off && getActiveSeasons(new Date()).some((x) => ['navidad-anticipo', 'nochebuena', 'navidad'].includes(x.id))
-  if (!xmas) return children
+  // Siempre hay aro: marfil el resto del año, de color en las fechas especiales.
+  const ring = (!off && seasonRing()) || 'conic-gradient(#F4EEE2, #8E8E93, #F4EEE2)'
   return (
-    <span className="relative inline-flex">
-      <span aria-hidden className="pointer-events-none absolute -inset-[3px] rounded-full" style={{ background: 'conic-gradient(from 0deg, #C8102E, #E8C15A, #1F8A4C, #C8102E)', WebkitMask: 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px))', mask: 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px))', animation: 'ador-xmas-spin 14s linear infinite' }} />
-      {children}
-      <svg aria-hidden width="17" height="15" viewBox="0 0 34 30" className="pointer-events-none absolute -right-[5px] -top-[9px]" style={{ transform: 'rotate(18deg)' }}>
-        <path d="M4 24 C6 8 16 2 26 5 C22 8 21 14 22 24 Z" fill="#D42B3A" />
-        <rect x="2" y="22" width="26" height="6" rx="3" fill="#F5F5F5" />
-        <circle cx="28" cy="6" r="3.4" fill="#F5F5F5" />
-      </svg>
+    <span aria-hidden={false} className="inline-flex rounded-full" style={{ padding: 2, background: ring }}>
+      <span className="inline-flex rounded-full bg-[#0A0A0A] p-[1.5px]">{children}</span>
     </span>
   )
 }
