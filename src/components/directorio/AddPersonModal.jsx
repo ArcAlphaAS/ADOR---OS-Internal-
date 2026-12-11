@@ -42,7 +42,7 @@ export default function AddPersonModal({ person, users = [], people = [], actorN
   const [name, setName] = useState(person?.name || '')
   const [role, setRole] = useState(person?.role || '')
   const [area, setArea] = useState(person?.area || '')
-  const [status, setStatus] = useState(person?.status || 'disponible')
+  const [status, setStatus] = useState(person?.status || 'hibrido')
   const [location, setLocation] = useState(person?.location || 'Lima, PE')
   const [email, setEmail] = useState(person?.email || '')
   const [timezone, setTimezone] = useState(person?.timezone || 'GMT-5')
@@ -163,7 +163,7 @@ export default function AddPersonModal({ person, users = [], people = [], actorN
           linkId = res.uid || users.find((u) => (u.email || '').toLowerCase() === r.email.toLowerCase())?.id || null
           invited++
         }
-        await withTimeout(createDirectoryPerson({ name: r.name, role: canon(r.role || 'Equipo', roleOptions), area: '', status: 'disponible', location: 'Lima, PE', email: r.email, timezone: 'GMT-5', quote: '', about: '', tags: [], isDirectivo: false, photoDataUrl: null, linkedUserId: linkId }, actorName))
+        await withTimeout(createDirectoryPerson({ name: r.name, role: canon(r.role || 'Equipo', roleOptions), area: '', status: 'hibrido', location: 'Lima, PE', email: r.email, timezone: 'GMT-5', quote: '', about: '', tags: [], isDirectivo: false, photoDataUrl: null, linkedUserId: linkId }, actorName))
         ok++
       } catch (err) {
         failed.push(`${r.name} (${err.message})`)
@@ -320,7 +320,7 @@ export default function AddPersonModal({ person, users = [], people = [], actorN
                     <input type="text" list="dir-areas" value={area} onChange={(e) => setArea(e.target.value)} placeholder="ej. Estrategia" className={inputClass} />
                   </div>
                   <div>
-                    <label className={labelClass} style={labelStyle}>Estado</label>
+                    <label className={labelClass} style={labelStyle}>Modalidad de trabajo</label>
                     <select value={status} onChange={(e) => setStatus(e.target.value)} className={inputClass}>
                       {STATUSES.map((s) => (
                         <option key={s.id} value={s.id}>{s.label}</option>

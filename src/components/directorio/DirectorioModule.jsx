@@ -17,9 +17,11 @@ import {
   subscribeUserProfile,
   subscribeUsers,
   nudgeProfile,
+  subscribePresence,
 } from '../../lib/firestore'
-import { statusMeta, groupByArea, areaCounts, isDirectorioAdmin, STATUSES, missingFields, upcomingDates, dayMonthLabel, buildReportTree } from '../../lib/directorio'
+import { badgeFor, groupByArea, areaCounts, isDirectorioAdmin, STATUSES, missingFields, upcomingDates, dayMonthLabel, buildReportTree } from '../../lib/directorio'
 import { dmIdFor } from '../../lib/firestore'
+import { presenceOf } from '../../lib/chat'
 import { withTimeout } from '../../lib/workspace'
 import PersonCard from './PersonCard'
 import { BranchGroup, BranchRow, BranchHead, BranchChevron, visibleRows } from '../common/BranchTree'
@@ -100,7 +102,7 @@ function EquipoRow({ person, onOpen, onEdit, onDelete, isAdmin, areaOptions = []
   const [menuOpen, setMenuOpen] = useState(false)
   const [rect, setRect] = useState(null)
   const triggerRef = useRef(null)
-  const meta = statusMeta(person.status)
+  const meta = badgeFor(person)
 
   return (
     <div
@@ -221,7 +223,7 @@ function PersonasTab({ people, search, onOpen, selectedPersonId, onEdit, onDelet
             </select>
           )}
           <select value={fStatus} onChange={(e) => setFStatus(e.target.value)} className={selectCls}>
-            <option value="">Todo estado</option>
+            <option value="">Toda modalidad</option>
             {STATUSES.map((st) => <option key={st.id} value={st.id}>{st.label}</option>)}
           </select>
           {filtersOn && <button type="button" onClick={() => { setFArea(''); setFLoc(''); setFStatus('') }} className="rounded-full px-3 py-1.5 text-[12.5px] text-[#8A8A8A] hover:text-[#F5F5F5]">Limpiar</button>}
@@ -284,7 +286,7 @@ function PersonasTab({ people, search, onOpen, selectedPersonId, onEdit, onDelet
           {phone ? (
             <div className="mt-3 flex flex-col divide-y divide-white/[0.06] overflow-hidden rounded-[22px] bg-[#1C1C1E]">
               {equipo.map((p) => {
-                const meta = statusMeta(p.status)
+                const meta = badgeFor(p)
                 return (
                   <button key={p.id} type="button" onClick={(e) => onOpen(p, e.currentTarget.getBoundingClientRect())} className="flex w-full items-center gap-3.5 px-4 py-3 text-left active:bg-[#242426]">
                     <Avatar photoURL={p.photoDataUrl} displayName={p.name} size={46} />
@@ -309,7 +311,7 @@ function PersonasTab({ people, search, onOpen, selectedPersonId, onEdit, onDelet
           ) : (
           <div className="ador-glass ador-grain mt-4 overflow-x-auto rounded-2xl px-3 py-2">
             <div className="grid min-w-[720px] grid-cols-[1.4fr_1fr_1fr_1fr_1fr_32px] gap-3 border-b border-white/[0.06] px-2 pb-2 pt-1">
-              {['Nombre', 'Rol', 'Área', 'Estado', 'Ubicación', ''].map((h) => (
+              {['Nombre', 'Rol', 'Área', 'Modalidad', 'Ubicación', ''].map((h) => (
                 <span key={h} className="font-medium text-[#8A8A8A]" style={{ fontSize: 10, letterSpacing: '0.06em', textTransform: 'uppercase' }}>
                   {h}
                 </span>
@@ -703,7 +705,11 @@ export default function DirectorioModule({ user, focus, onFocusHandled, onNaviga
   // to save.
   // `noAccess`: ligada a una cuenta que ya no tiene acceso a ADOR OS (la lista
   // de usuarios solo trae a quien sigue autorizado). La ficha no se borra sola.
-  const people = rawPeople.map((p) => {
+  const [presenceMap, setPresenceMap] = useState({})
+  useEffect(() => subscribePresence(setPresenceMap), [])
+  const people = rawPeople.map((p0) => {
+    const pr = p0.linkedUserId ? presenceOf(presenceMap[p0.linkedUserId]) : null
+    const p = pr && ['dnd', 'focus', 'meeting'].includes(pr.status) ? { ...p0, liveStatus: { label: pr.label, color: pr.color } } : p0
     if (!p.linkedUserId) return p
     const account = users.find((u) => u.id === p.linkedUserId)
     const noAccess = users.length > 0 && !account

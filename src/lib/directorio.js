@@ -2,15 +2,23 @@
 // pattern already established in lib/workspace.js (a fixed small palette,
 // `xMeta(id)` lookups with a safe default).
 
+// Modalidad de trabajo (dato fijo de la ficha, no un estado). Los ids viejos (disponible, en_reunion…) se leen como híbrido.
 export const STATUSES = [
-  { id: 'disponible', label: 'Disponible', color: '#4CAF50' },
-  { id: 'en_reunion', label: 'En reunión', color: '#FFC107' },
-  { id: 'fuera_oficina', label: 'Fuera de oficina', color: '#888888' },
-  { id: 'remoto', label: 'Remoto', color: '#1E5FAD' },
+  { id: 'hibrido', label: 'Híbrido', color: '#B9B3A6' },
+  { id: 'presencial', label: 'Presencial', color: '#B9B3A6' },
+  { id: 'remoto', label: 'Remoto', color: '#B9B3A6' },
 ]
 const STATUS_BY_ID = Object.fromEntries(STATUSES.map((s) => [s.id, s]))
 export function statusMeta(id) {
-  return STATUS_BY_ID[id] || STATUS_BY_ID.disponible
+  return STATUS_BY_ID[id] || STATUS_BY_ID.hibrido
+}
+// Lo que muestra la tarjeta: el estado real de la persona solo si lo puso ella (Concentrado, No molestar,
+// Fuera de oficina, En reunión); si no, su modalidad de trabajo. Nunca se inventa un "Disponible".
+export function badgeFor(person) {
+  const live = person?.liveStatus
+  if (live?.label) return { label: live.label, color: live.color || '#B9B3A6', live: true }
+  const m = statusMeta(person?.status)
+  return { label: m.label, color: m.color, live: false }
 }
 
 // Groups non-leadership people by their free-text `area` (same "don't force

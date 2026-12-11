@@ -1,4 +1,4 @@
-import { statusMeta, nextOccurrence, dayMonthLabel, tenureLabel } from '../../lib/directorio'
+import { badgeFor, nextOccurrence, dayMonthLabel, tenureLabel } from '../../lib/directorio'
 import Avatar from '../shell/Avatar'
 import { MailIcon, PinIcon, ClockIcon, CloseIcon, EditIcon } from '../icons'
 import { resendAccessEmail } from '../../lib/invite'
@@ -12,7 +12,7 @@ import { useToast } from '../../hooks/useToast'
 // so showing them would mean fabricating numbers — cut for now rather than
 // faked. Revisit once Equipos/roles has a real assignment model.
 export default function PersonDetailPanel({ person, people = [], onClose, onEdit, onMessage }) {
-  const meta = statusMeta(person.status)
+  const meta = badgeFor(person)
   const showToast = useToast()
   const resend = () => resendAccessEmail(person.email).then(() => showToast(`Invitación reenviada a ${person.email}.`)).catch((e) => showToast(`No se pudo reenviar: ${e.message}`))
   const boss = people.find((p) => p.id === person.reportsTo)

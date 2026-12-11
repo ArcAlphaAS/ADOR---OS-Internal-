@@ -1,4 +1,4 @@
-import { statusMeta } from '../../lib/directorio'
+import { badgeFor } from '../../lib/directorio'
 import Avatar from '../shell/Avatar'
 
 // The large "Dirección" card — photo, live status, name, role, and their
@@ -7,7 +7,7 @@ import Avatar from '../shell/Avatar'
 // column). Reused nowhere else on purpose: Equipo intentionally reads as a
 // denser table, not a second row of these same big cards.
 export default function PersonCard({ person, selected, onClick }) {
-  const meta = statusMeta(person.status)
+  const meta = badgeFor(person)
 
   return (
     <button
