@@ -10,6 +10,7 @@ import Avatar from '../shell/Avatar'
 import { useToast } from '../../hooks/useToast'
 import { SPRING } from '../../lib/motion'
 import { useEscape } from '../../hooks/useEscape'
+import Stepper, { Step } from '../common/Stepper'
 import Select from '../common/Select'
 
 // Create/edit form for a Directorio entry — same portal + split-transform
@@ -224,7 +225,6 @@ export default function AddPersonModal({ person, users = [], people = [], actorN
               ))}
             </div>
           )}
-          {!isEdit && mode === 'one' && <p className="mt-2 text-[11.5px] text-[#8A8A8A]">Paso {step} de 2 {step === 1 ? '· lo esencial' : '· opcional, puedes completarlo después'}</p>}
 
           {(isEdit || (mode === 'one' && step === 2)) && (
             <div className="mt-5 flex items-center gap-4">
@@ -265,7 +265,7 @@ export default function AddPersonModal({ person, users = [], people = [], actorN
             </form>
           ) : (
           <form onSubmit={submit} className="mt-5 flex flex-col gap-4">
-            {(isEdit || step === 1) && (
+            {isEdit ? (
               <>
                 {linkableUsers.length > 0 && !invite && (
                   <div>
@@ -310,11 +310,6 @@ export default function AddPersonModal({ person, users = [], people = [], actorN
                     )}
                   </div>
                 )}
-              </>
-            )}
-
-            {(isEdit || step === 2) && (
-              <>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className={labelClass} style={labelStyle}>Área</label>
@@ -371,6 +366,115 @@ export default function AddPersonModal({ person, users = [], people = [], actorN
                   Forma parte de Dirección
                 </label>
               </>
+            ) : (
+              <Stepper step={step} linear showFooter={false} onStepChange={setStep} className="mb-1">
+                <Step title="Lo esencial">
+                  <div className="flex flex-col gap-4">
+                {linkableUsers.length > 0 && !invite && (
+                  <div>
+                    <label className={labelClass} style={labelStyle}>Vincular con cuenta de ADOR OS (opcional)</label>
+                    <Select value={linkedUserId} onChange={(e) => applyLinkedUser(e.target.value)} className={inputClass}>
+                      <option value="">— Sin vincular —</option>
+                      {linkableUsers.map((u) => (
+                        <option key={u.id} value={u.id}>{u.displayName || u.email}</option>
+                      ))}
+                    </Select>
+                    <p className="mt-1.5 text-[11px] text-[#8A8A8A]">Si ya tiene cuenta en ADOR OS, elígela aquí y se rellenan nombre y correo solos.</p>
+                  </div>
+                )}
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelClass} style={labelStyle}>Nombre</label>
+                    <input autoFocus type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Nombre completo" className={inputClass} />
+                  </div>
+                  <div>
+                    <label className={labelClass} style={labelStyle}>Rol</label>
+                    <input type="text" list="dir-roles" value={role} onChange={(e) => setRole(e.target.value)} placeholder="ej. Strategy Manager" className={inputClass} />
+                  </div>
+                </div>
+                <div>
+                  <label className={labelClass} style={labelStyle}>Correo</label>
+                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nombre@ador.com" className={inputClass} />
+                </div>
+                {!isEdit && (
+                  <div className="rounded-2xl bg-white/[0.04] p-4">
+                    <label className="flex cursor-pointer items-start gap-2.5 text-[13px] text-[#F5F5F5]">
+                      <input type="checkbox" checked={invite} onChange={(e) => setInvite(e.target.checked)} className="mt-0.5 h-3.5 w-3.5 accent-[#F4EEE2]" />
+                      <span>También darle acceso a ADOR OS<span className="block text-[11.5px] text-[#8A8A8A]">Recibe un correo para crear su contraseña. Sin esto, es solo una ficha del directorio.</span></span>
+                    </label>
+                    {invite && (
+                      <div className="mt-3 flex items-center gap-2 pl-6">
+                        <span className="text-[12px] text-[#8A8A8A]">Entra como</span>
+                        <Select value={inviteRole} onChange={(e) => setInviteRole(e.target.value)} className="rounded-lg border border-white/[0.08] bg-[#1A1A1A] px-2.5 py-1.5 text-[12px] text-[#F5F5F5] outline-none">
+                          <option value="member">Miembro</option>
+                          <option value="admin">Administrador</option>
+                        </Select>
+                      </div>
+                    )}
+                  </div>
+                )}
+                  </div>
+                </Step>
+                <Step title="Su perfil">
+                  <div className="flex flex-col gap-4">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelClass} style={labelStyle}>Área</label>
+                    <input type="text" list="dir-areas" value={area} onChange={(e) => setArea(e.target.value)} placeholder="ej. Estrategia" className={inputClass} />
+                  </div>
+                  <div>
+                    <label className={labelClass} style={labelStyle}>Modalidad de trabajo</label>
+                    <Select value={status} onChange={(e) => setStatus(e.target.value)} className={inputClass}>
+                      {STATUSES.map((s) => (
+                        <option key={s.id} value={s.id}>{s.label}</option>
+                      ))}
+                    </Select>
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelClass} style={labelStyle}>Ubicación</label>
+                    <input type="text" value={location} onChange={(e) => setLocation(e.target.value)} className={inputClass} />
+                  </div>
+                  <div>
+                    <label className={labelClass} style={labelStyle}>Zona horaria</label>
+                    <input type="text" value={timezone} onChange={(e) => setTimezone(e.target.value)} className={inputClass} />
+                  </div>
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className={labelClass} style={labelStyle}>Reporta a</label>
+                    <Select value={reportsTo} onChange={(e) => setReportsTo(e.target.value)} className={inputClass}>
+                      <option value="">— Nadie —</option>
+                      {people.filter((p) => p.id !== person?.id).map((p) => (
+                        <option key={p.id} value={p.id}>{p.name}</option>
+                      ))}
+                    </Select>
+                  </div>
+                  <div>
+                    <label className={labelClass} style={labelStyle}>Se unió a ADOR</label>
+                    <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={inputClass} />
+                  </div>
+                </div>
+                <div>
+                  <label className={labelClass} style={labelStyle}>Frase (opcional)</label>
+                  <input type="text" value={quote} onChange={(e) => setQuote(e.target.value)} placeholder='"Construir lo que permanece."' className={inputClass} />
+                </div>
+                <div>
+                  <label className={labelClass} style={labelStyle}>Sobre mí (opcional)</label>
+                  <textarea rows={2} value={about} onChange={(e) => setAbout(e.target.value)} className={`${inputClass} resize-none`} />
+                </div>
+                <div>
+                  <label className={labelClass} style={labelStyle}>Áreas de responsabilidad (separadas por coma)</label>
+                  <input type="text" value={tags} onChange={(e) => setTags(e.target.value)} placeholder="Estrategia, Growth, Operaciones" className={inputClass} />
+                </div>
+                <label className="flex cursor-pointer items-center gap-2.5 text-[13px] text-[#F5F5F5]">
+                  <input type="checkbox" checked={isDirectivo} onChange={(e) => setIsDirectivo(e.target.checked)} className="h-3.5 w-3.5 accent-[#F4EEE2]" />
+                  Forma parte de Dirección
+                </label>
+                  </div>
+                </Step>
+              </Stepper>
             )}
 
             {error && <p className="text-[12px] text-[#EF9A98]">{error}</p>}
