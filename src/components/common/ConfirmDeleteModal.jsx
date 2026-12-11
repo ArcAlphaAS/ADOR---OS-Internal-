@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { useEscape } from '../../hooks/useEscape'
 import { useToast } from '../../hooks/useToast'
 import { SPRING } from '../../lib/motion'
+import HoldButton from './HoldButton'
 
 // Eliminar algo importante, como en las apps de verdad: primero se explica qué
 // se va a perder y luego hay que ESCRIBIR su nombre para habilitar el botón rojo.
@@ -15,6 +16,7 @@ export default function ConfirmDeleteModal({ title, description, name, warnings 
   const showToast = useToast()
   const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   useEscape(() => !busy && onClose())
   const matches = norm(typed) === norm(name)
 
@@ -27,6 +29,7 @@ export default function ConfirmDeleteModal({ title, description, name, warnings 
     } catch (e) {
       showToast(`No se pudo eliminar: ${e.message}`)
       setBusy(false)
+      setAttempt((a) => a + 1)
     }
   }
 
@@ -52,7 +55,7 @@ export default function ConfirmDeleteModal({ title, description, name, warnings 
           </label>
           <div className="mt-6 flex justify-end gap-2.5">
             <button type="button" onClick={onClose} disabled={busy} className="rounded-full px-4 py-2 text-[13px] font-medium text-[#C8C8C8] transition-colors hover:bg-white/[0.06] disabled:opacity-50">Cancelar</button>
-            <button type="button" onClick={confirm} disabled={!matches || busy} className="rounded-full px-4 py-2 text-[13px] font-medium text-white transition-opacity disabled:opacity-35" style={{ background: '#D9433F' }}>{busy ? 'Eliminando…' : confirmLabel}</button>
+            <HoldButton key={attempt} size="sm" disabled={!matches || busy} holdTime={1200} doneLabel="Eliminando…" onHold={confirm}>{`Mantén para ${confirmLabel.toLowerCase().replace(' definitivamente', '')}`}</HoldButton>
           </div>
         </div>
       </motion.div>

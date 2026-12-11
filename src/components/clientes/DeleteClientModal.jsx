@@ -6,6 +6,7 @@ import { allPayments, clientType, currencyPEN } from '../../lib/clientStages'
 import { withTimeout } from '../../lib/workspace'
 import { useToast } from '../../hooks/useToast'
 import { SPRING } from '../../lib/motion'
+import HoldButton from '../common/HoldButton'
 
 // Deleting a client is permanent (ficha, historial and documentos go with it)
 // and it also touches other modules, so it needs two deliberate steps: open
@@ -17,6 +18,7 @@ export default function DeleteClientModal({ client, onClose, onDeleted }) {
   const showToast = useToast()
   const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
+  const [attempt, setAttempt] = useState(0)
   const matches = norm(typed) === norm(client.name)
 
   const received = allPayments(client)
@@ -41,6 +43,7 @@ export default function DeleteClientModal({ client, onClose, onDeleted }) {
     } catch (e) {
       showToast(`No se pudo eliminar: ${e.message}`)
       setBusy(false)
+      setAttempt((a) => a + 1)
     }
   }
 
@@ -100,15 +103,7 @@ export default function DeleteClientModal({ client, onClose, onDeleted }) {
             >
               Cancelar
             </button>
-            <button
-              type="button"
-              onClick={confirm}
-              disabled={!matches || busy}
-              className="rounded-full px-4 py-2 text-[13px] font-medium text-white transition-opacity disabled:opacity-35"
-              style={{ background: '#D9433F' }}
-            >
-              {busy ? 'Eliminando…' : 'Eliminar definitivamente'}
-            </button>
+            <HoldButton key={attempt} size="sm" disabled={!matches || busy} holdTime={1200} doneLabel="Eliminando…" onHold={confirm}>Mantén para eliminar</HoldButton>
           </div>
         </div>
       </motion.div>
