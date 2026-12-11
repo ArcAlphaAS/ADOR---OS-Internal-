@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import usePhone from '../../hooks/usePhone'
 import PhoneTaskCard from './PhoneTaskCard'
 import { motion } from 'framer-motion'
@@ -31,9 +31,17 @@ function TaskCard({ task, workstream, workstreams = [], userById, onOpen, resolv
       dragSnapToOrigin
       dragMomentum={false}
       whileDrag={{ scale: 1.06, rotate: 2.2, cursor: 'grabbing', boxShadow: '0 32px 60px -14px rgba(0,0,0,0.75), 0 0 0 1px rgba(244,238,226,0.22)', zIndex: 20 }}
-      onDragStart={() => { didDragRef.current = true }}
+      onDragStart={(e) => {
+        didDragRef.current = true
+        // La columna recorta lo que se sale (scroll propio). Mientras arrastras, se deja ver fuera de ella,
+        // conservando la posición del contenido para que nada salte.
+        const sc = e.target?.closest?.('.ador-kcol-scroll')
+        if (sc) sc.style.setProperty('--st', `${-sc.scrollTop}px`)
+        document.documentElement.dataset.kanbanDrag = '1'
+      }}
       onDragEnd={(_, info) => {
         setTimeout(() => { didDragRef.current = false }, 0)
+        delete document.documentElement.dataset.kanbanDrag
         const targetStatus = resolveDropColumn(info.point.x, info.point.y)
         if (targetStatus && targetStatus !== task.status) applyTaskUpdate(task, { status: targetStatus }, actorUserId, actorName)
       }}
@@ -79,8 +87,18 @@ function TaskCard({ task, workstream, workstreams = [], userById, onOpen, resolv
   )
 }
 
-function KanbanColumn({ status, tasks, workstreamById, userById, registerRef, onOpenTask, resolveDropColumn, actorUserId, actorName }) {
+const DONE_VISIBLE = 5
+
+function KanbanColumn({ status, tasks, workstreamById, userById, registerRef, onOpenTask, resolveDropColumn, actorUserId, actorName, maxHeight }) {
   const ref = useRef(null)
+  const [showAll, setShowAll] = useState(false)
+  // «Completado» crece sin parar: se muestran las más recientes y el resto queda a un clic.
+  const isDone = status.id === 'completado'
+  const ordered = isDone
+    ? [...tasks].sort((a, b) => (b.completedAt?.toMillis?.() || 0) - (a.completedAt?.toMillis?.() || 0))
+    : tasks
+  const shown = isDone && !showAll ? ordered.slice(0, DONE_VISIBLE) : ordered
+  const hidden = ordered.length - shown.length
   return (
     <div
       ref={(el) => {
@@ -88,19 +106,21 @@ function KanbanColumn({ status, tasks, workstreamById, userById, registerRef, on
         registerRef(status.id, el)
       }}
       className="flex w-[300px] flex-shrink-0 flex-col rounded-[22px] bg-white/[0.035] p-3.5"
+      style={maxHeight ? { maxHeight } : undefined}
     >
-      <div className="mb-3 flex items-center gap-2.5 px-2 pt-1">
+      <div className="mb-3 flex flex-shrink-0 items-center gap-2.5 px-2 pt-1">
         <span className="h-2 w-2 rounded-full" style={{ background: status.color }} />
         <span className="flex-1 text-[14.5px] font-semibold text-[#F5F5F5]">{status.label}</span>
         <span className="text-[13px] tabular-nums text-[#8E8E93]">{tasks.length}</span>
       </div>
-      <div className="flex flex-col gap-2.5">
+      <div className="ador-kcol-scroll -mx-1 min-h-0 flex-1 overflow-y-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div className="ador-kcol-inner flex flex-col gap-2.5">
         {tasks.length === 0 ? (
           <div className="flex items-center justify-center py-10">
             <span className="text-[13px] text-[#6E6E73]">Sin tareas</span>
           </div>
         ) : (
-          tasks.map((task) => (
+          shown.map((task) => (
             <TaskCard
               key={task.id}
               task={task}
@@ -114,6 +134,12 @@ function KanbanColumn({ status, tasks, workstreamById, userById, registerRef, on
             />
           ))
         )}
+        {isDone && ordered.length > DONE_VISIBLE && (
+          <button type="button" onClick={() => setShowAll((v) => !v)} className="rounded-[12px] px-3 py-2.5 text-[13px] text-[#8E8E93] transition-colors hover:bg-white/[0.05] hover:text-[#F5F5F5]">
+            {showAll ? 'Ver menos' : `Ver ${hidden} más`}
+          </button>
+        )}
+      </div>
       </div>
     </div>
   )
@@ -123,6 +149,23 @@ export default function KanbanView({ tasks, workstreamById, userById, onOpenTask
   const phone = usePhone()
   const [phoneStatus, setPhoneStatus] = useState('en_progreso')
   const columnRefs = useRef({})
+  const boardRef = useRef(null)
+  const [maxH, setMaxH] = useState(null)
+  // Cada columna llega hasta el borde de la pantalla y se desplaza por dentro, con su encabezado siempre a la vista.
+  useLayoutEffect(() => {
+    if (phone) return
+    const measure = () => {
+      const el = boardRef.current
+      const main = el?.closest('main')
+      if (!el || !main) return
+      const top = el.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop
+      setMaxH(Math.max(360, main.clientHeight - top - 28))
+    }
+    measure()
+    const t = setTimeout(measure, 350)
+    window.addEventListener('resize', measure)
+    return () => { clearTimeout(t); window.removeEventListener('resize', measure) }
+  }, [phone])
 
   const registerRef = useCallback((statusId, el) => {
     columnRefs.current[statusId] = el
@@ -173,7 +216,7 @@ export default function KanbanView({ tasks, workstreamById, userById, onOpenTask
   }
 
   return (
-    <div className="flex gap-4 overflow-x-auto pb-4">
+    <div ref={boardRef} className="flex gap-4 overflow-x-auto pb-4">
       {byStatus.map(({ status, items }) => (
         <KanbanColumn
           key={status.id}
@@ -186,6 +229,7 @@ export default function KanbanView({ tasks, workstreamById, userById, onOpenTask
           resolveDropColumn={resolveDropColumn}
           actorUserId={actorUserId}
           actorName={actorName}
+          maxHeight={maxH}
         />
       ))}
     </div>

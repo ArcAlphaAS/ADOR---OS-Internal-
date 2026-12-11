@@ -453,6 +453,8 @@ export default function TopBar({
       className="ador-topbar pointer-events-none absolute inset-x-0 top-0 z-40 flex w-full items-center justify-between gap-3 px-4 pt-[env(safe-area-inset-top)] lg:grid lg:grid-cols-3 lg:px-5 [&>*]:pointer-events-auto"
       style={{ height: 'calc(64px + env(safe-area-inset-top, 0px))' }}
     >
+      {/* Al desplazarte, el contenido se funde en negro bajo la barra en vez de cruzarse con sus pestañas. */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 hidden transition-opacity duration-300 lg:block" style={{ height: 96, opacity: scrolled && !navHidden ? 1 : 0, background: 'linear-gradient(to bottom, rgba(0,0,0,0.94) 0%, rgba(0,0,0,0.78) 55%, rgba(0,0,0,0) 100%)' }} />
       {/* "ADOR OS" — the wordmark's bottom edge is the letters' baseline
           (see Logo.jsx), so "OS" sits on the same line. It used to have
           0.3em tracking, which read as "O S". */}

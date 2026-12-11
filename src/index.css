@@ -1104,3 +1104,7 @@ html.ador-diag .ador-app-root { outline: 3px solid #ffd400; outline-offset: -3px
 
 .ador-ring { animation: ador-xmas-spin 9s linear infinite; will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .ador-ring { animation: none; } }
+
+/* Kanban: mientras arrastras una tarjeta la columna deja de recortar (el contenido conserva su posición). */
+[data-kanban-drag] .ador-kcol-scroll { overflow: visible !important; }
+[data-kanban-drag] .ador-kcol-inner { transform: translateY(var(--st, 0px)); }
