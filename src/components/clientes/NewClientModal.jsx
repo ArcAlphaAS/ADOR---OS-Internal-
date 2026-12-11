@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import { createClient } from '../../lib/firestore'
 import { STAGES } from '../../lib/clientStages'
 import { useToast } from '../../hooks/useToast'
 import { SPRING } from '../../lib/motion'
 import { useEscape } from '../../hooks/useEscape'
+import Stepper, { Step } from '../common/Stepper'
 import Select from '../common/Select'
 
 const labelClass = 'mb-1.5 block font-medium text-[#8A8A8A]'
@@ -107,29 +108,10 @@ export default function NewClientModal({ users, actorName, onClose, onCreated })
         <div className="ador-modal-surface ador-grain w-[440px] rounded-[28px] p-8">
         <div className="flex items-center justify-between">
           <h2 className="text-[15px] font-semibold text-[#F5F5F5]">Nuevo SPC</h2>
-          <span className="text-[12px] text-[#888888]">Paso {step} de 3</span>
         </div>
-        <div className="mt-3 flex gap-1.5">
-          {[1, 2, 3].map((s) => (
-            <div
-              key={s}
-              className="h-1 flex-1 rounded-full"
-              style={{ background: s <= step ? '#F4EEE2' : 'rgba(255,255,255,0.08)' }}
-            />
-          ))}
-        </div>
-
-        <div className="mt-6 flex flex-col gap-4">
-          <AnimatePresence mode="wait">
-            {step === 1 && (
-              <motion.div
-                key="step1"
-                initial={{ opacity: 0, x: 12 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -12 }}
-                transition={{ duration: 0.15 }}
-                className="flex flex-col gap-4"
-              >
+        <div className="mt-5">
+          <Stepper step={step} linear showFooter={false} onStepChange={setStep}>
+            <Step title="Organización"><div className="flex flex-col gap-4">
                 <Field form={form} setForm={setForm} field="name" label="Nombre de la organización" required placeholder="Nombre de la empresa" />
                 <Field form={form} setForm={setForm} field="industria" label="Industria" placeholder="Retail, Fintech..." />
                 <Field form={form} setForm={setForm} field="revenueEstimado" label="Revenue estimado (soles)" type="number" placeholder="0" />
@@ -137,32 +119,14 @@ export default function NewClientModal({ users, actorName, onClose, onCreated })
                   <Field form={form} setForm={setForm} field="website" label="Website" placeholder="empresa.com" />
                   <Field form={form} setForm={setForm} field="linkedin" label="LinkedIn" placeholder="linkedin.com/..." />
                 </div>
-              </motion.div>
-            )}
-            {step === 2 && (
-              <motion.div
-                key="step2"
-                initial={{ opacity: 0, x: 12 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -12 }}
-                transition={{ duration: 0.15 }}
-                className="flex flex-col gap-4"
-              >
+              </div></Step>
+            <Step title="Contacto"><div className="flex flex-col gap-4">
                 <Field form={form} setForm={setForm} field="contactName" label="Nombre" required placeholder="Nombre completo" />
                 <Field form={form} setForm={setForm} field="contactRole" label="Cargo" required placeholder="CEO, Founder..." />
                 <Field form={form} setForm={setForm} field="contactEmail" label="Email" placeholder="correo@empresa.com" />
                 <Field form={form} setForm={setForm} field="contactWhatsapp" label="WhatsApp" placeholder="+51 999 999 999" />
-              </motion.div>
-            )}
-            {step === 3 && (
-              <motion.div
-                key="step3"
-                initial={{ opacity: 0, x: 12 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -12 }}
-                transition={{ duration: 0.15 }}
-                className="flex flex-col gap-4"
-              >
+              </div></Step>
+            <Step title="Pipeline"><div className="flex flex-col gap-4">
                 <div>
                   <label className={labelClass} style={labelStyle}>
                     Fractura inicial
@@ -209,9 +173,8 @@ export default function NewClientModal({ users, actorName, onClose, onCreated })
                   </Select>
                 </div>
                 <Field form={form} setForm={setForm} field="montoAcordado" label="Monto acordado (soles)" type="number" placeholder="Opcional" />
-              </motion.div>
-            )}
-          </AnimatePresence>
+              </div></Step>
+          </Stepper>
         </div>
 
         <div className="mt-7 flex justify-between">
