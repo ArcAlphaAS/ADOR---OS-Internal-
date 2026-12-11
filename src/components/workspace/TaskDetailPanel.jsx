@@ -115,6 +115,10 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
   const keyRef = useRef({})
   const [title, setTitle] = useState(task?.title || '')
   const [tab, setTab] = useState(initialSection === 'comments' ? 'updates' : 'details')
+  // Escritorio: las actualizaciones están en la misma hoja; si se abre desde la burbuja de comentarios, se baja hasta ellas.
+  useEffect(() => {
+    if (initialSection === 'comments') setTimeout(() => document.getElementById('task-updates')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 350)
+  }, [task?.id, initialSection])
   const [menuOpen, setMenuOpen] = useState(false)
   const [statusOpen, setStatusOpen] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
@@ -311,12 +315,12 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
       </motion.div>
       <motion.div
         key="task-panel"
-        initial={phone ? { y: '100%' } : origin ? { ...origin, opacity: 0 } : { x: 520, opacity: 0 }}
-        animate={phone ? { y: 0 } : { x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1 }}
-        exit={phone ? { y: '100%' } : origin ? { ...origin, opacity: 0 } : { x: 520, opacity: 0 }}
-        transition={origin && !phone ? { ...SHEET, opacity: { duration: 0.16 } } : SHEET}
-        className="fixed right-0 top-0 z-50 h-full w-[540px] max-w-full max-md:inset-x-0 max-md:bottom-0 max-md:top-[calc(env(safe-area-inset-top)+10px)] max-md:h-auto max-md:w-full md:right-3 md:top-3 md:h-[calc(100%-24px)] md:rounded-[26px]"
-        style={{ boxShadow: '-40px 0 80px -30px rgba(0,0,0,0.7)', ...(origin && !phone ? { transformOrigin: '0 0' } : null) }}
+        initial={phone ? { y: '100%' } : { opacity: 0, scale: 0.965, y: 14 }}
+        animate={phone ? { y: 0 } : { opacity: 1, scale: 1, y: 0 }}
+        exit={phone ? { y: '100%' } : { opacity: 0, scale: 0.975, y: 8 }}
+        transition={SHEET}
+        className="fixed z-50 max-md:inset-x-0 max-md:bottom-0 max-md:top-[calc(env(safe-area-inset-top)+10px)] max-md:h-auto max-md:w-full md:inset-0 md:m-auto md:h-[min(88vh,860px)] md:w-[min(1080px,94vw)] md:rounded-[28px]"
+        style={{ boxShadow: '0 40px 120px -20px rgba(0,0,0,0.85), 0 0 0 1px rgba(244,238,226,0.06)' }}
         onClick={(e) => e.stopPropagation()}
       >
         <motion.div ref={sheet.sheetRef} data-sheet-managed style={{ y: sheet.y }} className="h-full">
@@ -401,7 +405,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
             </div>
           </div>
 
-          <div className="flex flex-col px-6 pb-10 max-md:px-4 max-md:pb-[calc(40px+var(--sab))]">
+          <div className="flex flex-col px-6 pb-10 max-md:px-4 max-md:pb-[calc(40px+var(--sab))] md:grid md:grid-cols-[minmax(0,1fr)_340px] md:content-start md:gap-x-9 md:px-9">
             {/* Teléfono: dónde vive la tarea (en escritorio va en la barra de arriba). */}
             <p className="mb-1 flex items-center gap-2 text-[13px] text-[#9A9A9A] md:hidden">
               <span className="h-2 w-2 flex-shrink-0 rounded-full" style={{ background: accent }} />
@@ -410,7 +414,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
             </p>
             {/* Title. The circle completes/reopens (its ring takes the
                 status colour); the chevron opens the full status menu. */}
-            <div className="relative flex items-start gap-1 pt-2">
+            <div className="relative flex items-start gap-1 pt-2 md:col-span-2">
               <button
                 type="button"
                 onClick={() => applyUpdate({ status: completed ? 'por_hacer' : 'completado' })}
@@ -457,7 +461,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
             </div>
 
             {/* Tabs */}
-            <div className="mt-4 flex gap-5 border-b border-white/[0.07]">
+            <div className="mt-4 flex gap-5 border-b border-white/[0.07] md:hidden">
               {TABS.map((t) => {
                 const count = t.id === 'updates' ? task.commentCount || 0 : t.id === 'activity' ? history.length : 0
                 const active = tab === t.id
@@ -479,8 +483,9 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
 
             {/* Detalles. En teléfono: píldoras → subtareas → descripción → "Más detalles" (las propiedades que se
                 usan poco, plegadas). En escritorio el orden de siempre. */}
-            <div className={tab === 'details' ? 'block max-md:flex max-md:flex-col' : 'hidden'}>
+            <div className={`${tab === 'details' ? 'block max-md:flex max-md:flex-col' : 'hidden'} md:contents`}>
               {phone && <div className="order-[0]"><PhoneChips task={task} userById={userById} dueDate={dueDate} rel={rel} open={setPicker} more={() => setMoreOpen(true)} /></div>}
+              <div className="max-md:contents md:sticky md:top-2 md:col-start-2 md:row-start-2 md:row-span-6 md:self-start">
               <div className={`ador-props mt-3 rounded-[18px] bg-white/[0.035] max-md:!mx-0 max-md:order-[4] ${moreOpen ? '' : 'max-md:hidden'}`}>
                 <Prop icon={CheckCircleIcon} label="Estado" full>
                   <Chips label="Estado" options={STATUSES} value={task.status} onChange={(id) => applyUpdate({ status: id })} />
@@ -607,7 +612,9 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                 </Prop>
               </div>
 
-              <div className="mt-3 max-md:order-[2]">
+              </div>
+
+              <div className="mt-3 max-md:order-[2] md:col-start-1 md:row-start-2">
                 <textarea
                   key={task.id}
                   ref={descRef}
@@ -628,7 +635,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                 <span className="text-[#8E8E93]" style={{ transform: moreOpen ? 'rotate(180deg)' : 'none', transition: 'transform 200ms' }}>⌄</span>
               </button>
 
-              <div className="pt-5 max-md:order-[1]">
+              <div className="pt-5 max-md:order-[1] md:col-start-1 md:row-start-3">
                 <div className="mb-2 flex items-center gap-3">
                   <span className="text-[13px] font-semibold text-[#F5F5F5]">Subtareas</span>
                   {subs.length > 0 && (
@@ -649,12 +656,14 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
             {/* Actualizaciones — always mounted (hidden when another tab is
                 open) so a half-written update survives switching tabs and
                 opening the task keeps clearing its bell alerts. */}
-            <div className={`pt-5 ${tab === 'updates' ? 'block' : 'hidden'}`}>
+            <div id="task-updates" className={`pt-5 ${tab === 'updates' ? 'block' : 'hidden'} md:col-start-1 md:row-start-4 md:block`}>
+              <h3 className="mb-2 text-[13px] font-semibold text-[#F5F5F5] max-md:hidden">Actualizaciones</h3>
               <TaskComments task={task} users={users} userById={userById} actorUserId={actorUserId} actorName={actorName} onNavigate={onNavigate} />
             </div>
 
             {/* Actividad */}
-            <div className={`pt-4 ${tab === 'activity' ? 'block' : 'hidden'}`}>
+            <div className={`pt-4 ${tab === 'activity' ? 'block' : 'hidden'} md:col-start-1 md:row-start-5 md:block md:pt-6`}>
+              <h3 className="mb-2 text-[13px] font-semibold text-[#F5F5F5] max-md:hidden">Actividad</h3>
               {history.length === 0 ? (
                 <p className="text-[13px] font-light text-[#8A8A8A]">Sin actividad registrada</p>
               ) : (
