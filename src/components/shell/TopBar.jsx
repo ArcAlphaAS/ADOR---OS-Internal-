@@ -219,14 +219,14 @@ function XmasFrame({ children }) {
     <span className="relative inline-flex">
       <span
         aria-hidden
-        className="ador-ring pointer-events-none absolute -inset-[3px] rounded-full"
+        className="ador-ring pointer-events-none absolute inset-0 rounded-full"
         style={{
           background: ring,
           WebkitMask: 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px))',
           mask: 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px))',
         }}
       />
-      {children}
+      <span className="inline-flex" style={{ transform: 'scale(0.82)' }}>{children}</span>
     </span>
   )
 }
