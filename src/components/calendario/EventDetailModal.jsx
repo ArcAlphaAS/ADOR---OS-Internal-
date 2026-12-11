@@ -38,6 +38,8 @@ function Tile({ icon, label, sub, tint, onClick, href }) {
   )
 }
 
+import useTeamRhythm, { eventRhythmNotes } from '../../hooks/useTeamRhythm'
+
 export default function EventDetailModal({ event, uid, onClose, onEdit, onRespond }) {
   useEscape(onClose)
   const phone = usePhone()
@@ -46,7 +48,9 @@ export default function EventDetailModal({ event, uid, onClose, onEdit, onRespon
   const meet = useGoogleMeet(uid)
   const [room, setRoom] = useState(null)
   const [creating, setCreating] = useState(false)
+  const rhythm = useTeamRhythm()
   if (!event) return null
+  const rhythmNotes = eventRhythmNotes(rhythm, event)
 
   const color = eventColor(event)
   const start = new Date(event.start)
@@ -93,6 +97,7 @@ export default function EventDetailModal({ event, uid, onClose, onEdit, onRespon
             <span className="mt-2 h-2.5 w-2.5 flex-shrink-0 rounded-full" style={{ background: color }} />
             <div className="min-w-0">
               <h2 className="text-[22px] font-semibold leading-tight tracking-[-0.01em] text-[#F5F5F5]">{event.title}</h2>
+              {rhythmNotes.map((n) => <p key={n} className="mt-1.5 text-[12.5px] leading-snug text-[#9FB8D9]">{n} Puedes proponer otro horario a quien la organizó{event.organizerName ? ` (${event.organizerName})` : ''}.</p>)}
               <p className="mt-1 text-[14px] text-[#8E8E93]">
                 {fmtDate(start)}{event.allDay ? ' · Todo el día' : ` · ${fmtTime(start)} – ${fmtTime(end)}`}
               </p>

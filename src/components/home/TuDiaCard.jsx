@@ -1,3 +1,4 @@
+import useTeamRhythm, { eventRhythmNotes } from '../../hooks/useTeamRhythm'
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { toggleTaskComplete, applyTaskUpdate, subscribeUsers } from '../../lib/firestore'
@@ -182,7 +183,8 @@ function AgendaEventRow({ event, first, last, now, onOpen }) {
 }
 
 // Solo para ti: cuántas horas de los próximos 7 días ya están en reuniones. Nadie más lo ve.
-function MeetingLoad({ events }) {
+function MeetingLoad({ events, onOpen }) {
+  const rhythm = useTeamRhythm()
   const from = Date.now(), to = from + 7 * 86400000
   let ms = 0
   for (const e of events) {
@@ -191,6 +193,8 @@ function MeetingLoad({ events }) {
     if (f > s) ms += f - s
   }
   const h = ms / 3600000
+  // Reuniones con más gente que caen fuera del horario núcleo (vengan de ADOR OS o de Google Calendar).
+  const outside = events.filter((e) => e.isMeeting && !e.allDay && new Date(e.start).getTime() > from && new Date(e.start).getTime() < to && eventRhythmNotes(rhythm, e).length > 0)
   if (h < 0.5) return null
   const heavy = h >= 20
   const label = h >= 10 ? Math.round(h) : (Math.round(h * 2) / 2).toString().replace('.', ',')
@@ -199,6 +203,11 @@ function MeetingLoad({ events }) {
       Próximos 7 días: <span className="font-medium" style={{ color: heavy ? '#E8C15A' : '#C9C9C9' }}>{label} h en reuniones</span>
       {heavy ? ' — más de la mitad de la semana. Protege bloques de enfoque.' : ' · el resto es tuyo para enfocarte.'}
       <span className="ml-1 text-[#6E6E73]">(solo tú lo ves)</span>
+      {outside.length > 0 && (
+        <button type="button" onClick={onOpen} className="mt-1 block text-left text-[#9FB8D9] hover:underline">
+          {outside.length} {outside.length === 1 ? 'reunión cae' : 'reuniones caen'} fuera del horario del equipo ({rhythm.coreFrom}–{rhythm.coreTo}), por ejemplo «{outside[0].title}». Revisa si conviene moverla →
+        </button>
+      )}
     </p>
   )
 }
@@ -392,7 +401,7 @@ export default function TuDiaCard({ user, events = [], nextMeeting, calendarStat
         </div>
       </div>
       <WeekStrip events={events} dueByDay={day.dueByDay} onOpen={() => onNavigate?.('calendario')} />
-      <MeetingLoad events={events} />
+      <MeetingLoad events={events} onOpen={() => onNavigate?.('calendario')} />
     </div>
   )
 }

@@ -29,3 +29,12 @@ export function meetingNotes(rhythm, date, startTime, endTime) {
   if (s < toMin(rhythm.lunchTo) && e > toMin(rhythm.lunchFrom)) notes.push(`Se cruza con la pausa de almuerzo (${rhythm.lunchFrom}–${rhythm.lunchTo}).`)
   return notes
 }
+
+const pad2 = (n) => String(n).padStart(2, '0')
+// Avisos para un evento ya existente de Google Calendar (agendado desde ADOR OS o desde Google).
+export function eventRhythmNotes(rhythm, event) {
+  if (!rhythm?.enabled || !event || event.allDay || !event.isMeeting || !event.start) return []
+  const s = new Date(event.start), e = new Date(event.end || event.start)
+  const sameDay = s.toDateString() === e.toDateString()
+  return meetingNotes(rhythm, `${s.getFullYear()}-${pad2(s.getMonth() + 1)}-${pad2(s.getDate())}`, `${pad2(s.getHours())}:${pad2(s.getMinutes())}`, sameDay ? `${pad2(e.getHours())}:${pad2(e.getMinutes())}` : '23:59')
+}
