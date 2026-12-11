@@ -58,8 +58,8 @@ const RANGES = {
   semana: {
     label: 'Semana',
     pxPerDay: 22,
-    padBefore: 7,
-    padAfter: 35,
+    padBefore: 14,
+    padAfter: 42,
     minBarWidth: 90,
     ticks(min, max) {
       const out = []
@@ -124,20 +124,24 @@ export default function TimelineView({ workstreams, tasksByWorkstream, onOpenTas
   const trackRef = useRef(null)
   const dragRef = useRef(null)
   const [range, setRange] = useState('semana')
+  const [showDone, setShowDone] = useState(false) // las completadas alargan el eje y tapan lo que importa: ocultas por defecto
+  const [collapsedWs, setCollapsedWs] = useState(() => new Set())
   const config = RANGES[range]
   const scrollRef = useRef(null)
 
   const now = startOfDay(new Date())
   const datedByWorkstream = workstreams
-    .map((w) => ({ workstream: w, tasks: (tasksByWorkstream.get(w.id) || []).filter((t) => timelineEnd(t)) }))
+    .map((w) => ({ workstream: w, all: (tasksByWorkstream.get(w.id) || []).filter((t) => timelineEnd(t)) }))
+    .map((g) => ({ ...g, tasks: showDone ? g.all : g.all.filter((t) => t.status !== 'completado') }))
     .filter((g) => g.tasks.length > 0)
+  const doneCount = workstreams.reduce((n, w) => n + (tasksByWorkstream.get(w.id) || []).filter((t) => timelineEnd(t) && t.status === 'completado').length, 0)
   const hasDatedTasks = datedByWorkstream.length > 0
 
   const allDates = [now]
   for (const group of datedByWorkstream) {
     for (const task of group.tasks) {
       const due = startOfDay(timelineEnd(task))
-      const start = task.startDate?.toDate?.() ? startOfDay(task.startDate.toDate()) : due
+      const start = task.startDate?.toDate?.() ? startOfDay(task.startDate.toDate()) : addDays(due, -2)
       allDates.push(start, due)
     }
   }
@@ -201,13 +205,15 @@ export default function TimelineView({ workstreams, tasksByWorkstream, onOpenTas
   const geometry = (task) => {
     const end = startOfDay(timelineEnd(task))
     const hasStart = Boolean(task.startDate?.toDate)
-    const start = hasStart ? startOfDay(task.startDate.toDate()) : end
-    const milestone = !hasStart || start.getTime() === end.getTime()
+    // Sin fecha de inicio: barra estimada de 3 días que termina en la fecha límite (se fija al arrastrarla).
+    const estimated = !hasStart
+    const start = hasStart ? startOfDay(task.startDate.toDate()) : addDays(end, -2)
+    const milestone = hasStart && start.getTime() === end.getTime()
     if (drag && drag.task.id === task.id && drag.deltaDays) {
       const d = drag.deltaDays
-      return { milestone, start: drag.mode === 'end' ? start : addDays(start, d), end: drag.mode === 'start' ? end : addDays(end, d), base: { start, end } }
+      return { milestone, estimated: false, start: drag.mode === 'end' ? start : addDays(start, d), end: drag.mode === 'start' ? end : addDays(end, d), base: { start, end } }
     }
-    return { milestone, start, end, base: { start, end } }
+    return { milestone, estimated, start, end, base: { start, end } }
   }
 
   // Dependency arrows ("blockedBy") — measured after layout so they follow
@@ -255,7 +261,14 @@ export default function TimelineView({ workstreams, tasksByWorkstream, onOpenTas
     <div>
       {ctx && <TaskContextMenu task={ctx.task} x={ctx.x} y={ctx.y} workstreams={workstreams} actorUserId={actorUserId} actorName={actorName} onClose={() => setCtx(null)} onOpen={onOpenTask} onAddSubtask={() => onOpenTask(ctx.task)} />}
       <div className="mb-4 flex items-center justify-between">
-        <span className="text-[13px] text-[#8E8E93]">{spanLabel}</span>
+        <div className="flex items-center gap-3">
+          <span className="text-[13px] text-[#8E8E93]">{spanLabel}</span>
+          {doneCount > 0 && (
+            <button type="button" onClick={() => setShowDone((v) => !v)} className="rounded-full bg-white/[0.07] px-3 py-1 text-[12px] text-[#C8C8CD] transition-colors hover:bg-white/[0.12]">
+              {showDone ? 'Ocultar completadas' : `Mostrar completadas · ${doneCount}`}
+            </button>
+          )}
+        </div>
         <div className="flex items-center gap-0.5 rounded-full bg-white/[0.07] p-1">
           {RANGE_ORDER.map((id) => (
             <button
@@ -338,14 +351,21 @@ export default function TimelineView({ workstreams, tasksByWorkstream, onOpenTas
               const accent = workstream.kind === 'intervencion' ? '#1E5FAD' : '#B8860B'
               return (
                 <div key={workstream.id}>
-                  <div className="mb-2 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCollapsedWs((cur) => { const n = new Set(cur); n.has(workstream.id) ? n.delete(workstream.id) : n.add(workstream.id); return n })}
+                    className="sticky left-0 z-[6] mb-2 flex w-max max-w-[min(520px,90vw)] items-center gap-2 rounded-full bg-black/70 py-1 pl-2 pr-3.5 backdrop-blur-md"
+                  >
+                    <span className="text-[10px] text-[#8E8E93]" style={{ display: 'inline-block', transform: collapsedWs.has(workstream.id) ? 'rotate(-90deg)' : 'none', transition: 'transform 150ms' }}>▾</span>
                     <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full" style={{ background: accent }} />
-                    <span className="text-[14px] font-semibold text-[#E4E4E4]">{workstream.name}</span>
-                  </div>
+                    <span className="truncate text-[14px] font-semibold text-[#E4E4E4]">{workstream.name}</span>
+                    <span className="flex-shrink-0 text-[11.5px] tabular-nums text-[#8E8E93]">{tasks.filter((t) => t.status === 'completado').length}/{tasks.length}</span>
+                    <span className="h-[3px] w-10 flex-shrink-0 overflow-hidden rounded-full bg-white/[0.12]"><span className="block h-full rounded-full bg-[#F4EEE2]" style={{ width: `${(tasks.filter((t) => t.status === 'completado').length / tasks.length) * 100}%` }} /></span>
+                  </button>
 
-                  <div className="flex flex-col gap-2.5">
+                  <div className="flex flex-col gap-2.5" style={collapsedWs.has(workstream.id) ? { display: 'none' } : undefined}>
                     {tasks.map((task) => {
-                      const { milestone: isMilestone, start, end: due } = geometry(task)
+                      const { milestone: isMilestone, estimated, start, end: due } = geometry(task)
                       const status = statusMeta(task.status)
                       const priority = priorityMeta(task.priority)
                       const days = Math.max(1, Math.round((due - start) / DAY_MS))
@@ -387,8 +407,9 @@ export default function TimelineView({ workstreams, tasksByWorkstream, onOpenTas
                               style={{
                                 left,
                                 width,
-                                borderColor: `${status.color}55`,
-                                background: `${status.color}22`,
+                                borderColor: `${status.color}${estimated ? '66' : '55'}`,
+                                borderStyle: estimated ? 'dashed' : 'solid',
+                                background: `${status.color}${estimated ? '14' : '22'}`,
                                 touchAction: 'pan-y',
                                 boxShadow: dragging ? `0 0 0 1px ${status.color}` : undefined,
                               }}
@@ -405,7 +426,7 @@ export default function TimelineView({ workstreams, tasksByWorkstream, onOpenTas
                                   className="flex-shrink-0 rounded-full px-2 py-0.5 font-medium"
                                   style={{ fontSize: 10, background: 'rgba(255,255,255,0.12)', color: '#F5F5F5' }}
                                 >
-                                  {days}d
+                                  {estimated ? '~' : ''}{days}d
                                 </span>
                               )}
                               {canDrag && <span className="absolute inset-y-0 right-0 w-2.5 cursor-ew-resize" onPointerDown={begin('end')} />}
@@ -458,7 +479,7 @@ export default function TimelineView({ workstreams, tasksByWorkstream, onOpenTas
                                 <span style={{ color: status.color }}>{status.label}</span>
                                 <span style={{ color: priority.color }}>· Prioridad {priority.label}</span>
                               </div>
-                              <div className="text-[11px] text-[#888888]">{isMilestone ? `Fecha ${shortDate(due)}` : `${shortDate(start)} → ${shortDate(due)}`}</div>
+                              <div className="text-[11px] text-[#888888]">{isMilestone ? `Fecha ${shortDate(due)}` : estimated ? `Vence ${shortDate(due)} · duración estimada` : `${shortDate(start)} → ${shortDate(due)}`}</div>
                               {canDrag && !dragging && <div className="text-[10.5px] text-[#8A8A8A]">Arrastra para mover · estira los bordes para cambiar la duración</div>}
                             </div>
                           )}
