@@ -50,8 +50,9 @@ function shortFullName(user) {
 
 
 function PillTabs({ activeModule, onNavigate, canSee }) {
+  const [hover, setHover] = useState(null)
   return (
-    <nav className="ador-glass ador-grain flex items-center gap-1 rounded-full p-1">
+    <nav className="ador-glass ador-grain flex items-center gap-1 rounded-full p-1" onMouseLeave={() => setHover(null)}>
       {PRIMARY_MODULES.filter((item) => canSee(item.id)).map((item) => {
         const active = activeModule === item.id
         return (
@@ -59,9 +60,20 @@ function PillTabs({ activeModule, onNavigate, canSee }) {
             key={item.id}
             type="button"
             onClick={() => onNavigate(item.id)}
-            className="relative rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors duration-150"
-            style={{ color: active ? '#000000' : '#888888' }}
+            onMouseEnter={() => setHover(item.id)}
+            className="relative rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors duration-200"
+            style={{ color: active ? '#000000' : hover === item.id ? '#F5F5F5' : '#888888' }}
           >
+            {hover === item.id && !active && (
+              <motion.span
+                layoutId="topbar-hover-pill"
+                className="absolute inset-0 rounded-full bg-white/[0.08]"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ type: 'spring', stiffness: 520, damping: 38, opacity: { duration: 0.15 } }}
+              />
+            )}
             {active && (
               <motion.span
                 layoutId="topbar-active-pill"
