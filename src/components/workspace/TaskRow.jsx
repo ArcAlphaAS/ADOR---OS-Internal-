@@ -35,6 +35,14 @@ export default function TaskRow({ task, userById, users, workstreams = [], onOpe
     <div>
     <div
       data-task-row=""
+      data-task-id={task.id}
+      onClickCapture={(e) => {
+        // ⌘/Ctrl+clic selecciona esta fila (entra solo al modo selección); Shift+clic selecciona el rango.
+        if (!onSelect || !(e.metaKey || e.ctrlKey || e.shiftKey) || e.target.closest?.('input,textarea')) return
+        e.preventDefault()
+        e.stopPropagation()
+        onSelect(task.id, { enter: true, range: e.shiftKey })
+      }}
       onContextMenu={(e) => {
         e.preventDefault()
         setMenu({ x: e.clientX, y: e.clientY })

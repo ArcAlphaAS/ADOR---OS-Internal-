@@ -58,7 +58,7 @@ export default function PhoneTaskCard({ task, workstream, workstreams = [], user
       )}
       {touch && (
         <div className="absolute inset-y-0 right-0 flex w-[176px]">
-          <button type="button" onClick={() => { haptic(); closeActions(); const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(0, 0, 0, 0); withTimeout(applyTaskUpdate(task, { dueDate: d }, actorUserId, actorName)).then(() => registerUndo('Fecha movida a mañana', () => applyTaskUpdate(task, { dueDate: task.dueDate || null }, actorUserId, actorName))).catch((error) => showToast(`No se pudo mover: ${error.message}`)) }} className="flex flex-1 flex-col items-center justify-center gap-1 bg-[#FFC107] text-[13px] font-semibold text-white active:brightness-90">
+          <button type="button" onClick={() => { haptic(); closeActions(); const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(0, 0, 0, 0); withTimeout(applyTaskUpdate(task, { dueDate: d }, actorUserId, actorName)).catch((error) => showToast(`No se pudo mover: ${error.message}`)) }} className="flex flex-1 flex-col items-center justify-center gap-1 bg-[#FFC107] text-[13px] font-semibold text-white active:brightness-90">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17" /></svg>
             Mañana
           </button>

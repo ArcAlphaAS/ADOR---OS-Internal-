@@ -758,6 +758,15 @@ export default function HoyView({ user, tasks, userId, userById, users, workstre
   const byId = useTaskIndex()
   const focusTask = manualFocusTask || pickFocusTask(vencidas, [...hoy, ...retomar], pendientes, byId)
   const waiting = waitingOnMe(tasks, userId, byId)
+  // Subtareas con tu nombre cuyas tareas madre no son tuyas (si lo son, ya salen en su fila).
+  const mineSubs = tasks.flatMap((t) => {
+    if ((t.assignedTo || []).includes(userId) || t.status === 'completado') return []
+    return (t.subtasks || []).filter((st) => st.assignee === userId && !st.done).map((st) => ({ task: t, sub: st }))
+  })
+  const completeSub = (t, st) => {
+    const next = (t.subtasks || []).map((x) => (x.id === st.id ? { ...x, done: true } : x))
+    applyTaskUpdate(t, { subtasks: next }, actorUserId, actorName).catch((e) => showToast(`No se pudo completar: ${e.message}`))
+  }
 
   const archiveNote = (id) => updateNote(id, { status: 'archivada' }).catch((error) => showToast(`No se pudo actualizar: ${error.message}`))
   const deleteNoteById = (id) => deleteNote(id).catch((error) => showToast(`No se pudo eliminar: ${error.message}`))
@@ -817,6 +826,24 @@ export default function HoyView({ user, tasks, userId, userById, users, workstre
         )}
 
         <FocusCard task={focusTask} workstream={focusTask && workstreamById[focusTask.workstreamId]} onStartFocus={setFocusModeTask} reason={manualFocusTask ? 'Elegida por ti' : focusReason(focusTask, tasks, byId)} />
+
+        {mineSubs.length > 0 && (
+          <div className="ador-glass ador-grain rounded-2xl px-5 py-4">
+            <p className="text-[12.5px] font-medium text-[#F4EEE2]">Subtareas tuyas · {mineSubs.length}</p>
+            <ul className="mt-2 flex flex-col gap-1">
+              {mineSubs.slice(0, 8).map(({ task: t, sub }) => (
+                <li key={`${t.id}-${sub.id}`} className="flex items-center gap-3 text-[13px]">
+                  <button type="button" aria-label="Completar subtarea" onClick={() => completeSub(t, sub)} className="h-[18px] w-[18px] flex-shrink-0 rounded-full border border-[#6E6E73] transition-colors hover:border-[#F4EEE2] hover:bg-white/10" />
+                  <button type="button" onClick={() => onOpenTask(t)} className="min-w-0 flex-1 truncate text-left text-[#E4E4E4] hover:text-white">
+                    {sub.title}
+                    <span className="text-[#8A8A8A]"> · en {t.title}</span>
+                  </button>
+                  {sub.dueDate && <span className="flex-shrink-0 text-[11.5px] text-[#8A8A8A]">{sub.dueDate.slice(5).split('-').reverse().join('/')}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
 
         {waiting.length > 0 && (
           <div className="ador-glass ador-grain rounded-2xl px-5 py-4">

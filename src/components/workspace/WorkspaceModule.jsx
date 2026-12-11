@@ -154,12 +154,37 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
   }
 
   const openTask = tasks.find((t) => t.id === openTaskId) || null
-  const toggleSelected = (id) =>
+  const lastSelRef = useRef(null)
+  const toggleSelected = (id, opts) => {
+    if (opts?.enter) setSelectMode(true)
+    let range = null
+    if (opts?.range && lastSelRef.current && lastSelRef.current !== id) {
+      const ids = [...document.querySelectorAll('[data-task-id]')].map((el) => el.getAttribute('data-task-id'))
+      const a = ids.indexOf(lastSelRef.current), b = ids.indexOf(id)
+      if (a >= 0 && b >= 0) range = ids.slice(Math.min(a, b), Math.max(a, b) + 1)
+    }
+    lastSelRef.current = id
     setSelectedIds((prev) => {
       const next = new Set(prev)
-      next.has(id) ? next.delete(id) : next.add(id)
+      if (range) range.forEach((x) => next.add(x))
+      else next.has(id) ? next.delete(id) : next.add(id)
       return next
     })
+  }
+  // Esc sale del modo selección; ⌘A selecciona todas las filas visibles de la Lista.
+  useEffect(() => {
+    if (!selectMode) return
+    const onKey = (e) => {
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName) || e.target?.isContentEditable) return
+      if (e.key === 'Escape') { setSelectMode(false); setSelectedIds(new Set()) }
+      else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') {
+        e.preventDefault()
+        setSelectedIds(new Set([...document.querySelectorAll('[data-task-id]')].map((el) => el.getAttribute('data-task-id'))))
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [selectMode])
   const endSelection = () => {
     setSelectMode(false)
     setSelectedIds(new Set())

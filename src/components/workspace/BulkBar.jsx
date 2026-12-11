@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
-import { applyTaskUpdate, deleteTask, findOrCreateGeneralProyecto } from '../../lib/firestore'
+import { applyTaskUpdate, beginUndoBatch, endUndoBatch, deleteTask, findOrCreateGeneralProyecto } from '../../lib/firestore'
 import { STATUSES, PRIORITIES, withTimeout, workstreamId as buildWorkstreamId } from '../../lib/workspace'
 import { useToast } from '../../hooks/useToast'
 import { SHEET } from '../../lib/motion'
@@ -33,7 +33,8 @@ export default function BulkBar({ tasks, users, workstreams, actorUserId, actorN
     setBusy(true)
     setOpen(null)
     try {
-      await withTimeout(Promise.all(tasks.map(fn)), 20000)
+      beginUndoBatch()
+      try { await withTimeout(Promise.all(tasks.map(fn)), 20000) } finally { endUndoBatch(`${label} · ${tasks.length}`) }
       showToast(`${label} · ${tasks.length} ${tasks.length === 1 ? 'tarea' : 'tareas'}.`)
     } catch (e) {
       showToast(`No se pudo aplicar a todas: ${e.message}`)

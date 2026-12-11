@@ -1,4 +1,5 @@
 import { playSound } from './sounds'
+import { registerUndo } from './undo'
 import {
   getFirestore,
   initializeFirestore,
@@ -503,7 +504,32 @@ function notifyDateChanges(task, data, changes, actorUserId, actorName) {
   pushNotify(people, { title: `📅 ${firstWord(actorName)} cambió ${changes.length > 1 ? 'las fechas' : changes[0].label} de una tarea`, body: `${task.title}: ${summary}`.slice(0, 170), tag: `task:${task.id}`, url: `/?open=workspace&task=${task.id}` }, { uid: actorUserId, name: actorName })
 }
 
-export function applyTaskUpdate(task, data, actorUserId, actorName) {
+// Deshacer para cambios de campos simples de una tarea (estado, prioridad, fechas, asignación, proyecto…).
+// Las ediciones de texto (título, descripción, subtareas) no se registran: son demasiado frecuentes.
+const UNDO_LABELS = { status: 'Estado cambiado', priority: 'Prioridad cambiada', dueDate: 'Fecha límite cambiada', startDate: 'Fechas cambiadas', endDate: 'Fechas cambiadas', assignedTo: 'Asignación cambiada', workstreamId: 'Tarea movida', estimateHours: 'Estimación cambiada', remindAt: 'Recordatorio cambiado', recurrence: 'Repetición cambiada', objetivoId: 'Objetivo cambiado' }
+let undoBatch = null
+export function beginUndoBatch() { undoBatch = [] }
+export function endUndoBatch(label) {
+  const list = undoBatch
+  undoBatch = null
+  if (list?.length) registerUndo(label, () => Promise.all(list.map((f) => f())))
+}
+
+export function applyTaskUpdate(task, data, actorUserId, actorName, opts = {}) {
+  const keys = Object.keys(data)
+  const undoable = !opts.silent && keys.length > 0 && keys.every((k) => k in UNDO_LABELS)
+  if (undoable) {
+    const prev = {}
+    keys.forEach((k) => { prev[k] = task[k] === undefined ? null : task[k] })
+    const revert = () => applyTaskUpdate({ ...task, ...data }, prev, actorUserId, actorName, { silent: true })
+    const label = keys.length === 1 || new Set(keys.map((k) => UNDO_LABELS[k])).size === 1 ? UNDO_LABELS[keys[0]] : 'Tarea actualizada'
+    const arm = () => (undoBatch ? undoBatch.push(revert) : registerUndo(label, revert))
+    return applyTaskUpdateCore(task, data, actorUserId, actorName).then((r) => { arm(); return r })
+  }
+  return applyTaskUpdateCore(task, data, actorUserId, actorName)
+}
+
+function applyTaskUpdateCore(task, data, actorUserId, actorName) {
   const patch = { ...data }
   if (data.status === 'completado' && task.status !== 'completado') { haptic('success'); playSound('done') }
   if ('status' in data) patch.completedAt = data.status === 'completado' ? serverTimestamp() : null
