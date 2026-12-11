@@ -23,4 +23,10 @@
 .stepper__button:not(:disabled):active { transform: scale(0.96); }
 @media (hover: hover) { .stepper__button:not(:disabled):hover { filter: brightness(0.92); } .stepper__segment:not(:disabled):hover { color: #f5f5f5; } }
 @media (prefers-reduced-motion: reduce) { .stepper__button { transition: none; } }
+@media (max-width: 480px) {
+  .stepper__segment { height: 44px; }
+  .stepper__segment:not([data-status='active']) .stepper__title { display: none; }
+  .stepper__segment[data-status='active'] { flex-grow: 2.4; }
+  .stepper__button { height: 46px; padding: 0 18px; font-size: 14.5px; border-radius: 14px; }
+}
 }
