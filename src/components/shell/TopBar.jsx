@@ -15,6 +15,8 @@ import SettingsModal from './SettingsModal'
 import SearchResults from './SearchResults'
 import PhoneSearch from './PhoneSearch'
 import Avatar from './Avatar'
+import { getActiveSeasons } from '../../lib/seasons'
+import useSeasonsOff from '../../hooks/useSeasons'
 import { useClientNotifications } from '../../hooks/useClientNotifications'
 import { useTaskNotifications } from '../../hooks/useTaskNotifications'
 import { useChatNotifications } from '../../hooks/useChatNotifications'
@@ -191,6 +193,25 @@ function SearchToggle({ onNavigate, uid, canSee }) {
 // width-leak bug described in Sidebar.jsx. Only the dropdown itself is
 // portaled, since it needs to float above everything at a viewport-anchored
 // position.
+// Navidad: un aro fino rojo, dorado y verde alrededor de la foto, que gira muy despacio, y un gorrito pequeño.
+// Solo en las fechas navideñas y mientras la temporada esté activada (Administración → Datos).
+function XmasFrame({ children }) {
+  const off = useSeasonsOff()
+  const xmas = !off && getActiveSeasons(new Date()).some((x) => ['navidad-anticipo', 'nochebuena', 'navidad'].includes(x.id))
+  if (!xmas) return children
+  return (
+    <span className="relative inline-flex">
+      <span aria-hidden className="pointer-events-none absolute -inset-[3px] rounded-full" style={{ background: 'conic-gradient(from 0deg, #C8102E, #E8C15A, #1F8A4C, #C8102E)', WebkitMask: 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px))', mask: 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px))', animation: 'ador-xmas-spin 14s linear infinite' }} />
+      {children}
+      <svg aria-hidden width="17" height="15" viewBox="0 0 34 30" className="pointer-events-none absolute -right-[5px] -top-[9px]" style={{ transform: 'rotate(18deg)' }}>
+        <path d="M4 24 C6 8 16 2 26 5 C22 8 21 14 22 24 Z" fill="#D42B3A" />
+        <rect x="2" y="22" width="26" height="6" rx="3" fill="#F5F5F5" />
+        <circle cx="28" cy="6" r="3.4" fill="#F5F5F5" />
+      </svg>
+    </span>
+  )
+}
+
 function ProfileTrigger({ user, expanded, onToggleExpanded, menuOpen, onToggleMenu, onCloseAll, onSelect, onNavigate, isAdmin }) {
   const triggerRef = useRef(null)
   const [rect, setRect] = useState(null)
@@ -280,7 +301,7 @@ function ProfileTrigger({ user, expanded, onToggleExpanded, menuOpen, onToggleMe
               </motion.span>
             )}
           </AnimatePresence>
-          <Avatar photoURL={photoURL} displayName={user?.displayName} email={user?.email} size={32} />
+          <XmasFrame><Avatar photoURL={photoURL} displayName={user?.displayName} email={user?.email} size={32} /></XmasFrame>
         </div>
       </motion.div>
 
@@ -460,7 +481,7 @@ export default function TopBar({
         <PillTabs activeModule={activeModule} onNavigate={onNavigate} canSee={access.canSee} />
       </motion.div>
 
-      <motion.div layout="position" transition={REFLOW_TRANSITION} className="justify-self-end">
+      <motion.div layout="position" transition={REFLOW_TRANSITION} className="justify-self-end lg:pr-3">
         <div className={`flex items-center gap-2 rounded-full p-1 transition-[background-color,backdrop-filter] duration-300 ${navHidden ? 'bg-transparent' : 'bg-black/55 backdrop-blur-xl'}`}>
         <div className={`flex items-center gap-2 transition-opacity duration-200 ${navHidden ? 'pointer-events-none opacity-0' : 'opacity-100'}`} aria-hidden={navHidden}>
         <SearchToggle onNavigate={onNavigate} uid={user?.uid} canSee={access.canSee} />
