@@ -343,7 +343,7 @@ export default function KanbanView({ tasks, workstreamById, userById, onOpenTask
           userById={userById}
           registerRef={registerRef}
           onOpenTask={onOpenTask}
-          onDropTask={onDropTask}
+          onDropTask={dropTask}
           actorUserId={actorUserId}
           actorName={actorName}
           maxHeight={maxH}
