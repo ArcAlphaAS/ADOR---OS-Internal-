@@ -1101,3 +1101,6 @@ html.ador-diag .ador-app-root { outline: 3px solid #ffd400; outline-offset: -3px
 
 @keyframes ador-xmas-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { [style*='ador-xmas-spin'] { animation: none !important; } }
+
+.ador-ring { animation: ador-xmas-spin 9s linear infinite; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .ador-ring { animation: none; } }

@@ -204,45 +204,29 @@ function easterSunday(y) {
 }
 function seasonRing(now = new Date()) {
   const m = now.getMonth(), t = new Date(now.getFullYear(), m, now.getDate()).getTime()
-  if (m === 11) return 'conic-gradient(#C8102E, #E8C15A, #1F8A4C, #C8102E)'
+  if (m === 11) return 'conic-gradient(from 0deg, #6B0A18 0deg, #C8102E 180deg, #FF5468 300deg, #6B0A18 360deg)'
   if (m === 6) return 'conic-gradient(#D91023 0deg 180deg, #F5F5F5 180deg 360deg)'
   const easter = easterSunday(now.getFullYear()).getTime()
   const holy = t >= easter - 7 * 86400000 && t <= easter // Domingo de Ramos → Domingo de Resurrección
-  if (m === 9 || holy) return 'conic-gradient(#6B3FA0, #B79AE0, #6B3FA0)'
+  if (m === 9 || holy) return 'conic-gradient(from 0deg, #4A2A78 0deg, #8E63CC 200deg, #C9B0F0 320deg, #4A2A78 360deg)'
   return null
 }
-// Gorro navideño minimalista: forma limpia, rojo profundo con degradado suave, ribete blanco con volumen sutil y pompón.
-function SantaHat() {
-  return (
-    <svg aria-hidden width="26" height="22" viewBox="0 0 52 44" className="pointer-events-none absolute -right-[9px] -top-[13px]" style={{ transform: 'rotate(22deg)', filter: 'drop-shadow(0 1.5px 2px rgba(0,0,0,0.45))' }}>
-      <defs>
-        <linearGradient id="hatRed" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#E23B4C" />
-          <stop offset="1" stopColor="#A50F24" />
-        </linearGradient>
-        <linearGradient id="hatFur" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FFFFFF" />
-          <stop offset="1" stopColor="#DAD6CE" />
-        </linearGradient>
-      </defs>
-      <path d="M6 32 C7 14 19 3 36 5 C31 11 31 19 35 32 Z" fill="url(#hatRed)" />
-      <path d="M12 30 C13 18 20 10 29 8" fill="none" stroke="#FFFFFF" strokeOpacity="0.16" strokeWidth="2" strokeLinecap="round" />
-      <rect x="2" y="29" width="38" height="9" rx="4.5" fill="url(#hatFur)" />
-      <circle cx="38" cy="7" r="4.6" fill="url(#hatFur)" />
-    </svg>
-  )
-}
-
 function XmasFrame({ children }) {
   const off = useSeasonsOff()
-  // Siempre hay aro: marfil el resto del año, de color en las fechas especiales.
-  const ring = (!off && seasonRing()) || 'conic-gradient(#F4EEE2, #8E8E93, #F4EEE2)'
+  // Siempre hay aro: marfil el resto del año, de color en las fechas especiales. Gira muy despacio (a lo Apple).
+  const ring = (!off && seasonRing()) || 'conic-gradient(from 0deg, #6E6A62, #F4EEE2 45%, #6E6A62 100%)'
   return (
     <span className="relative inline-flex">
-      <span className="inline-flex rounded-full" style={{ padding: 2, background: ring }}>
-        <span className="inline-flex rounded-full bg-[#0A0A0A] p-[1.5px]">{children}</span>
-      </span>
-      {new Date().getMonth() === 11 && !off && <SantaHat />}
+      <span
+        aria-hidden
+        className="ador-ring pointer-events-none absolute -inset-[3px] rounded-full"
+        style={{
+          background: ring,
+          WebkitMask: 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px))',
+          mask: 'radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 1.5px))',
+        }}
+      />
+      {children}
     </span>
   )
 }
