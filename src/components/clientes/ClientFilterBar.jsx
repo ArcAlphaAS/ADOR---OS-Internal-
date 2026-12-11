@@ -7,7 +7,7 @@ export const QUICK_FILTERS = [
 ]
 
 // Always-visible search + one-tap filters shared by Pipeline and Lista.
-export default function ClientFilterBar({ search, onSearch, active, onToggle, shown, total }) {
+export default function ClientFilterBar({ search, onSearch, active, onToggle, shown, total, onExport }) {
   const filtering = search.trim() || active.length > 0
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -23,6 +23,7 @@ export default function ClientFilterBar({ search, onSearch, active, onToggle, sh
           </button>
         )
       })}
+      {onExport && <button type="button" onClick={onExport} title="Descargar la lista que ves (abre en Excel)" className="ml-auto rounded-full bg-white/[0.06] px-3.5 py-1.5 text-[12px] font-medium text-[#D5D5D5] transition-colors hover:bg-white/[0.1]">Exportar CSV</button>}
       {filtering && <span className="ml-1 text-[12px] text-[#8A8A8A]">{shown} de {total}</span>}
     </div>
   )

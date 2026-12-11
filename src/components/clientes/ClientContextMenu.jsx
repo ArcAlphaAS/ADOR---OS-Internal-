@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
-import { moveClientStage } from '../../lib/firestore'
+import { moveClientStage, registerContact, updateClient } from '../../lib/firestore'
+import { registerUndo } from '../../lib/undo'
 import { STAGES, clientType } from '../../lib/clientStages'
 import { withTimeout } from '../../lib/workspace'
 import { useToast } from '../../hooks/useToast'
@@ -27,10 +28,11 @@ function Item({ label, onClick, danger, hint }) {
 
 const Divider = () => <div className="my-1 h-px bg-white/[0.08]" />
 
-export default function ClientContextMenu({ client, x, y, canDelete, actorName, onClose, onOpen, onDelete, onComplete, onNewService, onConfigure }) {
+export default function ClientContextMenu({ client, users = [], onNewTask, x, y, canDelete, actorName, onClose, onOpen, onDelete, onComplete, onNewService, onConfigure }) {
   const showToast = useToast()
   const ref = useRef(null)
   const [pos, setPos] = useState({ left: x, top: y })
+  const [assigning, setAssigning] = useState(false)
 
   useLayoutEffect(() => {
     const el = ref.current
@@ -97,6 +99,30 @@ export default function ClientContextMenu({ client, x, y, canDelete, actorName, 
           </div>
           <Divider />
           <Item label="Abrir ficha" onClick={() => { onClose(); onOpen(client) }} />
+          {!client.lost && !client.completed && (
+            <>
+              <Item label="Registrar contacto hoy" onClick={run(() => registerContact(client, actorName).then(() => showToast(`Contacto con ${client.name} registrado.`)))} />
+              <Item label="Crear tarea…" onClick={() => { onClose(); onNewTask?.(client) }} />
+              <Item label="Cambiar responsable…" hint="›" onClick={() => setAssigning((v) => !v)} />
+              {assigning && (
+                <div className="mx-1 mb-1 rounded-lg bg-white/[0.04] p-1">
+                  {users.map((u) => (
+                    <Item
+                      key={u.id}
+                      label={(u.displayName || u.email || '').split(' ')[0]}
+                      hint={client.assignedTo === u.id ? '✓' : undefined}
+                      onClick={run(async () => {
+                        if (client.assignedTo === u.id) return
+                        const prev = client.assignedTo ?? null
+                        await updateClient(client.id, { assignedTo: u.id })
+                        registerUndo('Responsable cambiado', () => updateClient(client.id, { assignedTo: prev }))
+                      })}
+                    />
+                  ))}
+                </div>
+              )}
+            </>
+          )}
           <Item label="Copiar nombre" onClick={copy(client.name, 'Nombre copiado.')} />
           {client.code && <Item label="Copiar código" onClick={copy(client.code, 'Código copiado.')} />}
           {next && (

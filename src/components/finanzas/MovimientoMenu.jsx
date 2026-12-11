@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
-import { updateExpense, deleteExpense, updateManualIncome, deleteManualIncome } from '../../lib/firestore'
+import { updateExpense, deleteExpense, updateManualIncome, deleteManualIncome, restoreDocById } from '../../lib/firestore'
+import { registerUndo } from '../../lib/undo'
 import { EXPENSE_CATEGORIES } from '../../lib/finance'
 import { withTimeout } from '../../lib/workspace'
 import { useToast } from '../../hooks/useToast'
@@ -54,7 +55,8 @@ export function MovimientoMenu({ movement, x, y, onClose, onEdit, onOpenClient }
     onClose()
     try {
       await withTimeout(movement.type === 'gasto' ? deleteExpense(movement.id) : deleteManualIncome(movement.id))
-      showToast('Movimiento eliminado.')
+      const { type, ...raw } = movement
+      registerUndo('Movimiento eliminado', () => restoreDocById(type === 'gasto' ? 'expenses' : 'incomes', raw))
     } catch (e) {
       showToast(`No se pudo eliminar: ${e.message}`)
     }

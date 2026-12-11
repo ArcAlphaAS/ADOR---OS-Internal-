@@ -12,6 +12,7 @@ import ListView from './ListView'
 import ClientFilterBar from './ClientFilterBar'
 import LostClientsView from './LostClientsView'
 import ClientContextMenu from './ClientContextMenu'
+import NewTaskQuick from '../workspace/NewTaskQuick'
 import CompleteClientModal from './CompleteClientModal'
 import NewServiceModal from './NewServiceModal'
 import CompletedClientsView from './CompletedClientsView'
@@ -259,6 +260,7 @@ export default function ClientesModule({ user, focusClientId, onFocusHandled }) 
   const phone = usePhone()
   const [clients, setClients] = useState([])
   const [users, setUsers] = useState([])
+  const [taskFor, setTaskFor] = useState(null)
   const [view, setView] = useState('kanban')
   const [selectedClientId, setSelectedClientId] = useState(null)
   // Captured from the clicked card's own rect (ClientCard.jsx) so the Ficha
@@ -274,6 +276,16 @@ export default function ClientesModule({ user, focusClientId, onFocusHandled }) 
   const prevStagesRef = useRef({})
 
   const actorName = actorNameFor(user)
+  const exportCsv = () => {
+    const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
+    const rows = [['Código', 'Cliente', 'Etapa', 'Industria', 'Responsable', 'Monto acordado (S/)', 'Último contacto', 'Próximo paso']]
+    for (const c of shownClients) rows.push([c.code, c.name, stageLabel(c.stage), c.industria, users.find((u) => u.id === c.assignedTo)?.displayName || '', c.montoAcordado || 0, c.lastContactAt || '', c.nextStep || ''])
+    const csv = '\ufeff' + rows.map((r) => r.map(cell).join(',')).join('\n')
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+    a.download = `clientes-ador-${new Date().toISOString().slice(0, 10)}.csv`
+    a.click()
+  }
 
   const [clientsLoaded, setClientsLoaded] = useState(false)
   useEffect(() => subscribeClients((c) => { setClients(c); setClientsLoaded(true) }), [])
@@ -465,7 +477,7 @@ export default function ClientesModule({ user, focusClientId, onFocusHandled }) 
       )}
 
       {!phoneMain && (view === 'kanban' || view === 'list') && (
-        <ClientFilterBar search={cSearch} onSearch={setCSearch} active={cChips} onToggle={toggleChip} shown={shownClients.length} total={activeClients.length} />
+        <ClientFilterBar search={cSearch} onSearch={setCSearch} active={cChips} onToggle={toggleChip} shown={shownClients.length} total={activeClients.length} onExport={exportCsv} />
       )}
 
       {!phoneMain && view === 'kanban' && (
@@ -558,6 +570,8 @@ export default function ClientesModule({ user, focusClientId, onFocusHandled }) 
       {menu && (
         <ClientContextMenu
           client={menu.client}
+          users={users}
+          onNewTask={setTaskFor}
           x={menu.x}
           y={menu.y}
           canDelete={access.isAdmin}
@@ -573,6 +587,7 @@ export default function ClientesModule({ user, focusClientId, onFocusHandled }) 
           onConfigure={setConfiguring}
         />
       )}
+      {taskFor && <NewTaskQuick initialTitle={`${taskFor.name}: `} assignTo={taskFor.assignedTo || null} userId={user?.uid} actorName={actorName} onClose={() => setTaskFor(null)} />}
       {completing && <CompleteClientModal client={completing} services={services} actorName={actorName} onClose={() => setCompleting(null)} />}
       {reopening && <NewServiceModal client={reopening} services={services} actorName={actorName} onClose={() => setReopening(null)} />}
       {configuring && <NewServiceModal mode="setup" client={configuring} services={services} actorName={actorName} onClose={() => setConfiguring(null)} />}

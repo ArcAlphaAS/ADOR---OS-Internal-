@@ -10,13 +10,13 @@ import { SPRING } from '../../lib/motion'
 // Una línea para crear una tarea desde donde estés (clic derecho en un día del Calendario o en el fondo de Lista).
 // Enter la crea, Esc cancela. Sin fecha → queda sin fecha; con fecha → es su fecha límite. Va a "General" salvo que
 // se indique otro proyecto (workstreamId).
-export default function NewTaskQuick({ date = null, workstreamId = null, userId, actorName, onClose }) {
-  const [title, setTitle] = useState('')
+export default function NewTaskQuick({ date = null, workstreamId = null, initialTitle = '', assignTo = null, userId, actorName, onClose }) {
+  const [title, setTitle] = useState(initialTitle)
   const [saving, setSaving] = useState(false)
   const ref = useRef(null)
   const showToast = useToast()
   useEscape(onClose)
-  useEffect(() => { ref.current?.focus() }, [])
+  useEffect(() => { ref.current?.focus(); const l = ref.current?.value.length || 0; ref.current?.setSelectionRange(l, l) }, [])
 
   const submit = async () => {
     const t = title.trim()
@@ -24,7 +24,7 @@ export default function NewTaskQuick({ date = null, workstreamId = null, userId,
     setSaving(true)
     try {
       const wsId = workstreamId || buildWorkstreamId('proyecto', await findOrCreateGeneralProyecto(actorName))
-      await withTimeout(createTask({ title: t, description: '', workstreamId: wsId, priority: 'media', assignedTo: [userId], startDate: null, endDate: null, dueDate: date }, actorName, userId))
+      await withTimeout(createTask({ title: t, description: '', workstreamId: wsId, priority: 'media', assignedTo: [assignTo || userId].filter(Boolean), startDate: null, endDate: null, dueDate: date }, actorName, userId))
       showToast(date ? `Tarea creada para el ${date.toLocaleDateString('es', { day: 'numeric', month: 'long' })}` : 'Tarea creada')
       onClose()
     } catch (e) {

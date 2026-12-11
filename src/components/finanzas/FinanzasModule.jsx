@@ -155,7 +155,7 @@ export default function FinanzasModule({ user, onNavigate }) {
                 <IngresosPorClienteCard movements={data.movements} />
               </div>
               <div className="flex flex-col gap-6 lg:col-span-2 xl:col-span-1 xl:gap-8">
-                <ProximosCobrosCard pendingPayments={data.pendingPayments} onOpen={() => setDetailMode('porCobrar')} />
+                <ProximosCobrosCard pendingPayments={data.pendingPayments} clients={data.clients} onNavigate={onNavigate} actorName={actorName} onOpen={() => setDetailMode('porCobrar')} />
                 <AntiguedadCobrosCard pendingPayments={data.pendingPayments} onOpen={() => setDetailMode('porCobrar')} />
               </div>
             </div>

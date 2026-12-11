@@ -979,6 +979,7 @@ export async function markClientLost(client, reason, actorName) {
     type: 'lost',
     description: `Marcado como perdido por ${actorName} — ${reason}`,
   })
+  registerUndo(`${client.name} marcado como perdido`, () => restoreClient(client, actorName))
 }
 
 export async function restoreClient(client, actorName) {
@@ -998,6 +999,7 @@ export async function markClientCompleted(client, note, actorName) {
     type: 'completed',
     description: `Servicio completado — marcado por ${actorName}${note ? ` · ${note}` : ''}`,
   })
+  registerUndo(`${client.name} marcado como completado`, () => updateClient(client.id, { completed: false, completedAt: null, completedNote: null }))
 }
 
 // Nuevo servicio: closes the finished cycle into `serviceHistory` (its
@@ -1094,6 +1096,8 @@ export async function materializeClientCobros(clientId) {
 }
 
 export async function markCobroReceived(client, cobroId, date, actorName) {
+  const prevCobros = client.cobros || []
+  registerUndo('Cobro marcado como recibido', () => updateClient(client.id, { cobros: prevCobros }))
   const cobros = (client.cobros || []).map((c) => (c.id === cobroId ? { ...c, status: 'Recibido', receivedAt: date || todayISO() } : c))
   await updateClient(client.id, { cobros })
   const c = cobros.find((x) => x.id === cobroId)
@@ -1181,6 +1185,8 @@ export function addDocumentMeta(clientId, meta, actorName) {
 // they stay simple to bind to a <input type="date"> and to edit manually —
 // these are calendar dates the team enters, not exact server-clock events.
 export async function registerPayment(client, key, amount, actorName) {
+  const prevPay = client[key] ?? null
+  registerUndo('Pago marcado como recibido', () => updateClient(client.id, { [key]: prevPay }))
   const other = key === 'pago1' ? 'pago2' : 'pago1'
   await updateClient(client.id, {
     [key]: {
@@ -2760,6 +2766,8 @@ export function markManyChatRead(uid, entries) {
 
 // One-tap "contacté hoy": logs the interaction and moves the last-contact date.
 export async function registerContact(client, actorName, kind = 'Contacto') {
+  const prevContact = client.lastContactAt ?? null
+  registerUndo('Contacto registrado', () => updateClient(client.id, { lastContactAt: prevContact }))
   await addHistoryEvent(client.id, { type: 'interaction', description: `${kind} registrado por ${actorName}` })
   await updateClient(client.id, { lastContactAt: new Date().toISOString().slice(0, 10) })
 }
