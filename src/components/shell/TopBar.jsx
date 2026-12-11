@@ -225,10 +225,10 @@ function seasonRing(now = new Date()) {
   if (m === 9 || holy) return 'conic-gradient(from 0deg, #4A2A78 0deg, #8E63CC 200deg, #C9B0F0 320deg, #4A2A78 360deg)'
   return null
 }
-function XmasFrame({ children }) {
+function XmasFrame({ children, statusColor = null }) {
   const off = useSeasonsOff()
   // Siempre hay aro: marfil el resto del año, de color en las fechas especiales. Gira muy despacio (a lo Apple).
-  const ring = (!off && seasonRing()) || 'conic-gradient(from 0deg, #6E6A62, #F4EEE2 45%, #6E6A62 100%)'
+  const ring = (statusColor && `conic-gradient(from 0deg, ${statusColor}66, ${statusColor} 50%, ${statusColor}66 100%)`) || (!off && seasonRing()) || 'conic-gradient(from 0deg, #6E6A62, #F4EEE2 45%, #6E6A62 100%)'
   return (
     <span className="relative inline-flex">
       <span
@@ -338,7 +338,7 @@ function ProfileTrigger({ user, expanded, onToggleExpanded, menuOpen, onToggleMe
             )}
           </AnimatePresence>
           <span className="relative flex-shrink-0">
-            <XmasFrame><Avatar photoURL={photoURL} displayName={user?.displayName} email={user?.email} size={32} /></XmasFrame>
+            <XmasFrame statusColor={['dnd', 'focus', 'meeting'].includes(myStatus.status) ? myStatus.color : null}><Avatar photoURL={photoURL} displayName={user?.displayName} email={user?.email} size={32} /></XmasFrame>
             {myStatus.color && ['dnd', 'focus', 'meeting'].includes(myStatus.status) && (
               <span title={myStatus.label} className="absolute bottom-0 right-0 h-[9px] w-[9px] rounded-full ring-2 ring-black" style={{ background: myStatus.color }} />
             )}
