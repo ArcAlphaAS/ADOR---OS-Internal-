@@ -120,7 +120,7 @@ export function TaskTitleCell({ task, completed, expanded, onToggleExpand, onOpe
 // on the task (no separate collection — they never appear in Hoy, the bell
 // or the workload; they're a checklist inside one task). Used unfolded under
 // a row and inside the task panel.
-export function SubtasksBlock({ task, embedded = false, focusKey = 0 }) {
+export function SubtasksBlock({ task, embedded = false, focusKey = 0, usersProp = null }) {
   const inputRef = useRef(null)
   const boxRef = useRef(null)
   // Debajo de una fila de tabla, el responsable de cada subtarea se alinea bajo la columna "Asignado".
@@ -144,8 +144,8 @@ export function SubtasksBlock({ task, embedded = false, focusKey = 0 }) {
   const [editingDates, setEditingDates] = useState(null) // subtask id
   const [menu, setMenu] = useState(null) // { x, y, sub }
   const subtasks = task.subtasks || []
-  const [users, setUsers] = useState([])
-  useEffect(() => subscribeUsers(setUsers), [])
+  const [users, setUsers] = useState(usersProp || [])
+  useEffect(() => (usersProp ? undefined : subscribeUsers(setUsers)), [usersProp])
   const people = activeAssignees(task).map((u) => users.find((x) => x.id === u)).filter(Boolean)
   // Cada subtarea puede tener su responsable (entre quienes tienen la tarea). Un clic rota: nadie → uno → otro → nadie.
   const cycleOwner = (s) => {

@@ -130,7 +130,7 @@ export default function TaskRow({ task, userById, users, workstreams = [], onOpe
         onChange={(id) => applyUpdate({ status: id })}
       />
     </div>
-    {expanded && <SubtasksBlock task={task} focusKey={subFocus} />}
+    {expanded && <SubtasksBlock task={task} focusKey={subFocus} usersProp={users?.length ? users : null} />}
     {menu && (
       <TaskContextMenu
         task={task}

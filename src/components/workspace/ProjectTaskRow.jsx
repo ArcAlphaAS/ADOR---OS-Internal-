@@ -141,7 +141,7 @@ export default function ProjectTaskRow({ task, workstream, workstreams = [], use
 
       <PillCell options={STATUSES} value={task.status} meta={statusMeta(task.status)} onChange={(id) => applyUpdate({ status: id })} />
     </div>
-    {expanded && <SubtasksBlock task={task} focusKey={subFocus} />}
+    {expanded && <SubtasksBlock task={task} focusKey={subFocus} usersProp={users?.length ? users : null} />}
     {menu && (
       <TaskContextMenu
         task={task}
