@@ -507,7 +507,7 @@ function Section({ title, color, Icon, tasks, onOpenTask, actorName, actorUserId
       </button>
       {open && (
         <div className="overflow-x-auto px-3 pb-3">
-          <div className="md:min-w-[760px]">
+          <div className="md:min-w-[1000px]">
             {tasks.length > 0 && (
               <div className="hidden gap-3 border-b border-white/[0.06] px-2 pb-1.5 pt-1 md:grid" style={{ gridTemplateColumns: PROJECT_TASK_ROW_GRID }}>
                 {COLUMN_HEADERS.map((h, i) => (

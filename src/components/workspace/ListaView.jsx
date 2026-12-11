@@ -284,7 +284,7 @@ function WorkstreamGroup({ workstream, allWorkstreams = [], tasks, userById, use
             )}
 
             <div className="overflow-x-auto px-3 pb-3">
-              <div className="md:min-w-[780px]">
+              <div className="md:min-w-[960px]">
                 <div className="hidden gap-3 border-t border-white/[0.07] px-2 pb-2 pt-3.5 md:grid" style={{ gridTemplateColumns: TASK_ROW_GRID }}>
                   {COLUMN_HEADERS.map((h, i) => (
                     <span

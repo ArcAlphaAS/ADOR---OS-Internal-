@@ -313,7 +313,7 @@ export function withTimeout(promise, ms = 8000) {
 // widths are explicit and predictable instead of shrinking/overflowing
 // based on content (which is what was clipping the Estado column).
 // checkbox · tarea · asignado · prioridad · vencimiento · timeline · estado
-export const TASK_ROW_GRID = '28px minmax(200px,1.6fr) 92px 88px 108px 128px 104px'
+export const TASK_ROW_GRID = '28px minmax(260px,2fr) 92px 84px 100px 112px 116px'
 
 // Same shape as TASK_ROW_GRID plus a Proyecto column — for the two places a
 // task list isn't already grouped by workstream (so the project isn't
@@ -321,4 +321,4 @@ export const TASK_ROW_GRID = '28px minmax(200px,1.6fr) 92px 88px 108px 128px 104
 // Personal's task table and Hoy's sections. Grupo/Lista deliberately keeps
 // TASK_ROW_GRID as-is, no Proyecto column, since that would just repeat
 // the group header on every row.
-export const PROJECT_TASK_ROW_GRID = '28px minmax(190px,1.5fr) 132px 88px 84px 108px 128px 100px'
+export const PROJECT_TASK_ROW_GRID = '28px minmax(260px,2fr) 124px 84px 80px 96px 112px 116px'

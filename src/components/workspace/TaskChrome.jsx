@@ -46,7 +46,8 @@ export function TaskTitleCell({ task, completed, expanded, onToggleExpand, onOpe
 
       <span
         onClick={(e) => onOpen(task, null, (e.currentTarget.closest('[data-task-row]') || e.currentTarget).getBoundingClientRect())}
-        className="min-w-0 cursor-pointer truncate text-[14px] font-medium text-[#F5F5F5] hover:underline"
+        className="min-w-0 cursor-pointer break-words text-[14px] font-medium leading-snug text-[#F5F5F5] hover:underline [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden"
+        title={task.title}
         style={{ opacity: completed ? 0.5 : 1, textDecoration: completed ? 'line-through' : 'none' }}
       >
         {task.title}
