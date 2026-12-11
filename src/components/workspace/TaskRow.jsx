@@ -135,6 +135,7 @@ export default function TaskRow({ task, userById, users, workstreams = [], onOpe
         options={STATUSES}
         value={task.status}
         meta={statusMeta(task.status)}
+        tint
         onChange={(id) => applyUpdate({ status: id })}
       />
     </div>

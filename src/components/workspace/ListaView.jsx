@@ -178,7 +178,7 @@ function InlineAddTask({ workstreamId, actorUserId, actorName, userById, users }
   )
 }
 
-function WorkstreamGroup({ workstream, allWorkstreams = [], tasks, userById, users, onOpenTask, actorUserId, actorName, selectMode, selectedIds, onToggleSelect }) {
+function WorkstreamGroup({ showHeader = true, workstream, allWorkstreams = [], tasks, userById, users, onOpenTask, actorUserId, actorName, selectMode, selectedIds, onToggleSelect }) {
   const [collapsed, setCollapsed] = useState(false)
   const [showDone, setShowDone] = useState(false)
   const [hdrMenu, setHdrMenu] = useState(null)
@@ -304,7 +304,7 @@ function WorkstreamGroup({ workstream, allWorkstreams = [], tasks, userById, use
 
             <div className="overflow-x-auto px-3 pb-3">
               <div className="md:min-w-[960px]">
-                <div className="hidden gap-3 border-t border-white/[0.07] px-2 pb-2 pt-3.5 md:grid" style={{ gridTemplateColumns: TASK_ROW_GRID }}>
+                <div className={`hidden gap-3 border-t border-white/[0.07] px-2 md:grid ${showHeader ? 'pb-2 pt-3.5' : 'pb-0 pt-1'}`} style={{ gridTemplateColumns: TASK_ROW_GRID, ...(showHeader ? null : { height: 4, overflow: 'hidden', visibility: 'hidden' }) }}>
                   {COLUMN_HEADERS.map((h, i) => (
                     <span
                       key={h || i}
@@ -440,9 +440,10 @@ export default function ListaView({
         <ContextMenu x={bgMenu.x} y={bgMenu.y} title="Workspace" onClose={() => setBgMenu(null)} items={[{ label: 'Nueva tarea', onClick: () => setBgNew(true) }]} />
       )}
       {bgNew && <NewTaskQuick userId={actorUserId} actorName={actorName} onClose={() => setBgNew(false)} />}
-      {groups.map((w) => (
+      {groups.map((w, gi) => (
         <WorkstreamGroup
           key={w.id ?? 'general'}
+          showHeader={gi === 0}
           workstream={w}
           allWorkstreams={workstreams}
           tasks={w.tasks}

@@ -17,7 +17,7 @@ export function formatShort(date) {
 // Click-to-open dropdown for a pill-style field (Estado/Prioridad) — stops
 // the row's own onClick (which opens the full Task Detail Panel) so editing
 // a single cell never yanks the user into the side panel.
-export function PillCell({ options, value, meta, onChange, emptyLabel }) {
+export function PillCell({ options, value, meta, onChange, emptyLabel, tint = false }) {
   const [open, setOpen] = useState(false)
   const [rect, setRect] = useState(null)
   const triggerRef = useRef(null)
@@ -34,7 +34,8 @@ export function PillCell({ options, value, meta, onChange, emptyLabel }) {
         ref={triggerRef}
         type="button"
         onClick={openMenu}
-        className={`inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 text-[13px] transition-colors duration-150 hover:bg-white/[0.07] ${meta ? 'text-[#D8D8D8]' : 'ador-ph text-[#6E6E73]'}`}
+        className={`inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 text-[13px] transition-colors duration-150 ${tint && meta ? 'hover:brightness-125' : 'hover:bg-white/[0.07]'} ${meta ? 'text-[#D8D8D8]' : 'ador-ph text-[#6E6E73]'}`}
+        style={tint && meta ? { background: `${meta.color === '#444444' ? '#888888' : meta.color}1F`, color: '#EDEDED', paddingInline: 10 } : undefined}
       >
         {meta && <span className="h-[7px] w-[7px] flex-shrink-0 rounded-full" style={{ background: meta.color }} />}
         {meta ? meta.label : emptyLabel}
@@ -161,7 +162,7 @@ function DateField({ label, value, onChange }) {
   )
 }
 
-function DatePopoverCell({ label, emptyLabel, color, children }) {
+function DatePopoverCell({ label, emptyLabel, color, strong = false, children }) {
   const [open, setOpen] = useState(false)
   const [rect, setRect] = useState(null)
   const triggerRef = useRef(null)
@@ -176,7 +177,7 @@ function DatePopoverCell({ label, emptyLabel, color, children }) {
           setOpen(true)
         }}
         className={`w-fit max-w-full truncate rounded-md px-1 py-0.5 text-left text-[13px] transition-colors duration-150 hover:bg-white/[0.07] ${label ? '' : 'ador-ph'}`}
-        style={{ color: label ? (color === '#888888' ? '#C8C8C8' : color) : '#6E6E73' }}
+        style={{ color: label ? (color === '#888888' ? '#C8C8C8' : color) : '#6E6E73', fontWeight: strong ? 600 : 400 }}
       >
         {label || emptyLabel}
       </button>
@@ -191,7 +192,7 @@ function DatePopoverCell({ label, emptyLabel, color, children }) {
 
 export function DueDateCell({ dueDate, overdue, dueToday, onChange }) {
   return (
-    <DatePopoverCell label={dueDate ? formatShort(dueDate) : null} emptyLabel="Agregar fecha" color={overdue ? '#EF5350' : dueToday ? '#FFC107' : '#888888'}>
+    <DatePopoverCell label={dueDate ? formatShort(dueDate) : null} emptyLabel="Agregar fecha" color={overdue ? '#FF6961' : dueToday ? '#E8C15A' : '#888888'} strong={overdue || dueToday}>
       <DateField label="Fecha límite" value={dueDate} onChange={onChange} />
     </DatePopoverCell>
   )
