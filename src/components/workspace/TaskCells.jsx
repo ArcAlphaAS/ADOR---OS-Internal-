@@ -34,7 +34,7 @@ export function PillCell({ options, value, meta, onChange, emptyLabel }) {
         ref={triggerRef}
         type="button"
         onClick={openMenu}
-        className={`inline-flex w-fit items-center gap-1.5 rounded-full px-2 py-1 text-[13px] transition-colors duration-150 hover:bg-white/[0.07] ${meta ? 'text-[#D8D8D8]' : 'ador-ph text-[#6E6E73]'}`}
+        className={`inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-1 text-[13px] transition-colors duration-150 hover:bg-white/[0.07] ${meta ? 'text-[#D8D8D8]' : 'ador-ph text-[#6E6E73]'}`}
       >
         {meta && <span className="h-[7px] w-[7px] flex-shrink-0 rounded-full" style={{ background: meta.color }} />}
         {meta ? meta.label : emptyLabel}
