@@ -376,16 +376,31 @@ function OrganigramaTab({ people }) {
 
   return (
     <div className="flex flex-col items-center gap-10 py-4">
-      <div className="flex flex-wrap justify-center gap-4">
-        {directivos.map((p) => (
-          <div key={p.id} className="ador-glass flex flex-col items-center gap-2 rounded-2xl px-5 py-4">
-            <Avatar photoURL={p.photoDataUrl} displayName={p.name} size={48} />
-            <div className="text-center">
-              <p className="text-[13px] font-semibold text-[#F5F5F5]">{p.name}</p>
-              <p className="text-[11px] text-[#888888]">{p.role}</p>
-            </div>
-          </div>
-        ))}
+      {/* Sin líneas ni «niveles»: el CEO va al centro, un poco más arriba y con su tarjeta más grande; los demás directivos a sus lados, al mismo nivel entre sí. */}
+      <div className="flex flex-wrap items-center justify-center gap-4">
+        {(() => {
+          const isHead = (p) => /\b(ceo|director general|fundador)\b/i.test(p.role || '')
+          const head = directivos.find(isHead)
+          const rest = directivos.filter((p) => p !== head)
+          const mid = Math.ceil(rest.length / 2)
+          const ordered = head ? [...rest.slice(0, mid), head, ...rest.slice(mid)] : directivos
+          return ordered.map((p) => {
+            const top = p === head
+            return (
+              <div
+                key={p.id}
+                className={`ador-glass flex flex-col items-center gap-2 rounded-2xl ${top ? 'px-7 py-5' : 'px-5 py-4'}`}
+                style={top ? { transform: 'translateY(-14px)', boxShadow: 'inset 0 0 0 1px rgba(232,193,90,0.28)' } : undefined}
+              >
+                <Avatar photoURL={p.photoDataUrl} displayName={p.name} size={top ? 60 : 48} />
+                <div className="text-center">
+                  <p className={`${top ? 'text-[14px]' : 'text-[13px]'} font-semibold text-[#F5F5F5]`}>{p.name}</p>
+                  <p className="text-[11px] text-[#888888]">{p.role}</p>
+                </div>
+              </div>
+            )
+          })
+        })()}
       </div>
 
       {areas.length > 0 && (
