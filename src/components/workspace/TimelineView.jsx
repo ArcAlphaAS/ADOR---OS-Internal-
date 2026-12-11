@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { priorityMeta, statusMeta, timelineEnd } from '../../lib/workspace'
+import { priorityMeta, statusMeta, timelineEnd, STATUSES } from '../../lib/workspace'
 import { applyTaskUpdate } from '../../lib/firestore'
 import { useToast } from '../../hooks/useToast'
 import TaskContextMenu from './TaskContextMenu'
@@ -260,6 +260,14 @@ export default function TimelineView({ workstreams, tasksByWorkstream, onOpenTas
   return (
     <div>
       {ctx && <TaskContextMenu task={ctx.task} x={ctx.x} y={ctx.y} workstreams={workstreams} actorUserId={actorUserId} actorName={actorName} onClose={() => setCtx(null)} onOpen={onOpenTask} onAddSubtask={() => onOpenTask(ctx.task)} />}
+      <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11.5px] text-[#8E8E93]">
+        {STATUSES.map((st) => (
+          <span key={st.id} className="flex items-center gap-1.5"><span className="h-2 w-5 rounded-full" style={{ background: `${st.color}55`, boxShadow: `inset 0 0 0 1px ${st.color}88` }} />{st.label}</span>
+        ))}
+        <span className="flex items-center gap-1.5"><span className="h-2 w-5 rounded-full border border-dashed border-[#8E8E93]/70" />Duración estimada</span>
+        <span className="flex items-center gap-1.5"><span className="h-2 w-2 rotate-45 rounded-[2px] bg-[#8E8E93]" />Un solo día</span>
+        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-sm bg-white/[0.07]" />Fin de semana</span>
+      </div>
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <span className="text-[13px] text-[#8E8E93]">{spanLabel}</span>
@@ -307,6 +315,14 @@ export default function TimelineView({ workstreams, tasksByWorkstream, onOpenTas
               Hoy
             </span>
           </div>
+
+          {/* Fines de semana: una franja apenas más clara, solo cuando la escala deja distinguir los días. */}
+          {config.pxPerDay >= 3 &&
+            Array.from({ length: spanDays + 1 }, (_, i) => addDays(minDate, i))
+              .filter((d) => d.getDay() === 6)
+              .map((sat) => (
+                <div key={sat.getTime()} aria-hidden className="pointer-events-none absolute bottom-0 top-8 rounded-sm" style={{ left: dateToX(startOfDay(sat)), width: config.pxPerDay * 2, background: 'rgba(255,255,255,0.022)' }} />
+              ))}
 
           {/* Now line spans the whole board */}
           <div className="pointer-events-none absolute bottom-0 top-8 w-px" style={{ left: nowX, background: 'rgba(244,238,226,0.5)' }} />
