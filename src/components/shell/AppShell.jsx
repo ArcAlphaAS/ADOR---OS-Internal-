@@ -14,6 +14,7 @@ import ChatMessageToaster from './ChatMessageToaster'
 import { useChatUnreadCount } from '../../hooks/useChatNotifications'
 import { useNewsAttention, useNewsPublisher } from '../../hooks/useNews'
 import { getUserProfile, markOnboardingSeen } from '../../lib/firestore'
+import { useTeamRhythmRuntime } from '../../hooks/useTeamRhythm'
 import { usePresenceHeartbeat } from '../../hooks/usePresenceHeartbeat'
 import { useChatRetention } from '../../hooks/useChatRetention'
 import { useFinanceRecurring } from '../../hooks/useFinanceRecurring'
@@ -127,6 +128,7 @@ export default function AppShell({ user, onSignOut, onUpdateDisplayName, onReset
   const [showOnboarding, setShowOnboarding] = useState(false)
   const [needsProfileSetup, setNeedsProfileSetup] = useState(false)
   usePresenceHeartbeat(user?.uid)
+  useTeamRhythmRuntime()
   // Role and which modules this person can open (lib/access.js).
   const access = useAccess(user?.uid)
   const [paletteOpen, setPaletteOpen] = useState(false)

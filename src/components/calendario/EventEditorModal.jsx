@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import useTeamRhythm, { meetingNotes } from '../../hooks/useTeamRhythm'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useSheetDrag } from '../../hooks/useSheetDrag'
@@ -193,6 +194,8 @@ export default function EventEditorModal({ event, draft, busy, events = [], onSa
     return others.find((e) => new Date(e.start).getTime() < s1 && new Date(e.end || e.start).getTime() > s0)
   }
   const startClash = !allDay && clash(startTime)
+  const rhythm = useTeamRhythm()
+  const rhythmNotes = !allDay && guests.length > 0 ? meetingNotes(rhythm, date, startTime, endTime) : []
 
   const detail = 'flex items-start gap-3.5 px-4 py-3.5'
   const iconCls = 'mt-[3px] h-[18px] w-[18px] flex-shrink-0 text-[#8A8A8A]'
@@ -283,6 +286,7 @@ export default function EventEditorModal({ event, draft, busy, events = [], onSa
                     )}
                   </div>
                   {startClash && <p className="-mt-3 px-3 text-[13px] text-[#E8C15A]">Cruza con «{startClash.title}».</p>}
+                  {rhythmNotes.map((n) => <p key={n} className="-mt-3 px-3 text-[13px] text-[#9FB8D9]">{n}</p>)}
 
                   {/* Personas */}
                   <div>
@@ -428,6 +432,7 @@ export default function EventEditorModal({ event, draft, busy, events = [], onSa
                 </div>
               </div>
               {startClash && <p className="mt-1 text-[12px] text-[#E8C15A]">Cruza con «{startClash.title}»</p>}
+              {rhythmNotes.map((n) => <p key={n} className="mt-1 text-[12px] text-[#9FB8D9]">{n}</p>)}
 
               <div className="mt-3 flex flex-wrap items-center gap-1.5">
                 {[[30, '30 min'], [45, '45 min'], [60, '1 h'], [90, '1 h 30'], [120, '2 h']].map(([m, l]) => (

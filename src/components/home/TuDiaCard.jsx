@@ -181,6 +181,28 @@ function AgendaEventRow({ event, first, last, now, onOpen }) {
   )
 }
 
+// Solo para ti: cuántas horas de los próximos 7 días ya están en reuniones. Nadie más lo ve.
+function MeetingLoad({ events }) {
+  const from = Date.now(), to = from + 7 * 86400000
+  let ms = 0
+  for (const e of events) {
+    if (e.allDay || !e.start) continue
+    const s = Math.max(new Date(e.start).getTime(), from), f = Math.min(new Date(e.end || e.start).getTime(), to)
+    if (f > s) ms += f - s
+  }
+  const h = ms / 3600000
+  if (h < 0.5) return null
+  const heavy = h >= 20
+  const label = h >= 10 ? Math.round(h) : (Math.round(h * 2) / 2).toString().replace('.', ',')
+  return (
+    <p className="mt-3 text-[12px] leading-snug text-[#8E8E93]" title="Solo tú ves esto">
+      Próximos 7 días: <span className="font-medium" style={{ color: heavy ? '#E8C15A' : '#C9C9C9' }}>{label} h en reuniones</span>
+      {heavy ? ' — más de la mitad de la semana. Protege bloques de enfoque.' : ' · el resto es tuyo para enfocarte.'}
+      <span className="ml-1 text-[#6E6E73]">(solo tú lo ves)</span>
+    </p>
+  )
+}
+
 export default function TuDiaCard({ user, events = [], nextMeeting, calendarStatus, onNavigate }) {
   const day = useDayData(user?.uid)
   const showToast = useToast()
@@ -370,6 +392,7 @@ export default function TuDiaCard({ user, events = [], nextMeeting, calendarStat
         </div>
       </div>
       <WeekStrip events={events} dueByDay={day.dueByDay} onOpen={() => onNavigate?.('calendario')} />
+      <MeetingLoad events={events} />
     </div>
   )
 }

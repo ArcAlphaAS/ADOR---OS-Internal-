@@ -89,6 +89,25 @@ export function buildAttention({ finance, clients, objetivos, tasks, users, uid 
     })
   }
 
+  // Atascadas: bloqueadas, o en progreso sin ningún movimiento en 7+ días. Mira el proceso, no a la gente.
+  const stuck = tasks.filter((t) => {
+    if (t.status === 'completado') return false
+    if (t.status === 'bloqueado') return true
+    if (t.status !== 'en_progreso') return false
+    const last = t.updatedAt?.toDate?.() || t.createdAt?.toDate?.()
+    return last && daysSince(last) >= 7
+  })
+  if (stuck.length > 0) {
+    const blocked = stuck.filter((t) => t.status === 'bloqueado').length
+    items.push({
+      id: 'stuck',
+      level: 'warn',
+      title: `${stuck.length} ${stuck.length === 1 ? 'tarea atascada' : 'tareas atascadas'}`,
+      detail: `${blocked ? `${blocked} bloqueada${blocked === 1 ? '' : 's'} · ` : ''}¿Qué necesitan para destrabarse? · ${stuck[0].title}`,
+      target: ['workspace', null],
+    })
+  }
+
   // Someone carrying too much this week.
   const overloaded = computeWorkload(tasks, users).find((w) => w.dueThisWeekCount >= 5)
   if (overloaded) {
@@ -96,7 +115,7 @@ export function buildAttention({ finance, clients, objetivos, tasks, users, uid 
       id: `load-${overloaded.userId}`,
       level: 'warn',
       title: `${first(overloaded.displayName)} tiene ${overloaded.dueThisWeekCount} tareas esta semana`,
-      detail: 'Puede ser momento de repartir carga',
+      detail: '¿Reasignamos o apoyamos con algo?',
       target: ['workspace', null],
     })
   }

@@ -264,7 +264,8 @@ export function createTask(data, actorName, actorUserId) {
 
 export function updateTask(taskId, data) {
   if (!db) return Promise.reject(new Error('Firestore no configurado'))
-  return updateDoc(doc(db, COLLECTIONS.tasks, taskId), data)
+  // `updatedAt` marca el último movimiento: permite detectar tareas atascadas sin mirar a nadie.
+  return updateDoc(doc(db, COLLECTIONS.tasks, taskId), { ...data, updatedAt: serverTimestamp() })
 }
 
 // Al completar una tarea recurrente se crea la siguiente: misma info, misma
@@ -682,6 +683,16 @@ export function setDriveFolder(folder) {
 
 // ---- Ambiente de temporada (lib/seasons.js) ----
 // settings/seasons = { off: bool } — company-wide; only admins can change it.
+// Ritmo del equipo (horario núcleo para reuniones y pausa de almuerzo): settings/team.
+export function subscribeTeamRhythm(onData) {
+  if (!db) return () => {}
+  return onSnapshot(doc(db, COLLECTIONS.settings, 'team'), (snap) => onData(snap.exists() ? snap.data() : {}), () => onData({}))
+}
+export function saveTeamRhythm(data, actorName) {
+  if (!db) return Promise.reject(new Error('Firestore no configurado'))
+  return setDoc(doc(db, COLLECTIONS.settings, 'team'), { ...data, updatedBy: actorName, updatedAt: serverTimestamp() }, { merge: true })
+}
+
 export function subscribeSeasonSettings(onData) {
   if (!db) return () => {}
   return onSnapshot(

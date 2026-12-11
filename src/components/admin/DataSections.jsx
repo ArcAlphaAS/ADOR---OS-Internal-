@@ -1,6 +1,6 @@
 import { toggleScreenDiagnostic, screenInfo } from '../../lib/screenDiagnostic'
 import { useEffect, useState } from 'react'
-import { subscribeUserProfile, subscribeMaintenance, recordBackup, subscribeDriveFolder, setDriveFolder, subscribeSeasonSettings, setSeasonsOff } from '../../lib/firestore'
+import { subscribeUserProfile, subscribeMaintenance, recordBackup, subscribeDriveFolder, setDriveFolder, subscribeSeasonSettings, setSeasonsOff, subscribeTeamRhythm, saveTeamRhythm } from '../../lib/firestore'
 import { useDrivePicker } from '../../hooks/useDrivePicker'
 import { isAdmin } from '../../lib/permissions'
 import { exportAllData, backupFileName } from '../../lib/backup'
@@ -200,6 +200,35 @@ export function DeadlineTestSection({ user }) {
           {!r.ok && r.missing && `Faltan en Cloudflare: ${r.missing.join(', ')}.`}
           {!r.ok && !r.missing && `No funcionó: ${r.error || 'error desconocido'}.`}
         </p>
+      )}
+    </div>
+  )
+}
+
+// Horario núcleo y pausa de almuerzo: solo orientan al agendar reuniones (aviso suave en Calendario).
+export function RhythmSection({ actorName }) {
+  const [saved, setSaved] = useState(null)
+  useEffect(() => subscribeTeamRhythm(setSaved), [])
+  if (!saved) return null
+  const r = { enabled: true, coreFrom: '10:00', coreTo: '16:00', lunchFrom: '13:00', lunchTo: '14:00', ...saved }
+  const save = (patch) => saveTeamRhythm(patch, actorName).catch(() => {})
+  const time = 'rounded-lg bg-white/[0.08] px-2 py-1 text-[12px] text-[#F5F5F5] outline-none [color-scheme:dark]'
+  return (
+    <div className="ador-glass w-full rounded-xl px-4 py-3">
+      <div className="flex items-center justify-between gap-4">
+        <span>
+          <span className="block text-[13px] font-medium text-[#F5F5F5]">Ritmo del equipo</span>
+          <span className="mt-0.5 block text-[12px] leading-relaxed text-[#888888]">Las reuniones se concentran en un horario núcleo y se respeta la pausa de almuerzo; fuera de ese horario cada quien organiza su día con libertad. Al agendar, el calendario avisa si una reunión cae fuera. Es solo una guía, no bloquea nada.</span>
+        </span>
+        <button type="button" onClick={() => save({ enabled: !r.enabled })} aria-pressed={r.enabled} className="relative h-[22px] w-[38px] flex-shrink-0 rounded-full transition-colors duration-200" style={{ background: r.enabled ? '#B8860B' : 'rgba(255,255,255,0.12)' }}>
+          <span className="absolute top-[2px] h-[18px] w-[18px] rounded-full bg-white transition-transform duration-200" style={{ left: 2, transform: `translateX(${r.enabled ? 16 : 0}px)` }} />
+        </button>
+      </div>
+      {r.enabled && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-[#C9C9C9]">
+          <span className="flex items-center gap-2">Horario núcleo <input type="time" className={time} value={r.coreFrom} onChange={(e) => e.target.value && save({ coreFrom: e.target.value })} /> a <input type="time" className={time} value={r.coreTo} onChange={(e) => e.target.value && save({ coreTo: e.target.value })} /></span>
+          <span className="flex items-center gap-2">Almuerzo <input type="time" className={time} value={r.lunchFrom} onChange={(e) => e.target.value && save({ lunchFrom: e.target.value })} /> a <input type="time" className={time} value={r.lunchTo} onChange={(e) => e.target.value && save({ lunchTo: e.target.value })} /></span>
+        </div>
       )}
     </div>
   )
