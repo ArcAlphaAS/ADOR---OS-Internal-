@@ -301,7 +301,7 @@ function ProfileTrigger({ user, expanded, onToggleExpanded, menuOpen, onToggleMe
         onClick={onToggleExpanded}
         transition={REFLOW_TRANSITION}
         className="cursor-pointer overflow-hidden rounded-full"
-        style={{ minHeight: 32 }}
+        style={{ minHeight: 40 }}
       >
         <div className="ador-glass ador-grain flex h-full items-center overflow-hidden rounded-full">
           <AnimatePresence initial={false}>
@@ -337,10 +337,10 @@ function ProfileTrigger({ user, expanded, onToggleExpanded, menuOpen, onToggleMe
               </motion.span>
             )}
           </AnimatePresence>
-          <span className="relative flex flex-shrink-0">
+          <span className="relative m-1 flex flex-shrink-0">
             <XmasFrame statusColor={['dnd', 'focus', 'meeting'].includes(myStatus.status) ? myStatus.color : null}><Avatar photoURL={photoURL} displayName={user?.displayName} email={user?.email} size={32} /></XmasFrame>
             {myStatus.color && ['dnd', 'focus', 'meeting'].includes(myStatus.status) && (
-              <span title={myStatus.label} className="absolute bottom-[4px] right-[4px] h-[8px] w-[8px] rounded-full ring-[1.5px] ring-black" style={{ background: myStatus.color }} />
+              <span title={myStatus.label} className="absolute bottom-[0.5px] right-[0.5px] h-[8px] w-[8px] rounded-full ring-[1.5px] ring-black" style={{ background: myStatus.color }} />
             )}
           </span>
         </div>
