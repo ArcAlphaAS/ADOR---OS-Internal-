@@ -1,5 +1,4 @@
 import { motion } from 'framer-motion'
-import SplitText from '../common/SplitText'
 import { useEffect, useState } from 'react'
 import { getActiveSeasons, seasonBadge } from '../../lib/seasons'
 import useSeasonsOff from '../../hooks/useSeasons'
@@ -100,24 +99,19 @@ export default function GreetingBlock({ name, doneToday = 0, totalToday = 0 }) {
         return (
           <h1 className="tracking-[-0.03em] lg:leading-none">
             {lead && (
-              <SplitText
-                text={lead}
-                effect="blur"
-                stagger={0.03}
-                duration={0.7}
-                className="block text-[42px] font-medium leading-tight tracking-[-0.015em] text-[#9A9AA0] md:text-[42px] lg:mr-4 lg:inline lg:text-[50px] lg:leading-none"
-              />
+              <motion.span initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }} className="block text-[42px] font-medium leading-tight tracking-[-0.015em] text-[#9A9AA0] md:text-[42px] lg:mr-4 lg:inline lg:text-[50px] lg:leading-none">
+                {lead}
+              </motion.span>
             )}
-            <SplitText
-              text={rest}
-              effect="blur"
-              delay={0.18}
-              stagger={0.045}
-              duration={0.9}
+            <motion.span
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.9, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
               className="block text-[length:var(--fs)] font-bold leading-[1.04] lg:inline lg:text-[56px]"
-              style={{ paddingBottom: '0.24em', marginBottom: '-0.12em', '--fs': `min(88px, ${(88 / Math.max(5, rest.length * 0.6)).toFixed(1)}vw)` }}
-              charStyle={{ backgroundImage: 'linear-gradient(180deg, #FFFFFF 10%, rgba(255,255,255,0.78) 100%)', backgroundClip: 'text', WebkitBackgroundClip: 'text', color: 'transparent' }}
-            />
+              style={{ paddingBottom: '0.24em', marginBottom: '-0.12em', '--fs': `min(88px, ${(88 / Math.max(5, rest.length * 0.6)).toFixed(1)}vw)`, backgroundImage: 'linear-gradient(180deg, #FFFFFF 10%, rgba(255,255,255,0.78) 100%)', backgroundClip: 'text', WebkitBackgroundClip: 'text', color: 'transparent' }}
+            >
+              {rest}
+            </motion.span>
           </h1>
         )
       })()}
