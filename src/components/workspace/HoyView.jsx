@@ -16,8 +16,7 @@ import {
   pickFocusTask,
   dailyQuote,
   PROJECT_TASK_ROW_GRID,
-  workstreamId as buildWorkstreamId,
-} from '../../lib/workspace'
+  workstreamId as buildWorkstreamId, isDoneFor } from '../../lib/workspace'
 import { CATEGORIES, suggestCategory } from '../../lib/notes'
 import { createNote, updateNote, deleteNote, createTask, applyTaskUpdate, toggleTaskComplete, findOrCreateGeneralProyecto, subscribeObjetivos } from '../../lib/firestore'
 import AvatarStack from './AvatarStack'
@@ -691,7 +690,7 @@ export default function HoyView({ user, tasks, userId, userById, users, workstre
 
   // Excludes anything still pending your own confirmation — see
   // lib/workspace.js's isPendingFor. It doesn't count as yours yet.
-  const mine = tasks.filter((t) => (t.assignedTo || []).includes(userId) && !isPendingFor(t, userId) && t.status !== 'completado')
+  const mine = tasks.filter((t) => (t.assignedTo || []).includes(userId) && !isPendingFor(t, userId) && !isDoneFor(t, userId))
   const [filter, setFilter] = useState('todo')
   const vencidas = mine.filter(isOverdue)
   const hoy = mine.filter((t) => isDueToday(t) && !isOverdue(t))

@@ -304,6 +304,27 @@ async function spawnRecurringTask(task, actorName) {
 }
 
 export function toggleTaskComplete(task, actorName) {
+  const me = myUid()
+  const people = (task.assignedTo || []).filter((u) => !(task.pendingConfirmations || []).includes(u))
+  if (people.length >= 2 && me && people.includes(me)) {
+    // Tarea compartida: cada persona marca su propia parte.
+    const mineDone = !task.doneBy?.[me] && task.status !== 'completado'
+    const doneBy = { ...(task.doneBy || {}) }
+    if (task.status === 'completado') people.forEach((u) => { doneBy[u] = u !== me })
+    else doneBy[me] = mineDone
+    const all = people.every((u) => doneBy[u])
+    if (mineDone) { haptic('success'); playSound('done') }
+    return updateTask(task.id, {
+      doneBy,
+      status: all ? 'completado' : task.status === 'completado' ? 'en_progreso' : task.status,
+      completedAt: all ? serverTimestamp() : null,
+    })
+      .then(() => {
+        notifyTaskFollowers(task, `${mineDone ? '✓' : '↺'} ${firstWord(actorName)} ${mineDone ? 'terminó su parte de' : 'reabrió su parte de'} una tarea que sigues`, mineDone ? 'parte' : 'reabierta', actorName)
+        return addTaskHistoryEvent(task.id, `${actorName} ${mineDone ? 'terminó su parte' : 'reabrió su parte'}${all ? ' — todas las partes listas, tarea completada' : ''}`)
+      })
+      .then(() => (all ? spawnRecurringTask(task, actorName) : undefined))
+  }
   const completing = task.status !== 'completado'
   if (completing) { haptic('success'); playSound('done') }
   return updateTask(task.id, {

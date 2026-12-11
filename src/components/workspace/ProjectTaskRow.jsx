@@ -3,7 +3,7 @@ import usePhone from '../../hooks/usePhone'
 import PhoneTaskCard from './PhoneTaskCard'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toggleTaskComplete, applyTaskUpdate, findOrCreateGeneralProyecto } from '../../lib/firestore'
-import { PRIORITIES, STATUSES, priorityMeta, statusMeta, isOverdue, isDueToday, PROJECT_TASK_ROW_GRID, withTimeout, workstreamId as buildWorkstreamId } from '../../lib/workspace'
+import { PRIORITIES, STATUSES, priorityMeta, statusMeta, isOverdue, isDueToday, PROJECT_TASK_ROW_GRID, withTimeout, isDoneFor, workstreamId as buildWorkstreamId } from '../../lib/workspace'
 import { useToast } from '../../hooks/useToast'
 import { PillCell, DueDateCell, TimelineCell, AssigneeCell, WorkstreamCell } from './TaskCells'
 import { TaskTitleCell, SubtasksBlock } from './TaskChrome'
@@ -19,7 +19,7 @@ import { CheckCircleIcon, PlayIcon } from '../icons'
 // between the two callers on purpose, per direct request that Hoy/
 // Personal/Grupo all read as the same kind of table.
 export default function ProjectTaskRow({ task, workstream, workstreams = [], userById, users, onOpen, actorUserId, actorName, onReschedule, onFocus, chip }) {
-  const completed = task.status === 'completado'
+  const completed = isDoneFor(task, actorUserId)
   const phone = usePhone()
   const showToast = useToast()
   const [expanded, setExpanded] = useState(false)

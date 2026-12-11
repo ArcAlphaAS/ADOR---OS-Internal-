@@ -3,7 +3,7 @@ import usePhone from '../../hooks/usePhone'
 import PhoneTaskCard from './PhoneTaskCard'
 import { motion, AnimatePresence } from 'framer-motion'
 import { toggleTaskComplete, applyTaskUpdate } from '../../lib/firestore'
-import { PRIORITIES, STATUSES, priorityMeta, statusMeta, isOverdue, isDueToday, TASK_ROW_GRID, withTimeout } from '../../lib/workspace'
+import { PRIORITIES, STATUSES, priorityMeta, statusMeta, isOverdue, isDueToday, TASK_ROW_GRID, withTimeout, isDoneFor } from '../../lib/workspace'
 import { useToast } from '../../hooks/useToast'
 import { PillCell, DueDateCell, TimelineCell, AssigneeCell } from './TaskCells'
 import { TaskTitleCell, SubtasksBlock } from './TaskChrome'
@@ -11,7 +11,7 @@ import TaskContextMenu from './TaskContextMenu'
 import { CheckCircleIcon } from '../icons'
 
 export default function TaskRow({ task, userById, users, workstreams = [], onOpen, actorUserId, actorName, selectMode = false, selected = false, onSelect }) {
-  const completed = task.status === 'completado'
+  const completed = isDoneFor(task, actorUserId)
   const phone = usePhone()
   const showToast = useToast()
   const [expanded, setExpanded] = useState(false)

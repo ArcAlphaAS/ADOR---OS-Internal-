@@ -1,7 +1,9 @@
 import { BranchGroup, BranchRow } from '../common/BranchTree'
 import { useEffect, useRef, useState } from 'react'
 import { updateTask } from '../../lib/firestore'
-import { withTimeout } from '../../lib/workspace'
+import { withTimeout, isShared, sharedProgress, activeAssignees } from '../../lib/workspace'
+import { subscribeUsers } from '../../lib/firestore'
+import Avatar from '../shell/Avatar'
 import { useToast } from '../../hooks/useToast'
 import { ChevronRightIcon, MessageIcon, CloseIcon, PlusIcon } from '../icons'
 
@@ -49,6 +51,14 @@ export function TaskTitleCell({ task, completed, expanded, onToggleExpand, onOpe
       >
         {task.title}
       </span>
+      {isShared(task) && (() => {
+        const { done, total } = sharedProgress(task)
+        return (
+          <span title="Cada persona marca su propia parte" className="ml-1 flex-shrink-0 rounded-full bg-white/[0.07] px-1.5 py-px text-[10.5px] font-medium text-[#BDBDBD]">
+            {done}/{total} personas
+          </span>
+        )
+      })()}
 
       {subtasks.length > 0 && (
         <span className="flex-shrink-0 rounded-full bg-white/[0.07] px-1.5 py-0.5 text-[10px] font-medium text-[#999999]" title="Subtareas completadas">
@@ -101,9 +111,23 @@ export function SubtasksBlock({ task, embedded = false, focusKey = 0 }) {
   const [text, setText] = useState('')
   const [editingDates, setEditingDates] = useState(null) // subtask id
   const subtasks = task.subtasks || []
+  const [users, setUsers] = useState([])
+  useEffect(() => subscribeUsers(setUsers), [])
+  const people = activeAssignees(task).map((u) => users.find((x) => x.id === u)).filter(Boolean)
+  // Cada subtarea puede tener su responsable (entre quienes tienen la tarea). Un clic rota: nadie → uno → otro → nadie.
+  const cycleOwner = (s) => {
+    const ids = people.map((p) => p.id)
+    const i = s.assignee ? ids.indexOf(s.assignee) : -1
+    patch(s.id, { assignee: i + 1 < ids.length ? ids[i + 1] : null })
+  }
   const patch = (id, data) => save(subtasks.map((x) => (x.id === id ? { ...x, ...data } : x)))
 
-  const save = (next) => withTimeout(updateTask(task.id, { subtasks: next })).catch((e) => showToast(`No se pudo guardar la subtarea: ${e.message}`))
+  const save = (next) => {
+    // La tarea se completa sola cuando todas sus subtareas están hechas, y se reabre si una deja de estarlo.
+    const allDone = next.length > 0 && next.every((x) => x.done)
+    const extra = allDone && task.status !== 'completado' ? { status: 'completado', completedAt: new Date() } : !allDone && task.status === 'completado' && next.length ? { status: 'en_progreso', completedAt: null } : {}
+    return withTimeout(updateTask(task.id, { subtasks: next, ...extra })).catch((e) => showToast(`No se pudo guardar la subtarea: ${e.message}`))
+  }
   const add = () => {
     const title = text.trim()
     if (!title) return
@@ -131,6 +155,19 @@ export function SubtasksBlock({ task, embedded = false, focusKey = 0 }) {
           <span className="min-w-0 flex-1 truncate text-[13px]" style={{ color: s.done ? '#777777' : '#DDDDDD', textDecoration: s.done ? 'line-through' : 'none' }}>
             {s.title}
           </span>
+          {people.length > 0 && (() => {
+            const owner = people.find((p) => p.id === s.assignee)
+            return (
+              <button
+                type="button"
+                onClick={() => cycleOwner(s)}
+                title={owner ? `Responsable: ${owner.displayName} (clic para cambiar)` : 'Asignar a una persona'}
+                className={`flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center overflow-hidden rounded-full transition-opacity ${owner ? 'opacity-100' : 'border border-dashed border-[#666] opacity-0 group-hover/sub:opacity-100'}`}
+              >
+                {owner && <Avatar photoURL={owner.photoDataUrl || owner.photoURL} displayName={owner.displayName} email={owner.email} size={18} />}
+              </button>
+            )
+          })()}
           {(() => {
             const label = dateLabel(s)
             const late = s.dueDate && !s.done && s.dueDate < todayKey()

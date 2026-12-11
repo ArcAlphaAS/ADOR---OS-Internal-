@@ -117,6 +117,19 @@ export function currentLayer(interventionWeek, interventionTotalWeeks) {
 // AssignmentConfirmGate.jsx) doesn't count as "theirs" for personal views —
 // Hoy, the Personal filter, and the notification bell all exclude it until
 // resolved, so nothing nags someone about a task before they've agreed to it.
+// Tareas de varias personas: cada una marca SU parte (task.doneBy[uid]); la tarea se completa
+// cuando todas las que ya aceptaron terminaron. Con una sola persona todo funciona como siempre.
+export const activeAssignees = (task) => (task.assignedTo || []).filter((u) => !(task.pendingConfirmations || []).includes(u))
+export const isShared = (task) => activeAssignees(task).length >= 2
+export function isDoneFor(task, uid) {
+  if (task.status === 'completado') return true
+  return isShared(task) && !!uid && !!task.doneBy?.[uid]
+}
+export function sharedProgress(task) {
+  const people = activeAssignees(task)
+  return { done: people.filter((u) => task.doneBy?.[u]).length, total: people.length }
+}
+
 export function isPendingFor(task, uid) {
   return (task.pendingConfirmations || []).includes(uid)
 }

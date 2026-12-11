@@ -9,8 +9,7 @@ import {
   isPendingFor,
   pickFocusTask,
   PROJECT_TASK_ROW_GRID,
-  workstreamId as buildWorkstreamId,
-} from '../../lib/workspace'
+  workstreamId as buildWorkstreamId, isDoneFor } from '../../lib/workspace'
 import { weekRange } from '../../lib/weeklySummary'
 import { createTask, findOrCreateGeneralProyecto } from '../../lib/firestore'
 import { useToast } from '../../hooks/useToast'
@@ -187,7 +186,7 @@ export default function PersonalOverview({ user, tasks, workstreams, workstreamB
   const { configured: gcalConfigured, status: gcalStatus, events: gcalEvents } = useGoogleCalendar(user?.uid)
 
   const mine = tasks.filter((t) => (t.assignedTo || []).includes(user?.uid) && !isPendingFor(t, user?.uid))
-  const openMine = mine.filter((t) => t.status !== 'completado')
+  const openMine = mine.filter((t) => !isDoneFor(t, user?.uid))
   const { start, end } = weekRange()
   const completedThisWeek = mine.filter((t) => {
     const c = t.completedAt?.toDate?.()
@@ -207,7 +206,7 @@ export default function PersonalOverview({ user, tasks, workstreams, workstreamB
   const hoy = openMine.filter((t) => isDueToday(t) && !isOverdue(t))
   const proximas = openMine.filter((t) => t.dueDate && !isOverdue(t) && !isDueToday(t))
   const sinFecha = openMine.filter((t) => !t.dueDate)
-  const completadas = mine.filter((t) => t.status === 'completado').sort((a, b) => (b.completedAt?.toDate?.() || 0) - (a.completedAt?.toDate?.() || 0))
+  const completadas = mine.filter((t) => isDoneFor(t, user?.uid)).sort((a, b) => (b.completedAt?.toDate?.() || 0) - (a.completedAt?.toDate?.() || 0))
 
   const rows = { hoy: [...vencidas, ...hoy], proximas, sinFecha, completadas }[tab]
 
