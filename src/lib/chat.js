@@ -261,14 +261,14 @@ export function presenceOf(p, now = Date.now()) {
     return { status: 'meeting', label: `${p.calendar.meeting ? 'En reunión' : 'Ocupado'} hasta ${hm(p.calendar.until)}`, color: '#A78BDA', muted: true }
   }
   const at = p?.lastActiveAt?.toMillis?.()
+  void at
   // No connection data at all (never opened ADOR OS since presence
   // existed) — say nothing rather than a vague "sin actividad reciente"
   // that reads as if the person were inactive.
   if (!at) return { status: 'offline', label: '', color: null }
   const age = now - at
-  if (p.state === 'online' && age < ONLINE_MS) return { status: 'online', label: 'En línea', color: '#4CAF50' }
-  if (p.state === 'away' && age < AWAY_MS) return { status: 'away', label: 'Ausente', color: '#FFC107' }
-  return { status: 'offline', label: `Activo ${ago(age)}`, color: null }
+  // Sin presencia pasiva: no se publica si estás conectado, ausente ni cuándo fue tu última actividad.
+  return { status: 'offline', label: '', color: null }
 }
 
 // Who is typing right now in a typing doc, minus you. Entries older than
@@ -296,8 +296,12 @@ export function typingLabel(names) {
 export function receiptFor(message, readerUids, users, conversationKey) {
   const sentAt = message.createdAt?.toMillis?.()
   if (!sentAt) return { state: 'sending', readers: [] }
+  // Opcional y recíproco (como WhatsApp): si quien escribió o alguien del chat la apagó, solo ✓.
+  const author = users.find((x) => x.id === message.authorUid)
+  if (author?.readReceipts === false) return { state: 'sent', readers: [] }
   const readers = readerUids.filter((uid) => {
     const u = users.find((x) => x.id === uid)
+    if (u?.readReceipts === false) return false
     return (u?.chatLastRead?.[conversationKey]?.toMillis?.() || 0) >= sentAt
   })
   return { state: readerUids.length && readers.length === readerUids.length ? 'read' : 'sent', readers }

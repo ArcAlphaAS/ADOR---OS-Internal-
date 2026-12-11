@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { writePresence, getUserProfile, setCalendarBusy } from '../lib/firestore'
+import { getUserProfile, setCalendarBusy } from '../lib/firestore'
 import { refreshAccessToken, fetchCurrentBusy } from '../lib/googleCalendar'
 
 const CALENDAR_CHECK_MS = 5 * 60 * 1000
@@ -18,15 +18,6 @@ const CALENDAR_CHECK_MS = 5 * 60 * 1000
 export function usePresenceHeartbeat(uid) {
   useEffect(() => {
     if (!uid || uid === 'preview') return
-    const state = () => (document.visibilityState === 'visible' ? 'online' : 'away')
-    const beat = () => writePresence(uid, state()).catch(() => {})
-    beat()
-    const timer = setInterval(() => document.visibilityState === 'visible' && beat(), 60_000)
-    const onVisibility = () => beat()
-    const onClose = () => writePresence(uid, 'offline').catch(() => {})
-    document.addEventListener('visibilitychange', onVisibility)
-    window.addEventListener('pagehide', onClose)
-
     let lastBusyKey = null
     const checkCalendar = async () => {
       try {
@@ -47,10 +38,7 @@ export function usePresenceHeartbeat(uid) {
     const calTimer = setInterval(checkCalendar, CALENDAR_CHECK_MS)
 
     return () => {
-      clearInterval(timer)
       clearInterval(calTimer)
-      document.removeEventListener('visibilitychange', onVisibility)
-      window.removeEventListener('pagehide', onClose)
     }
   }, [uid])
 }

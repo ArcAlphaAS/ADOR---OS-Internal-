@@ -307,7 +307,7 @@ function PeopleTab({ user }) {
                     {row.email === me && <span className="ml-1.5 text-[11px] font-normal text-[#8A8A8A]">(tú)</span>}
                   </p>
                   <p className="truncate text-[12px] text-[#8A8A8A]">
-                    {row.email} · {row.invited ? <span className="text-[#E8C15A]">Invitado, aún no entra</span> : p?.label || 'Sin actividad reciente'}
+                    {row.email} · {row.invited ? <span className="text-[#E8C15A]">Invitado, aún no entra</span> : p?.label || ''}
                   </p>
                 </div>
                 <div className="flex w-full flex-wrap items-center gap-x-1.5 gap-y-1 pl-[50px] md:contents">

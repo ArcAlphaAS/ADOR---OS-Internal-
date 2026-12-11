@@ -8,6 +8,7 @@ import { SPRING } from '../../lib/motion'
 import { useEscape } from '../../hooks/useEscape'
 import NotifyPrefs from './NotifyPrefs'
 import FaceLockToggle from '../common/FaceLockToggle'
+import ReadReceiptsToggle from '../common/ReadReceiptsToggle'
 import VoiceQualityPicker from '../common/VoiceQualityPicker'
 import { IDLE_KEY, IDLE_OPTIONS, readIdlePref } from '../../hooks/useIdleLock'
 
@@ -132,6 +133,7 @@ export default function SettingsModal({ user, onClose, onResetPassword, onShowOn
 
             <Section title="Pantalla de reposo">
               <div className="mb-3"><FaceLockToggle user={user} /></div>
+              <div className="mb-3"><ReadReceiptsToggle user={user} /></div>
               <IdlePicker />
             </Section>
 

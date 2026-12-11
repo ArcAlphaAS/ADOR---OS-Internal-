@@ -167,23 +167,8 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
     }
   }, [title, task?.id, tab])
 
-  // "X está viendo esta tarea": ping while open, clean up on close.
-  const real = actorUserId && actorUserId !== 'preview'
-  useEffect(() => {
-    if (!task?.id) return
-    const off = subscribeTaskViewers(task.id, setViewers)
-    if (!real) return off
-    pingTaskViewing(task.id, actorUserId, actorName).catch(() => {})
-    const t = setInterval(() => pingTaskViewing(task.id, actorUserId, actorName).catch(() => {}), 20000)
-    return () => {
-      off()
-      clearInterval(t)
-      clearTaskViewing(task.id, actorUserId)
-    }
-  }, [task?.id, actorUserId, actorName, real])
-  const othersViewing = Object.entries(viewers)
-    .filter(([uid, v]) => uid !== actorUserId && v?.at && Date.now() - v.at < 45000)
-    .map(([uid, v]) => ({ uid, name: v.name }))
+  // Sin «X está viendo esta tarea»: ADOR OS no publica quién abrió qué.
+  const othersViewing = []
 
   // Tareas previas (dependencias). Un ciclo (A espera a B y B a A) no se permite:
   // se ofrecen solo las que no dependen, ni siquiera de lejos, de esta.

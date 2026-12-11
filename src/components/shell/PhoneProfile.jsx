@@ -1,6 +1,7 @@
 import BellToggle from '../common/BellToggle'
 import NotifyPrefs from './NotifyPrefs'
 import FaceLockToggle from '../common/FaceLockToggle'
+import ReadReceiptsToggle from '../common/ReadReceiptsToggle'
 import VoiceQualityPicker from '../common/VoiceQualityPicker'
 import { lockNow } from '../../hooks/useIdleLock'
 import { useEffect, useState } from 'react'
@@ -214,6 +215,7 @@ export default function PhoneProfile({ user, isAdmin, onClose, onEditProfile, on
         <Group>
           <Row icon={I.moon} label="Pantalla de reposo" hint="Bloquear ahora" onClick={() => { onClose?.(); setTimeout(lockNow, 250) }} />
           <FaceLockToggle user={user} large />
+          <ReadReceiptsToggle user={user} large />
           <div className="px-5 py-3.5">
             <p className="mb-2.5 text-[16px] text-[#F5F5F5]">Calidad de notas de voz</p>
             <VoiceQualityPicker />
