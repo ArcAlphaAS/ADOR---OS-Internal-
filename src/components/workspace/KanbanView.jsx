@@ -26,9 +26,10 @@ function TaskCard({ task, workstream, workstreams = [], userById, onOpen, resolv
       layout
       layoutId={task.id}
       drag
+      transition={{ layout: { type: 'spring', stiffness: 420, damping: 36, mass: 0.9 }, scale: { type: 'spring', stiffness: 500, damping: 30 }, rotate: { type: 'spring', stiffness: 400, damping: 22 } }}
       dragSnapToOrigin
       dragMomentum={false}
-      whileDrag={{ scale: 1.03, boxShadow: '0 20px 40px -12px rgba(0,0,0,0.6)', zIndex: 20 }}
+      whileDrag={{ scale: 1.06, rotate: 2.2, cursor: 'grabbing', boxShadow: '0 32px 60px -14px rgba(0,0,0,0.75), 0 0 0 1px rgba(244,238,226,0.22)', zIndex: 20 }}
       onDragEnd={(_, info) => {
         const targetStatus = resolveDropColumn(info.point.x, info.point.y)
         if (targetStatus && targetStatus !== task.status) applyTaskUpdate(task, { status: targetStatus }, actorUserId, actorName)

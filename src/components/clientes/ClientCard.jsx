@@ -44,7 +44,7 @@ export default function ClientCard({ client, users, onOpen, onContext, onDropSta
       dragSnapToOrigin
       dragTransition={{ bounceStiffness: 520, bounceDamping: 28 }}
       dragMomentum={false}
-      whileDrag={{ scale: 1.04, boxShadow: '0 20px 40px -12px rgba(0,0,0,0.6)', zIndex: 20 }}
+      whileDrag={{ scale: 1.06, rotate: 2.2, cursor: 'grabbing', boxShadow: '0 32px 60px -14px rgba(0,0,0,0.75), 0 0 0 1px rgba(244,238,226,0.22)', zIndex: 20 }}
       onDragStart={() => {
         didDragRef.current = true
       }}
@@ -80,7 +80,7 @@ export default function ClientCard({ client, users, onOpen, onContext, onDropSta
             }
           : {}
       }
-      transition={justConverted ? { duration: 1.4, ease: 'easeOut' } : { duration: 0.15 }}
+      transition={justConverted ? { duration: 1.4, ease: 'easeOut', layout: { type: 'spring', stiffness: 420, damping: 36, mass: 0.9 }, scale: { type: 'spring', stiffness: 500, damping: 30 }, rotate: { type: 'spring', stiffness: 400, damping: 22 } } : { duration: 0.15, layout: { type: 'spring', stiffness: 420, damping: 36, mass: 0.9 }, scale: { type: 'spring', stiffness: 500, damping: 30 }, rotate: { type: 'spring', stiffness: 400, damping: 22 } }}
       className="ador-glass ador-grain group relative cursor-pointer rounded-xl p-4"
     >
       <div className="flex items-center justify-between">
