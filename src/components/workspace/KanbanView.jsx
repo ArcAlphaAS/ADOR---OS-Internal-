@@ -15,6 +15,7 @@ function formatDueDate(task) {
 
 function TaskCard({ task, workstream, workstreams = [], userById, onOpen, resolveDropColumn, actorUserId, actorName }) {
   const [menu, setMenu] = useState(null)
+  const didDragRef = useRef(false)
   const subs = task.subtasks || []
   const priority = priorityMeta(task.priority)
   const accent = workstream?.kind === 'intervencion' ? '#1E5FAD' : '#B8860B'
