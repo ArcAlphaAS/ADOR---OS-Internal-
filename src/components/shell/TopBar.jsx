@@ -211,13 +211,38 @@ function seasonRing(now = new Date()) {
   if (m === 9 || holy) return 'conic-gradient(#6B3FA0, #B79AE0, #6B3FA0)'
   return null
 }
+// Gorro navideño minimalista: forma limpia, rojo profundo con degradado suave, ribete blanco con volumen sutil y pompón.
+function SantaHat() {
+  return (
+    <svg aria-hidden width="26" height="22" viewBox="0 0 52 44" className="pointer-events-none absolute -right-[9px] -top-[13px]" style={{ transform: 'rotate(22deg)', filter: 'drop-shadow(0 1.5px 2px rgba(0,0,0,0.45))' }}>
+      <defs>
+        <linearGradient id="hatRed" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#E23B4C" />
+          <stop offset="1" stopColor="#A50F24" />
+        </linearGradient>
+        <linearGradient id="hatFur" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#FFFFFF" />
+          <stop offset="1" stopColor="#DAD6CE" />
+        </linearGradient>
+      </defs>
+      <path d="M6 32 C7 14 19 3 36 5 C31 11 31 19 35 32 Z" fill="url(#hatRed)" />
+      <path d="M12 30 C13 18 20 10 29 8" fill="none" stroke="#FFFFFF" strokeOpacity="0.16" strokeWidth="2" strokeLinecap="round" />
+      <rect x="2" y="29" width="38" height="9" rx="4.5" fill="url(#hatFur)" />
+      <circle cx="38" cy="7" r="4.6" fill="url(#hatFur)" />
+    </svg>
+  )
+}
+
 function XmasFrame({ children }) {
   const off = useSeasonsOff()
   // Siempre hay aro: marfil el resto del año, de color en las fechas especiales.
   const ring = (!off && seasonRing()) || 'conic-gradient(#F4EEE2, #8E8E93, #F4EEE2)'
   return (
-    <span aria-hidden={false} className="inline-flex rounded-full" style={{ padding: 2, background: ring }}>
-      <span className="inline-flex rounded-full bg-[#0A0A0A] p-[1.5px]">{children}</span>
+    <span className="relative inline-flex">
+      <span className="inline-flex rounded-full" style={{ padding: 2, background: ring }}>
+        <span className="inline-flex rounded-full bg-[#0A0A0A] p-[1.5px]">{children}</span>
+      </span>
+      {new Date().getMonth() === 11 && !off && <SantaHat />}
     </span>
   )
 }
