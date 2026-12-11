@@ -30,11 +30,13 @@ function TaskCard({ task, workstream, workstreams = [], userById, onOpen, resolv
       dragSnapToOrigin
       dragMomentum={false}
       whileDrag={{ scale: 1.06, rotate: 2.2, cursor: 'grabbing', boxShadow: '0 32px 60px -14px rgba(0,0,0,0.75), 0 0 0 1px rgba(244,238,226,0.22)', zIndex: 20 }}
+      onDragStart={() => { didDragRef.current = true }}
       onDragEnd={(_, info) => {
+        setTimeout(() => { didDragRef.current = false }, 0)
         const targetStatus = resolveDropColumn(info.point.x, info.point.y)
         if (targetStatus && targetStatus !== task.status) applyTaskUpdate(task, { status: targetStatus }, actorUserId, actorName)
       }}
-      onClick={(e) => onOpen(task, null, e.currentTarget.getBoundingClientRect())}
+      onClick={(e) => { if (didDragRef.current) return; onOpen(task, null, e.currentTarget.getBoundingClientRect()) }}
       onContextMenu={(e) => {
         e.preventDefault()
         setMenu({ x: e.clientX, y: e.clientY })
