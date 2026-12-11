@@ -276,6 +276,7 @@ export default function ClientesModule({ user, focusClientId, onFocusHandled }) 
   const prevStagesRef = useRef({})
 
   const actorName = actorNameFor(user)
+  const showToast = useToast()
   const exportCsv = () => {
     const cell = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`
     const rows = [['Código', 'Cliente', 'Etapa', 'Industria', 'Responsable', 'Monto acordado (S/)', 'Último contacto', 'Próximo paso']]

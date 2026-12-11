@@ -168,6 +168,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
   }, [title, task?.id, tab])
 
   // Sin «X está viendo esta tarea»: ADOR OS no publica quién abrió qué.
+  const real = actorUserId && actorUserId !== 'preview'
   const othersViewing = []
 
   // Tareas previas (dependencias). Un ciclo (A espera a B y B a A) no se permite:
