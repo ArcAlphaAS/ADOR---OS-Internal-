@@ -14,6 +14,7 @@ import WhereSection, { modeFromEvent, discordChannelOf, locationFor, rememberedP
 import PersonAvatar from '../chat/PersonAvatar'
 import usePhone from '../../hooks/usePhone'
 import { subscribeUsers, subscribeDirectoryPeople } from '../../lib/firestore'
+import HoldButton from '../common/HoldButton'
 
 // Crear o editar un evento de tu Google Calendar. Mismo patrón de portal + envoltorio con
 // transform separado del vidrio que el resto de modales (CLAUDE.md §11). Nada se manda a
@@ -353,9 +354,7 @@ export default function EventEditorModal({ event, draft, busy, events = [], onSa
                   {error && <p className="px-3 text-[14px] text-[#FF8A85]">{error}</p>}
 
                   {isEdit && (
-                    <button type="button" onClick={() => (confirmDelete ? onDelete(event) : setConfirmDelete(true))} className={`block w-full ${card} py-4 text-center text-[17px] text-[#FF453A] active:bg-white/[0.1]`}>
-                      {confirmDelete ? 'Toca otra vez para eliminar' : 'Eliminar evento'}
-                    </button>
+                    <div className="flex justify-center"><HoldButton size="lg" holdTime={1100} doneLabel="Eliminando…" onHold={() => onDelete(event)}>Mantén para eliminar el evento</HoldButton></div>
                   )}
                 </div>
               </form>
@@ -554,9 +553,7 @@ export default function EventEditorModal({ event, draft, busy, events = [], onSa
 
           <div className="mt-7 flex items-center gap-3">
             {isEdit && (
-              <button type="button" onClick={() => (confirmDelete ? onDelete(event) : setConfirmDelete(true))} className="mr-auto rounded-xl px-2 py-2 text-[13px] transition-colors" style={{ color: confirmDelete ? '#EF5350' : '#8A8A8A' }}>
-                {confirmDelete ? 'Pulsa otra vez para eliminar' : 'Eliminar'}
-              </button>
+              <div className="mr-auto"><HoldButton size="sm" holdTime={1100} doneLabel="Eliminando…" onHold={() => onDelete(event)}>Mantén para eliminar</HoldButton></div>
             )}
             <button type="button" onClick={onClose} className={`rounded-xl px-4 py-2 text-[13px] text-[#888888] hover:text-[#F5F5F5] ${isEdit ? '' : 'ml-auto'}`}>Cancelar</button>
             <button type="submit" disabled={busy} className="ador-btn-primary rounded-full px-7 py-3 text-[13.5px] font-semibold disabled:opacity-60">{busy ? 'Guardando…' : isEdit ? 'Guardar cambios' : 'Crear evento'}</button>

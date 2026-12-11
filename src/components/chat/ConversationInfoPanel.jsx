@@ -4,6 +4,7 @@ import { LockIcon, GlobeIcon } from '../icons'
 import { MemberPicker, VisibilityToggle } from './NewConversationModal'
 import PersonAvatar from './PersonAvatar'
 import SidePanel from './SidePanel'
+import HoldButton from '../common/HoldButton'
 
 function Row({ label, value }) {
   return (
@@ -266,15 +267,7 @@ export default function ConversationInfoPanel({ conversation, users, currentUid,
 
         {priv && (
           <div className="border-t border-white/[0.06] pt-3">
-            <button
-              type="button"
-              onClick={() => (confirmLeave ? onRemoveMember(currentUid) : setConfirmLeave(true))}
-              onBlur={() => setConfirmLeave(false)}
-              className="text-[12.5px] transition-colors"
-              style={{ color: confirmLeave ? '#EF5350' : '#858585' }}
-            >
-              {confirmLeave ? 'Pulsa otra vez para confirmar' : kind === 'group' ? 'Salir del grupo' : 'Salir del canal'}
-            </button>
+            <HoldButton size="sm" holdTime={1000} doneLabel="Saliendo…" onHold={() => onRemoveMember(currentUid)}>{kind === 'group' ? 'Mantén para salir del grupo' : 'Mantén para salir del canal'}</HoldButton>
           </div>
         )}
     </SidePanel>

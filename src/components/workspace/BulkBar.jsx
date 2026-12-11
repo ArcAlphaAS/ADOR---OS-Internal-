@@ -5,6 +5,7 @@ import { applyTaskUpdate, beginUndoBatch, endUndoBatch, deleteTask, findOrCreate
 import { STATUSES, PRIORITIES, withTimeout, workstreamId as buildWorkstreamId } from '../../lib/workspace'
 import { useToast } from '../../hooks/useToast'
 import { SHEET } from '../../lib/motion'
+import HoldButton from '../common/HoldButton'
 
 // Floating bar for "Seleccionar" in Lista: change state, priority, owner,
 // deadline or project for every selected task at once, or delete them.
@@ -106,15 +107,7 @@ export default function BulkBar({ tasks, users, workstreams, actorUserId, actorN
             </Menu>
           )}
         </div>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => (confirmDelete ? (setConfirmDelete(false), run('Eliminadas', (t) => deleteTask(t.id)).then(onClear)) : setConfirmDelete(true))}
-          onBlur={() => setConfirmDelete(false)}
-          className="rounded-lg px-3 py-1.5 text-[12.5px] font-medium text-[#EF5350] transition-colors hover:bg-[#EF5350]/10 disabled:opacity-50"
-        >
-          {confirmDelete ? 'Pulsa otra vez para confirmar' : 'Eliminar'}
-        </button>
+        <HoldButton size="sm" disabled={busy} holdTime={1200} doneLabel="Eliminando…" onHold={() => run('Eliminadas', (t) => deleteTask(t.id)).then(onClear)}>Mantén para eliminar</HoldButton>
         <span className="mx-1 h-5 w-px bg-white/[0.1]" />
         <button type="button" onClick={onClear} className="rounded-lg px-2.5 py-1.5 text-[12.5px] text-[#888888] hover:text-[#F5F5F5]">Cancelar</button>
       </div>

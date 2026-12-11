@@ -30,6 +30,7 @@ import Avatar from '../shell/Avatar'
 import PhotoCropper from '../common/PhotoCropper'
 import { DriveFolderSection, BackupSection, ScreenDiagnosticSection, SeasonSection, RhythmSection, DeadlineTestSection } from './DataSections'
 import ServicesTab from './ServicesTab'
+import HoldButton from '../common/HoldButton'
 
 // Administración (admins only — lib/access.js). Four tabs:
 //   Personas — who has access, their role, invite / resend / remove
@@ -166,10 +167,10 @@ function PeopleTab({ user }) {
     }
   }
 
-  const revoke = async (row) => {
+  const revoke = async (row, held = false) => {
     if (row.email === me) return showToast('No puedes quitarte el acceso a ti mismo.')
     if (row.role === 'admin' && adminCount <= 1) return showToast('Debe quedar al menos un administrador.')
-    if (confirmRevoke !== row.email) return setConfirmRevoke(row.email)
+    if (!held && confirmRevoke !== row.email) return setConfirmRevoke(row.email)
     setConfirmRevoke(null)
     try {
       await withTimeout(revokeEmail(row.email))
@@ -361,15 +362,7 @@ function PeopleTab({ user }) {
                   </button>
                 )}
                 {row.email !== me && (
-                  <button
-                    type="button"
-                    onClick={() => revoke(row)}
-                    onBlur={() => setConfirmRevoke(null)}
-                    className="rounded-lg px-2.5 py-1.5 text-[12px] transition-colors"
-                    style={{ color: confirmRevoke === row.email ? '#EF5350' : '#888888' }}
-                  >
-                    {confirmRevoke === row.email ? 'Pulsa otra vez para confirmar' : 'Quitar acceso'}
-                  </button>
+                  <HoldButton size="sm" holdTime={1400} doneLabel="Quitando…" onHold={() => revoke(row, true)}>Mantén para quitar acceso</HoldButton>
                 )}
                 </div>
               </div>
