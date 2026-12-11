@@ -337,7 +337,7 @@ function ProfileTrigger({ user, expanded, onToggleExpanded, menuOpen, onToggleMe
               </motion.span>
             )}
           </AnimatePresence>
-          <span className="relative flex-shrink-0">
+          <span className="relative flex flex-shrink-0">
             <XmasFrame statusColor={['dnd', 'focus', 'meeting'].includes(myStatus.status) ? myStatus.color : null}><Avatar photoURL={photoURL} displayName={user?.displayName} email={user?.email} size={32} /></XmasFrame>
             {myStatus.color && ['dnd', 'focus', 'meeting'].includes(myStatus.status) && (
               <span title={myStatus.label} className="absolute bottom-0 right-0 h-[9px] w-[9px] rounded-full ring-2 ring-black" style={{ background: myStatus.color }} />
