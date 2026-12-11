@@ -303,7 +303,7 @@ function ProfileTrigger({ user, expanded, onToggleExpanded, menuOpen, onToggleMe
         className="cursor-pointer overflow-hidden rounded-full"
         style={{ minHeight: 40 }}
       >
-        <div className="ador-glass ador-grain flex h-full items-center overflow-hidden rounded-full">
+        <div className="flex h-full items-center overflow-hidden rounded-full bg-white/[0.07] transition-colors duration-200 hover:bg-white/[0.1]">
           <AnimatePresence initial={false}>
             {expanded && (
               <motion.span
