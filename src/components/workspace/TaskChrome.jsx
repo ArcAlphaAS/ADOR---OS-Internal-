@@ -46,7 +46,7 @@ export function TaskTitleCell({ task, completed, expanded, onToggleExpand, onOpe
 
       <span
         onClick={(e) => onOpen(task, null, (e.currentTarget.closest('[data-task-row]') || e.currentTarget).getBoundingClientRect())}
-        className="min-w-0 cursor-pointer break-words text-[14px] font-medium leading-snug text-[#F5F5F5] hover:underline [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden"
+        className="min-w-[9ch] flex-1 cursor-pointer break-words text-[14px] font-medium leading-snug text-[#F5F5F5] hover:underline [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2] overflow-hidden"
         title={task.title}
         style={{ opacity: completed ? 0.5 : 1, textDecoration: completed ? 'line-through' : 'none' }}
       >
@@ -55,8 +55,9 @@ export function TaskTitleCell({ task, completed, expanded, onToggleExpand, onOpe
       {isShared(task) && (() => {
         const { done, total } = sharedProgress(task)
         return (
-          <span title="Cada persona marca su propia parte" className="ml-1 flex-shrink-0 rounded-full bg-white/[0.07] px-1.5 py-px text-[10.5px] font-medium text-[#BDBDBD]">
-            {done}/{total} personas
+          <span title={`${done} de ${total} personas terminaron su parte`} className="ml-0.5 flex flex-shrink-0 items-center gap-0.5 rounded-full bg-white/[0.07] px-1.5 py-px text-[10px] font-medium text-[#BDBDBD]">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M17 11a3 3 0 100-6M18.5 14.7c2 .6 3.3 2.3 3.7 5.3" /></svg>
+            {done}/{total}
           </span>
         )
       })()}
