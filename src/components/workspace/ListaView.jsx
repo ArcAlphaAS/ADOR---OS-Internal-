@@ -15,6 +15,7 @@ import {
 import { ChevronDownIcon } from '../icons'
 import { useToast } from '../../hooks/useToast'
 import ContextMenu from '../common/ContextMenu'
+import NewTaskQuick from './NewTaskQuick'
 import { PillCell, DueDateCell, TimelineCell, AssigneeCell } from './TaskCells'
 import TaskRow from './TaskRow'
 import { sortTasks, groupTasks } from '../../lib/workspaceFilters'
@@ -405,6 +406,8 @@ export default function ListaView({
   selectedIds,
   onToggleSelect,
 }) {
+  const [bgMenu, setBgMenu] = useState(null)
+  const [bgNew, setBgNew] = useState(false)
   // Grouped by project (default): one group per Intervención/Proyecto. Any
   // other grouping builds virtual groups from the same (already filtered)
   // tasks. With filters on, empty groups are hidden instead of showing a
@@ -424,7 +427,19 @@ export default function ListaView({
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div
+      className="flex flex-col gap-5"
+      onContextMenu={(e) => {
+        // Solo el fondo: las filas, subtareas y cabeceras ya tienen su propio menú (y lo marcan con preventDefault).
+        if (e.defaultPrevented || e.target.closest?.('input,textarea,a,button')) return
+        e.preventDefault()
+        setBgMenu({ x: e.clientX, y: e.clientY })
+      }}
+    >
+      {bgMenu && (
+        <ContextMenu x={bgMenu.x} y={bgMenu.y} title="Workspace" onClose={() => setBgMenu(null)} items={[{ label: 'Nueva tarea', onClick: () => setBgNew(true) }]} />
+      )}
+      {bgNew && <NewTaskQuick userId={actorUserId} actorName={actorName} onClose={() => setBgNew(false)} />}
       {groups.map((w) => (
         <WorkstreamGroup
           key={w.id ?? 'general'}

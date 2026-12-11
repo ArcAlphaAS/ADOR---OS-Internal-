@@ -3,6 +3,8 @@ import { applyTaskUpdate } from '../../lib/firestore'
 import { statusMeta } from '../../lib/workspace'
 import { useToast } from '../../hooks/useToast'
 import TaskContextMenu from './TaskContextMenu'
+import ContextMenu from '../common/ContextMenu'
+import NewTaskQuick from './NewTaskQuick'
 import { ChevronRightIcon, ChevronDownIcon } from '../icons'
 
 // A month of deadlines: every task with a Fecha límite sits on its day,
@@ -38,6 +40,8 @@ function Chip({ task, onOpen, onDragStart, onContext }) {
 export default function CalendarView({ tasks, onOpenTask, actorUserId, actorName, workstreams = [] }) {
   const showToast = useToast()
   const [ctx, setCtx] = useState(null)
+  const [dayMenu, setDayMenu] = useState(null) // { x, y, date }
+  const [newTask, setNewTask] = useState(null) // date
   const openCtx = (task, x, y) => setCtx({ task, x, y })
   const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1))
   const [overKey, setOverKey] = useState(null)
@@ -86,6 +90,19 @@ export default function CalendarView({ tasks, onOpenTask, actorUserId, actorName
 
   return (
     <div>
+      {dayMenu && (
+        <ContextMenu
+          x={dayMenu.x}
+          y={dayMenu.y}
+          title={dayMenu.date.toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}
+          onClose={() => setDayMenu(null)}
+          items={[
+            { label: 'Nueva tarea para este día', onClick: () => setNewTask(new Date(dayMenu.date.getFullYear(), dayMenu.date.getMonth(), dayMenu.date.getDate())) },
+            { label: 'Ir a este mes', onClick: () => setMonth(new Date(dayMenu.date.getFullYear(), dayMenu.date.getMonth(), 1)) },
+          ]}
+        />
+      )}
+      {newTask && <NewTaskQuick date={newTask} userId={actorUserId} actorName={actorName} onClose={() => setNewTask(null)} />}
       {ctx && <TaskContextMenu task={ctx.task} x={ctx.x} y={ctx.y} workstreams={workstreams} actorUserId={actorUserId} actorName={actorName} onClose={() => setCtx(null)} onOpen={onOpenTask} onAddSubtask={() => onOpenTask(ctx.task)} />}
       <div className="mb-3 flex items-center gap-2">
         <button type="button" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} className="flex h-8 w-8 items-center justify-center rounded-full text-[#888888] hover:bg-white/[0.07] hover:text-[#F5F5F5]" title="Mes anterior">
@@ -122,6 +139,7 @@ export default function CalendarView({ tasks, onOpenTask, actorUserId, actorName
                   }}
                   onDragLeave={() => setOverKey((cur) => (cur === k ? null : cur))}
                   onDrop={(e) => onDrop(e, d)}
+                  onContextMenu={(e) => { e.preventDefault(); setDayMenu({ x: e.clientX, y: e.clientY, date: d }) }}
                   className="flex min-h-[104px] flex-col gap-0.5 p-1.5 transition-colors"
                   style={{ background: overKey === k ? 'rgba(232,193,90,0.12)' : inMonth ? '#0F0F0F' : '#0B0B0B' }}
                 >

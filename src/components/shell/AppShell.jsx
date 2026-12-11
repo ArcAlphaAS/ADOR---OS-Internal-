@@ -379,15 +379,6 @@ export default function AppShell({ user, onSignOut, onUpdateDisplayName, onReset
     // G y luego una letra: ir a un módulo (estilo Linear/GitHub).
     const goKeys = { h: 'inicio', w: 'workspace', o: 'objetivos', c: 'clientes', f: 'finanzas', m: 'chat', k: 'calendario', b: 'conocimiento', n: 'news', d: 'directorio', a: 'ador-ia' }
     let gAt = 0
-    // Foco de luz de las tarjetas: guarda dónde está el cursor dentro de la tarjeta.
-    const onMove = (e) => {
-      const card = e.target?.closest?.('.ador-glass')
-      if (!card) return
-      const r = card.getBoundingClientRect()
-      card.style.setProperty('--mx', `${e.clientX - r.left}px`)
-      card.style.setProperty('--my', `${e.clientY - r.top}px`)
-    }
-    window.addEventListener('pointermove', onMove, { passive: true })
     const onKey = (e) => {
       const mod = e.metaKey || e.ctrlKey
       const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName) || e.target?.isContentEditable
@@ -409,7 +400,7 @@ export default function AppShell({ user, onSignOut, onUpdateDisplayName, onReset
       }
     }
     window.addEventListener('keydown', onKey)
-    return () => { window.removeEventListener('keydown', onKey); window.removeEventListener('pointermove', onMove) }
+    return () => window.removeEventListener('keydown', onKey)
   }, [access])
 
   return (
