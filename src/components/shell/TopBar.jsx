@@ -1,4 +1,4 @@
-import { subscribeMyPresence } from '../../lib/firestore'
+import { subscribeMyPresence, subscribeUserProfile } from '../../lib/firestore'
 import { presenceOf } from '../../lib/chat'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
@@ -393,9 +393,15 @@ export default function TopBar({
   const news = useNewsAttention(user?.uid, onNavigate)
   const communityNotifications = useCommunityNotifications(user?.uid, onNavigate)
   const taskAlerts = useTaskAlerts(user?.uid, onNavigate)
+  const [myProfile, setMyProfile] = useState(null)
+  useEffect(() => (user?.uid && user.uid !== 'preview' ? subscribeUserProfile(user.uid, setMyProfile) : undefined), [user?.uid])
+  const profileNudge = myProfile?.profileNudge && !myProfile.photoDataUrl
+    ? [{ key: `nudge:${myProfile.profileNudge.at?.toMillis?.() || 0}`, at: myProfile.profileNudge.at?.toMillis?.() || 0, text: `📷 ${myProfile.profileNudge.by || 'Tu equipo'} te recuerda añadir tu foto de perfil`, time: '', onClick: () => setActiveModal('profile') }]
+    : []
   const tag = (kind) => (i) => ({ ...i, kind })
   const notifications = [
     ...chatNotifications.map(tag('chat')),
+    ...profileNudge.map(tag('task')),
     ...taskAlerts.map(tag('task')),
     ...news.items.map(tag('news')),
     ...communityNotifications.map(tag('community')),

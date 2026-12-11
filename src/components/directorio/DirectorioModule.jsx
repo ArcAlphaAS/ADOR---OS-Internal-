@@ -16,6 +16,7 @@ import {
   deleteDirectoryTeam,
   subscribeUserProfile,
   subscribeUsers,
+  nudgeProfile,
 } from '../../lib/firestore'
 import { statusMeta, groupByArea, areaCounts, isDirectorioAdmin, STATUSES, missingFields, upcomingDates, dayMonthLabel, buildReportTree } from '../../lib/directorio'
 import { dmIdFor } from '../../lib/firestore'
@@ -164,7 +165,13 @@ function EquipoRow({ person, onOpen, onEdit, onDelete, isAdmin, areaOptions = []
   )
 }
 
-function PersonasTab({ people, search, onOpen, selectedPersonId, onEdit, onDelete, isAdmin }) {
+function PersonasTab({ people, search, onOpen, selectedPersonId, onEdit, onDelete, isAdmin, actor }) {
+  const showToast = useToast()
+  const [nudged, setNudged] = useState({})
+  const nudge = (p) => {
+    setNudged((n) => ({ ...n, [p.id]: true }))
+    nudgeProfile(p, actor).then(() => showToast(`Recordatorio enviado a ${p.name.split(' ')[0]}.`)).catch((e) => { setNudged((n) => ({ ...n, [p.id]: false })); showToast(e.message) })
+  }
   const phone = usePhone()
   const q = search.trim().toLowerCase()
   const [fArea, setFArea] = useState('')
@@ -230,9 +237,16 @@ function PersonasTab({ people, search, onOpen, selectedPersonId, onEdit, onDelet
           <p className="text-[13px] font-medium text-[#E8C15A]">{incomplete.length === 1 ? '1 ficha incompleta' : `${incomplete.length} fichas incompletas`}</p>
           <div className="mt-2.5 flex flex-wrap gap-2">
             {incomplete.slice(0, 6).map((p) => (
-              <button key={p.id} type="button" onClick={() => onEdit(p)} className="rounded-full bg-white/[0.06] px-3 py-1.5 text-[12px] text-[#D0D0D0] hover:bg-white/[0.12]">
+              <span key={p.id} className="flex items-center gap-1.5">
+              <button type="button" onClick={() => onEdit(p)} className="rounded-full bg-white/[0.06] px-3 py-1.5 text-[12px] text-[#D0D0D0] hover:bg-white/[0.12]">
                 {p.name.split(' ')[0]} <span className="text-[#8A8A8A]">· falta {missingFields(p).join(', ')}</span>
               </button>
+              {missingFields(p).includes('foto') && p.linkedUserId && (
+                <button type="button" disabled={nudged[p.id]} onClick={() => nudge(p)} className="-ml-1 rounded-full bg-[#E8C15A]/15 px-3 py-1.5 text-[12px] font-medium text-[#E8C15A] hover:bg-[#E8C15A]/25 disabled:opacity-60">
+                  {nudged[p.id] ? 'Recordatorio enviado ✓' : `Recordar a ${p.name.split(' ')[0]}`}
+                </button>
+              )}
+              </span>
             ))}
             {incomplete.length > 6 && <span className="self-center text-[12px] text-[#8A8A8A]">y {incomplete.length - 6} más</span>}
           </div>
@@ -827,6 +841,7 @@ export default function DirectorioModule({ user, focus, onFocusHandled, onNaviga
           {tab === 'personas' && !peopleLoaded && <CardSkeleton rows={5} />}
           {tab === 'personas' && peopleLoaded && (
             <PersonasTab
+              actor={{ uid: user?.uid, name: actorName }}
               people={people}
               search={search}
               selectedPersonId={selectedPersonId}

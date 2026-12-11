@@ -210,6 +210,13 @@ function pushNotify(toUids, note, sender) {
   if (!to.length) return
   import('./push').then((m) => m.sendPush({ kind: 'notify', toUids: to, ...note }, sender)).catch(() => {})
 }
+// Recordatorio a una persona con cuenta para que complete su foto: push + aviso en la campana (users/{uid}.profileNudge).
+export async function nudgeProfile(person, sender) {
+  const uid = person?.linkedUserId
+  if (!db || !uid) throw new Error('Esta persona aún no tiene cuenta en ADOR OS.')
+  await setDoc(doc(db, COLLECTIONS.users, uid), { profileNudge: { at: serverTimestamp(), by: sender.name || '' } }, { merge: true })
+  pushNotify([uid], { title: 'Completa tu perfil en ADOR OS', body: `${firstWord(sender.name)} te recuerda añadir tu foto. Te toma un minuto.`, tag: 'profile-nudge', url: '/' }, sender)
+}
 const firstWord = (name) => (name || 'Alguien').split(' ')[0]
 const myUid = () => {
   try {
