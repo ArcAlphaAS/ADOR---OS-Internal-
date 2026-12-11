@@ -205,7 +205,7 @@ export function SubtasksBlock({ task, embedded = false, focusKey = 0 }) {
           >
             {s.done ? '✓' : ''}
           </button>
-          <span className="min-w-0 flex-1 truncate text-[13px]" style={{ color: s.done ? '#777777' : '#DDDDDD', textDecoration: s.done ? 'line-through' : 'none', maxWidth: ownerLeft != null ? Math.max(120, ownerLeft - 70) : undefined, flexGrow: ownerLeft != null ? 0 : 1 }}>
+          <span className="min-w-0 flex-1 truncate text-[13px]" style={{ color: s.done ? '#777777' : '#DDDDDD', textDecoration: s.done ? 'line-through' : 'none', maxWidth: ownerLeft != null ? Math.max(120, ownerLeft - 70) : undefined, flex: ownerLeft != null ? '0 1 auto' : undefined }}>
             {s.title}
           </span>
           {people.length > 0 && (() => {
