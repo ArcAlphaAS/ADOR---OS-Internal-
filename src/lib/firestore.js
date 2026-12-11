@@ -944,7 +944,7 @@ export async function applyInterventionTemplate(clientId, actorName) {
   return { applied: entries.length }
 }
 
-export async function moveClientStage(client, newStageId, actorName) {
+export async function moveClientStage(client, newStageId, actorName, opts = {}) {
   const wasSP = client.stage === 'intervencion_activa'
   const becomesSP = newStageId === 'intervencion_activa'
   await updateClient(client.id, { stage: newStageId, stageEnteredAt: serverTimestamp() })
@@ -965,6 +965,8 @@ export async function moveClientStage(client, newStageId, actorName) {
     })
   }
   notifyClientFollowers(client, `${firstWord(actorName)} movió un cliente que sigues`, becomesSP && !wasSP ? 'pasó a SP — Intervención Activa' : 'cambió de etapa', actorName)
+  // Deshacer, salvo al convertirse en SP (crea la Intervención y sus tareas, no se revierte con un clic).
+  if (!opts.silent && !becomesSP) registerUndo('Cliente movido de etapa', () => moveClientStage({ ...client, stage: newStageId }, client.stage, actorName, { silent: true }))
 }
 
 // Lost is a flag on top of whatever stage the client froze at, not a STAGES
@@ -1491,6 +1493,13 @@ export function createNote(data, actorName) {
 export function updateNote(noteId, data) {
   if (!db) return Promise.reject(new Error('Firestore no configurado'))
   return updateDoc(doc(db, COLLECTIONS.notes, noteId), data)
+}
+
+// Vuelve a crear un documento borrado con sus mismos datos (para «Deshacer»).
+export function restoreDocById(collectionName, item) {
+  if (!db || !item?.id) return Promise.resolve()
+  const { id, ...data } = item
+  return setDoc(doc(db, collectionName, id), data)
 }
 
 export function deleteNote(noteId) {

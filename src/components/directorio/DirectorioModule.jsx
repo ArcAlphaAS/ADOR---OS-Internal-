@@ -1,3 +1,4 @@
+import { registerUndo } from '../../lib/undo'
 import AnimatedNumber from '../common/AnimatedNumber'
 import { useEdgeSwipeBack } from '../../hooks/useEdgeSwipeBack'
 import { useEffect, useRef, useState } from 'react'
@@ -8,6 +9,7 @@ import {
   subscribeDirectoryPeople,
   subscribeDirectoryTeams,
   deleteDirectoryPerson,
+  restoreDocById,
   updateDirectoryPerson,
   createDirectoryTeam,
   updateDirectoryTeam,
@@ -894,7 +896,9 @@ export default function DirectorioModule({ user, focus, onFocusHandled, onNaviga
           name={deletingPerson.name}
           onClose={() => setDeletingPerson(null)}
           onConfirm={async () => {
-            await withTimeout(deleteDirectoryPerson(deletingPerson.id))
+            const snap = deletingPerson
+            await withTimeout(deleteDirectoryPerson(snap.id))
+            registerUndo(`${snap.name} eliminado del Directorio`, () => restoreDocById('directoryPeople', snap))
             if (selectedPersonId === deletingPerson.id) setSelectedPersonId(null)
             showToast(`Se eliminó a ${deletingPerson.name}.`)
           }}

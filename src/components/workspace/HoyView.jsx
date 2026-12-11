@@ -20,7 +20,8 @@ import {
 import { parseAction } from '../../lib/adorIAActions'
 import { useTaskIndex } from './TaskIndexContext'
 import { CATEGORIES, suggestCategory } from '../../lib/notes'
-import { createNote, updateNote, deleteNote, createTask, applyTaskUpdate, toggleTaskComplete, findOrCreateGeneralProyecto, subscribeObjetivos } from '../../lib/firestore'
+import { registerUndo } from '../../lib/undo'
+import { restoreDocById, createNote, updateNote, deleteNote, createTask, applyTaskUpdate, toggleTaskComplete, findOrCreateGeneralProyecto, subscribeObjetivos } from '../../lib/firestore'
 import AvatarStack from './AvatarStack'
 import { CloseIcon, CheckCircleIcon, CalendarIcon, ListViewIcon, ChevronDownIcon, FlagIcon, PlayIcon, BellIcon } from '../icons'
 import { useToast } from '../../hooks/useToast'
@@ -769,7 +770,7 @@ export default function HoyView({ user, tasks, userId, userById, users, workstre
   }
 
   const archiveNote = (id) => updateNote(id, { status: 'archivada' }).catch((error) => showToast(`No se pudo actualizar: ${error.message}`))
-  const deleteNoteById = (id) => deleteNote(id).catch((error) => showToast(`No se pudo eliminar: ${error.message}`))
+  const deleteNoteById = (id) => { const snap = notes.find((n) => n.id === id); return deleteNote(id).then(() => snap && registerUndo('Nota eliminada', () => restoreDocById('notes', snap))).catch((error) => showToast(`No se pudo eliminar: ${error.message}`)) }
 
   const today = () => {
     const d = new Date()

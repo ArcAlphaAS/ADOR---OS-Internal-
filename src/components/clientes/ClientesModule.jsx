@@ -376,7 +376,7 @@ export default function ClientesModule({ user, focusClientId, onFocusHandled }) 
           onNew={() => setShowNewModal(true)}
           onShowCompleted={() => setView('completados')}
           onShowLost={() => setView('perdidos')}
-          onNextStage={(client, next) => withTimeout(moveClientStage(client, next.id, actorName).then(() => registerUndo(`Movido a ${next.label}`, () => moveClientStage({ ...client, stage: next.id }, client.stage, actorName)))).catch((e) => showToast(`No se pudo mover: ${e.message}`))}
+          onNextStage={(client, next) => withTimeout(moveClientStage(client, next.id, actorName)).catch((e) => showToast(`No se pudo mover: ${e.message}`))}
         />
       )}
 

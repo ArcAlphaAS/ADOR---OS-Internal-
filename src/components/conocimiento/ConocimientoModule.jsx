@@ -1,3 +1,4 @@
+import { registerUndo } from '../../lib/undo'
 import { BranchGroup, BranchRow } from '../common/BranchTree'
 import CardSkeleton from '../common/CardSkeleton'
 import { useGrowFrom } from '../../hooks/useGrowFrom'
@@ -12,6 +13,7 @@ import {
   createKnowledgeDoc,
   updateKnowledgeDoc,
   deleteKnowledgeDoc,
+  restoreDocById,
   subscribeKnowledgeSections,
   createKnowledgeSection,
   subscribeKnowledgeDocHistory,
@@ -947,6 +949,7 @@ export default function ConocimientoModule({ user, focusDocId, onFocusHandled })
   const handleDelete = (doc) => setDeletingDoc(doc)
   const doDelete = async (doc) => {
     await withTimeout(deleteKnowledgeDoc(doc.id))
+    registerUndo(`«${doc.title}» eliminado`, () => restoreDocById('knowledgeDocs', doc))
     setOpenDocId((id) => (id === doc.id ? null : id))
     showToast(`Se eliminó «${doc.title}».`)
   }
