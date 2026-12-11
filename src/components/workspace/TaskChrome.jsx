@@ -1,9 +1,11 @@
 import { BranchGroup, BranchRow } from '../common/BranchTree'
 import { useEffect, useRef, useState } from 'react'
 import { updateTask } from '../../lib/firestore'
-import { withTimeout, isShared, sharedProgress, activeAssignees } from '../../lib/workspace'
+import { withTimeout, isShared, sharedProgress, activeAssignees, openBlockers } from '../../lib/workspace'
+import { useTaskIndex } from './TaskIndexContext'
 import { subscribeUsers } from '../../lib/firestore'
 import Avatar from '../shell/Avatar'
+import ContextMenu from '../common/ContextMenu'
 import { useToast } from '../../hooks/useToast'
 import { ChevronRightIcon, MessageIcon, CloseIcon, PlusIcon } from '../icons'
 
@@ -27,6 +29,9 @@ export function TaskTitleCell({ task, completed, expanded, onToggleExpand, onOpe
   const subtasks = task.subtasks || []
   const doneCount = subtasks.filter((s) => s.done).length
   const comments = task.commentCount || 0
+  const byId = useTaskIndex()
+  const blockers = openBlockers(task, byId)
+  const postponed = task.postponeCount || 0
 
   return (
     <div className="group/title flex min-w-0 items-center gap-1">
@@ -52,6 +57,17 @@ export function TaskTitleCell({ task, completed, expanded, onToggleExpand, onOpe
       >
         {task.title}
       </span>
+      {blockers.length > 0 && (
+        <span title={`Espera a: ${blockers.map((b) => b.title).join(', ')}`} className="ml-0.5 flex flex-shrink-0 items-center gap-1 rounded-full bg-[#E8C15A]/15 px-1.5 py-px text-[10px] font-medium text-[#E8C15A]">
+          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 018 0v3" /></svg>
+          {blockers.length === 1 ? 'Espera' : `Espera ${blockers.length}`}
+        </span>
+      )}
+      {postponed >= 3 && !completed && (
+        <span title={`La fecha se corrió ${postponed} veces: ¿dividirla, delegarla o descartarla?`} className="ml-0.5 flex-shrink-0 rounded-full bg-[#EF5350]/15 px-1.5 py-px text-[10px] font-medium text-[#EF8A85]">
+          ↻ {postponed}
+        </span>
+      )}
       {isShared(task) && (() => {
         const { done, total } = sharedProgress(task)
         return (
@@ -112,6 +128,7 @@ export function SubtasksBlock({ task, embedded = false, focusKey = 0 }) {
   const showToast = useToast()
   const [text, setText] = useState('')
   const [editingDates, setEditingDates] = useState(null) // subtask id
+  const [menu, setMenu] = useState(null) // { x, y, sub }
   const subtasks = task.subtasks || []
   const [users, setUsers] = useState([])
   useEffect(() => subscribeUsers(setUsers), [])
@@ -142,10 +159,28 @@ export function SubtasksBlock({ task, embedded = false, focusKey = 0 }) {
   const lastDone = subtasks.reduce((n, x, i) => (x.done ? i : n), -1)
   return (
     <div className={embedded ? '' : 'mb-1 ml-7 mr-2 pb-1'} onClick={(e) => e.stopPropagation()}>
+    {menu && (
+      <ContextMenu
+        x={menu.x}
+        y={menu.y}
+        title={menu.sub.title}
+        subtitle="Subtarea"
+        onClose={() => setMenu(null)}
+        items={[
+          ...people.map((p) => ({ label: `${menu.sub.assignee === p.id ? '✓ ' : ''}Asignar a ${(p.displayName || p.email || '').split(' ')[0]}`, onClick: () => patch(menu.sub.id, { assignee: menu.sub.assignee === p.id ? null : p.id }) })),
+          menu.sub.assignee && { label: 'Quitar responsable', onClick: () => patch(menu.sub.id, { assignee: null }) },
+          people.length > 0 && { divider: true },
+          { label: menu.sub.done ? 'Marcar pendiente' : 'Marcar hecha', onClick: () => patch(menu.sub.id, { done: !menu.sub.done }) },
+          { label: 'Fecha límite y timeline', onClick: () => setEditingDates(menu.sub.id) },
+          { divider: true },
+          { label: 'Eliminar subtarea', danger: true, onClick: () => save(subtasks.filter((x) => x.id !== menu.sub.id)) },
+        ]}
+      />
+    )}
     <BranchGroup fold={false} indent={22} trunk={8}>
       {subtasks.map((s, i) => (
         <BranchRow key={s.id} mid={14} active={s.done} reached={i <= lastDone}>
-        <div className="group/sub flex items-center gap-2 rounded-md px-1 py-1 hover:bg-white/[0.035]">
+        <div onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); setMenu({ x: e.clientX, y: e.clientY, sub: s }) }} className="group/sub flex items-center gap-2 rounded-md px-1 py-1 hover:bg-white/[0.035]">
           <button
             type="button"
             onClick={() => save(subtasks.map((x) => (x.id === s.id ? { ...x, done: !x.done } : x)))}
@@ -164,9 +199,9 @@ export function SubtasksBlock({ task, embedded = false, focusKey = 0 }) {
                 type="button"
                 onClick={() => cycleOwner(s)}
                 title={owner ? `Responsable: ${owner.displayName} (clic para cambiar)` : 'Asignar a una persona'}
-                className={`flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center overflow-hidden rounded-full transition-opacity ${owner ? 'opacity-100' : 'border border-dashed border-[#666] opacity-0 group-hover/sub:opacity-100'}`}
+                className={`flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center overflow-hidden rounded-full transition-opacity ${owner ? 'opacity-100' : 'border border-dashed border-[#777] text-[#8A8A8A] hover:border-[#BBB]'}`}
               >
-                {owner && <Avatar photoURL={owner.photoDataUrl || owner.photoURL} displayName={owner.displayName} email={owner.email} size={18} />}
+                {owner ? <Avatar photoURL={owner.photoDataUrl || owner.photoURL} displayName={owner.displayName} email={owner.email} size={18} /> : <span className="text-[10px] leading-none">+</span>}
               </button>
             )
           })()}

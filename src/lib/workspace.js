@@ -209,12 +209,49 @@ const PRIORITY_RANK = { alta: 0, media: 1, baja: 2 }
 // priority item in the general backlog. A visual highlight only, no timer
 // state (deliberate scope cut, see HoyView.jsx) — "Iniciar enfoque" just
 // opens this task's detail panel.
-export function pickFocusTask(vencidas, hoy, pendientes) {
-  const byPriority = (a, b) => (PRIORITY_RANK[a.priority] ?? 1) - (PRIORITY_RANK[b.priority] ?? 1)
+// Tareas de las que esta depende y que aún no terminan (campo blockedBy, ver panel "Depende de").
+export function openBlockers(task, byId) {
+  if (!byId) return []
+  return (task.blockedBy || []).map((id) => byId.get(id)).filter((b) => b && b.status !== 'completado')
+}
+
+// El responsable de una tarea compartida (la persona a quien se le pregunta). Si no se eligió, la primera asignada.
+export const ownerOf = (task) => task.ownerId && (task.assignedTo || []).includes(task.ownerId) ? task.ownerId : (activeAssignees(task)[0] || null)
+
+// Quién espera por ti: tareas de otras personas bloqueadas por una tuya todavía abierta.
+export function waitingOnMe(tasks, uid, byId) {
+  const mineOpen = new Set(tasks.filter((t) => (t.assignedTo || []).includes(uid) && t.status !== 'completado').map((t) => t.id))
+  const out = []
+  for (const t of tasks) {
+    if (t.status === 'completado' || (t.assignedTo || []).includes(uid)) continue
+    const blockers = openBlockers(t, byId).filter((b) => mineOpen.has(b.id))
+    if (blockers.length) out.push({ task: t, blockedBy: blockers[0] })
+  }
+  return out
+}
+
+// Elige la tarea en la que enfocarse: primero las que puedes avanzar (sin bloqueos), luego prioridad.
+export function pickFocusTask(vencidas, hoy, pendientes, byId) {
+  const byPriority = (a, b) => (openBlockers(a, byId).length ? 1 : 0) - (openBlockers(b, byId).length ? 1 : 0) || (PRIORITY_RANK[a.priority] ?? 1) - (PRIORITY_RANK[b.priority] ?? 1)
   if (vencidas.length) return [...vencidas].sort(byPriority)[0]
   if (hoy.length) return [...hoy].sort(byPriority)[0]
   if (pendientes.length) return [...pendientes].sort(byPriority)[0]
   return null
+}
+
+// Por qué esa tarea es el enfoque: una línea que explica el criterio (nada es una caja negra).
+export function focusReason(task, tasks, byId) {
+  if (!task) return ''
+  const parts = []
+  if (isOverdue(task)) parts.push('Está vencida')
+  else if (isDueToday(task)) parts.push('Vence hoy')
+  else if (task.dueDate) parts.push('Es la más próxima')
+  else parts.push('La de mayor prioridad sin fecha')
+  if (task.priority === 'alta') parts.push('prioridad alta')
+  const waiting = tasks.filter((t) => t.status !== 'completado' && (t.blockedBy || []).includes(task.id))
+  if (waiting.length) parts.push(`${waiting.length === 1 ? 'bloquea a 1 tarea' : `bloquea a ${waiting.length} tareas`} de otros`)
+  if (openBlockers(task, byId).length) parts.push('ojo: espera a otra tarea')
+  return parts.join(' · ')
 }
 
 // Seeded by day-of-year (same stable-within-a-day, varies-day-to-day
@@ -259,6 +296,9 @@ export function computeWorkload(tasks, users) {
         displayName: u.displayName || u.email || 'Sin nombre',
         openCount: assigned.length,
         dueThisWeekCount: assigned.filter(isDueThisWeek).length,
+        // Horas estimadas de lo abierto (una tarea compartida reparte su estimación entre quienes la tienen).
+        hours: assigned.reduce((n, t) => n + (Number(t.estimateHours) || 0) / Math.max(1, activeAssignees(t).length), 0),
+        weekHours: assigned.filter(isDueThisWeek).reduce((n, t) => n + (Number(t.estimateHours) || 0) / Math.max(1, activeAssignees(t).length), 0),
       }
     })
     .filter((row) => row.openCount > 0)
@@ -322,3 +362,5 @@ export const TASK_ROW_GRID = '28px minmax(260px,2fr) 92px 84px 100px 112px 116px
 // TASK_ROW_GRID as-is, no Proyecto column, since that would just repeat
 // the group header on every row.
 export const PROJECT_TASK_ROW_GRID = '28px minmax(260px,2fr) 124px 84px 80px 96px 112px 116px'
+
+export const WEEK_CAPACITY_HOURS = 30

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useWorkspaceData } from '../../hooks/useWorkspaceData'
 import { subscribeNotes, getUserProfile, saveUserProfile } from '../../lib/firestore'
@@ -12,6 +12,7 @@ import PhoneTaskCalendar from './PhoneTaskCalendar'
 import usePhone from '../../hooks/usePhone'
 import { useAccess } from '../../hooks/useAccess'
 import HoyView from './HoyView'
+import { TaskIndexContext } from './TaskIndexContext'
 import ListaView from './ListaView'
 import PersonalOverview from './PersonalOverview'
 import KanbanView from './KanbanView'
@@ -121,6 +122,7 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
   const myTaskCount = tasks.filter((t) => isMine(t) && t.status !== 'completado').length
   const myUrgentCount = tasks.filter((t) => isMine(t) && t.status !== 'completado' && (isOverdue(t) || isDueToday(t))).length
   const workload = computeWorkload(tasks, users)
+  const tasksIndex = useMemo(() => new Map(tasks.map((t) => [t.id, t])), [tasks])
 
   // Equipo scope (Todo / a selected Intervención / Proyecto) and the
   // Personal filter (everything assigned to me, any workstream) are
@@ -182,6 +184,7 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
       : 'Intervenciones y Proyectos Internos — todo lo que ADOR ejecuta con el equipo.'
 
   return (
+    <TaskIndexContext.Provider value={tasksIndex}>
     <motion.div
       initial={false}
       className={phone ? 'ador-ws-phone flex' : '-mt-16 flex h-[calc(100%+4rem)]'}
@@ -507,5 +510,6 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
 
       <AnimatePresence>{showNewProyecto && <NewProyectoModal actorName={actorName} onClose={() => setShowNewProyecto(false)} />}</AnimatePresence>
     </motion.div>
+    </TaskIndexContext.Provider>
   )
 }

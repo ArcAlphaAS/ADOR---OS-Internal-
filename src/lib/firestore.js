@@ -519,6 +519,11 @@ export function applyTaskUpdate(task, data, actorUserId, actorName) {
   }
   const newlyAssigned = 'assignedTo' in data ? data.assignedTo.filter((uid) => !(task.assignedTo || []).includes(uid) && uid !== actorUserId) : []
   const dateChanges = taskDateChanges(task, data)
+  // Cada vez que la fecha límite se corre hacia adelante se cuenta: una tarea pospuesta varias veces suele estar mal planteada.
+  if ('dueDate' in data && data.dueDate && task.dueDate) {
+    const toMs = (v) => (v?.toDate ? v.toDate().getTime() : new Date(v).getTime())
+    if (toMs(data.dueDate) > toMs(task.dueDate) + 3600000) patch.postponeCount = (task.postponeCount || 0) + 1
+  }
   return updateTask(task.id, patch).then(() => {
     notifyDateChanges(task, data, dateChanges, actorUserId, actorName)
     if ('status' in data && data.status !== task.status) notifyTaskFollowers(task, `${firstWord(actorName)} cambió una tarea que sigues`, describeTaskChange({ status: data.status }), actorName)
