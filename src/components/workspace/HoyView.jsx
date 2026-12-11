@@ -783,6 +783,19 @@ export default function HoyView({ user, tasks, userId, userById, users, workstre
     setAddingPendiente(true)
     pendientesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   }
+  // N: ir directo a "¿Qué necesitas hacer?" (como las apps nativas de tareas).
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.metaKey || e.ctrlKey || e.altKey || e.key.toLowerCase() !== 'n') return
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName) || e.target?.isContentEditable) return
+      if (document.querySelector('.ador-modal-surface')) return
+      e.preventDefault()
+      noteInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      noteInputRef.current?.focus()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   const focusNewNote = () => {
     noteInputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
     noteInputRef.current?.focus()

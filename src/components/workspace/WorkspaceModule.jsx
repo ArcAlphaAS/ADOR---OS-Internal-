@@ -453,7 +453,7 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
               {phone ? (
                 <PhoneTaskCalendar tasks={visibleTasks} workstreamById={workstreamById} workstreams={workstreams} userById={userById} actorUserId={user?.uid} actorName={actorName} onOpenTask={openTaskPanel} />
               ) : (
-                <CalendarView tasks={visibleTasks} onOpenTask={openTaskPanel} actorUserId={user?.uid} actorName={actorName} />
+                <CalendarView workstreams={workstreams} tasks={visibleTasks} onOpenTask={openTaskPanel} actorUserId={user?.uid} actorName={actorName} />
               )}
             </motion.div>
           ) : (

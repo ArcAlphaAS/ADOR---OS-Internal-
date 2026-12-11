@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { applyTaskUpdate } from '../../lib/firestore'
 import { statusMeta } from '../../lib/workspace'
 import { useToast } from '../../hooks/useToast'
+import TaskContextMenu from './TaskContextMenu'
 import { ChevronRightIcon, ChevronDownIcon } from '../icons'
 
 // A month of deadlines: every task with a Fecha límite sits on its day,
@@ -11,7 +12,7 @@ import { ChevronRightIcon, ChevronDownIcon } from '../icons'
 const DAY_NAMES = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
 const key = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
-function Chip({ task, onOpen, onDragStart }) {
+function Chip({ task, onOpen, onDragStart, onContext }) {
   const status = statusMeta(task.status)
   const done = task.status === 'completado'
   return (
@@ -19,6 +20,7 @@ function Chip({ task, onOpen, onDragStart }) {
       type="button"
       draggable
       onDragStart={(e) => onDragStart(e, task)}
+      onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); onContext?.(task, e.clientX, e.clientY) }}
       onClick={(e) => {
         e.stopPropagation()
         onOpen(task)
@@ -33,8 +35,10 @@ function Chip({ task, onOpen, onDragStart }) {
   )
 }
 
-export default function CalendarView({ tasks, onOpenTask, actorUserId, actorName }) {
+export default function CalendarView({ tasks, onOpenTask, actorUserId, actorName, workstreams = [] }) {
   const showToast = useToast()
+  const [ctx, setCtx] = useState(null)
+  const openCtx = (task, x, y) => setCtx({ task, x, y })
   const [month, setMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1))
   const [overKey, setOverKey] = useState(null)
   const todayKey = key(new Date())
@@ -82,6 +86,7 @@ export default function CalendarView({ tasks, onOpenTask, actorUserId, actorName
 
   return (
     <div>
+      {ctx && <TaskContextMenu task={ctx.task} x={ctx.x} y={ctx.y} workstreams={workstreams} actorUserId={actorUserId} actorName={actorName} onClose={() => setCtx(null)} onOpen={onOpenTask} onAddSubtask={() => onOpenTask(ctx.task)} />}
       <div className="mb-3 flex items-center gap-2">
         <button type="button" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} className="flex h-8 w-8 items-center justify-center rounded-full text-[#888888] hover:bg-white/[0.07] hover:text-[#F5F5F5]" title="Mes anterior">
           <span className="flex rotate-180"><ChevronRightIcon size={14} /></span>
@@ -127,7 +132,7 @@ export default function CalendarView({ tasks, onOpenTask, actorUserId, actorName
                     {d.getDate()}
                   </span>
                   {list.slice(0, 4).map((t) => (
-                    <Chip key={t.id} task={t} onOpen={onOpenTask} onDragStart={onDragStart} />
+                    <Chip key={t.id} task={t} onOpen={onOpenTask} onDragStart={onDragStart} onContext={openCtx} />
                   ))}
                   {list.length > 4 && <span className="px-1.5 text-[10.5px] text-[#8A8A8A]">+{list.length - 4} más</span>}
                 </div>
@@ -145,7 +150,7 @@ export default function CalendarView({ tasks, onOpenTask, actorUserId, actorName
           <div className="flex flex-wrap gap-1.5">
             {undated.slice(0, 30).map((t) => (
               <div key={t.id} className="max-w-[240px]">
-                <Chip task={t} onOpen={onOpenTask} onDragStart={onDragStart} />
+                <Chip task={t} onOpen={onOpenTask} onDragStart={onDragStart} onContext={openCtx} />
               </div>
             ))}
           </div>

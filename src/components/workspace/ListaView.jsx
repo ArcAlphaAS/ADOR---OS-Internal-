@@ -14,6 +14,7 @@ import {
 } from '../../lib/workspace'
 import { ChevronDownIcon } from '../icons'
 import { useToast } from '../../hooks/useToast'
+import ContextMenu from '../common/ContextMenu'
 import { PillCell, DueDateCell, TimelineCell, AssigneeCell } from './TaskCells'
 import TaskRow from './TaskRow'
 import { sortTasks, groupTasks } from '../../lib/workspaceFilters'
@@ -179,6 +180,7 @@ function InlineAddTask({ workstreamId, actorUserId, actorName, userById, users }
 function WorkstreamGroup({ workstream, allWorkstreams = [], tasks, userById, users, onOpenTask, actorUserId, actorName, selectMode, selectedIds, onToggleSelect }) {
   const [collapsed, setCollapsed] = useState(false)
   const [showDone, setShowDone] = useState(false)
+  const [hdrMenu, setHdrMenu] = useState(null)
   const completedCount = tasks.filter((t) => t.status === 'completado').length
   const pct = tasks.length ? Math.round((completedCount / tasks.length) * 100) : 0
   const showToast = useToast()
@@ -215,7 +217,23 @@ function WorkstreamGroup({ workstream, allWorkstreams = [], tasks, userById, use
 
   return (
     <div className="ador-glass ador-grain overflow-hidden rounded-2xl">
-      <div className="flex items-center gap-4 px-5 py-4 md:px-6">
+      {hdrMenu && (
+        <ContextMenu
+          x={hdrMenu.x}
+          y={hdrMenu.y}
+          title={workstream.name}
+          subtitle={`${tasks.length} ${tasks.length === 1 ? 'tarea' : 'tareas'} · ${completedCount} completadas`}
+          onClose={() => setHdrMenu(null)}
+          items={[
+            { label: collapsed ? 'Desplegar' : 'Plegar', onClick: () => setCollapsed((v) => !v) },
+            !virtual && completedCount > 0 && { label: showDone ? 'Ocultar completadas' : 'Ver completadas', onClick: () => { setCollapsed(false); setShowDone((v) => !v) } },
+            { label: 'Copiar nombre', onClick: () => navigator.clipboard?.writeText(workstream.name).then(() => showToast('Nombre copiado.')).catch(() => {}) },
+            canApplyTemplate && templateHasTasks && { divider: true },
+            canApplyTemplate && templateHasTasks && { label: 'Aplicar plantilla de Intervención', onClick: applyTemplate },
+          ]}
+        />
+      )}
+      <div onContextMenu={(e) => { if (e.target.closest('input,textarea,a')) return; e.preventDefault(); setHdrMenu({ x: e.clientX, y: e.clientY }) }} className="flex items-center gap-4 px-5 py-4 md:px-6">
         <button type="button" onClick={() => setCollapsed((v) => !v)} className="flex min-w-0 flex-1 items-center gap-3 text-left">
           <ChevronDownIcon
             size={14}

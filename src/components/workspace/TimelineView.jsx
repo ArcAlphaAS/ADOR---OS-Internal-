@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { priorityMeta, statusMeta, timelineEnd } from '../../lib/workspace'
 import { applyTaskUpdate } from '../../lib/firestore'
 import { useToast } from '../../hooks/useToast'
+import TaskContextMenu from './TaskContextMenu'
 
 const DAY_MS = 86400000
 
@@ -113,6 +114,7 @@ const RANGE_ORDER = ['dia', 'semana', 'mes', 'trimestre', 'año']
 export default function TimelineView({ workstreams, tasksByWorkstream, onOpenTask, actorUserId, actorName }) {
   const showToast = useToast()
   const [hoverTaskId, setHoverTaskId] = useState(null)
+  const [ctx, setCtx] = useState(null) // { x, y, task } — clic derecho sobre una barra
   // Dragging a bar (move it, or pull either end) reschedules the task. Mouse
   // only: on touch a horizontal drag has to keep scrolling the board.
   const canDrag = typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches
@@ -251,6 +253,7 @@ export default function TimelineView({ workstreams, tasksByWorkstream, onOpenTas
 
   return (
     <div>
+      {ctx && <TaskContextMenu task={ctx.task} x={ctx.x} y={ctx.y} workstreams={workstreams} actorUserId={actorUserId} actorName={actorName} onClose={() => setCtx(null)} onOpen={onOpenTask} onAddSubtask={() => onOpenTask(ctx.task)} />}
       <div className="mb-4 flex items-center justify-between">
         <span className="text-[13px] text-[#8E8E93]">{spanLabel}</span>
         <div className="flex items-center gap-0.5 rounded-full bg-white/[0.07] p-1">
@@ -367,6 +370,7 @@ export default function TimelineView({ workstreams, tasksByWorkstream, onOpenTas
                               className={`absolute flex items-center gap-2 ${canDrag ? 'cursor-grab' : 'cursor-pointer'} ${dragging ? 'cursor-grabbing' : ''}`}
                               style={{ left, top: '50%', transform: 'translateY(-50%)', touchAction: 'pan-y' }}
                               onPointerDown={begin('move')}
+                              onContextMenu={(e) => { e.preventDefault(); setCtx({ x: e.clientX, y: e.clientY, task }) }}
                               onClick={() => !canDrag && onOpenTask(task)}
                               onMouseEnter={() => setHoverTaskId(task.id)}
                               onMouseLeave={() => setHoverTaskId(null)}
@@ -389,6 +393,7 @@ export default function TimelineView({ workstreams, tasksByWorkstream, onOpenTas
                                 boxShadow: dragging ? `0 0 0 1px ${status.color}` : undefined,
                               }}
                               onPointerDown={begin('move')}
+                              onContextMenu={(e) => { e.preventDefault(); setCtx({ x: e.clientX, y: e.clientY, task }) }}
                               onClick={() => !canDrag && onOpenTask(task)}
                               onMouseEnter={() => setHoverTaskId(task.id)}
                               onMouseLeave={() => setHoverTaskId(null)}
