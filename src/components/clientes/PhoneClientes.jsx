@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { STAGES, daysSince, currencyPEN, contactDate } from '../../lib/clientStages'
 import { SearchIcon, PlusIcon, UsersIcon } from '../icons'
 import EmptyState from '../common/EmptyState'
+import { useLongPress } from '../../hooks/useLongPress'
 import SwipeRow from '../common/SwipeRow'
 import CardSkeleton from '../common/CardSkeleton'
 
@@ -15,7 +16,8 @@ const Chip = ({ active, onClick, children }) => (
   </button>
 )
 
-function ClientRow({ client, assignee, onOpen, onNextStage }) {
+function ClientRow({ client, assignee, onOpen, onNextStage, onContextClient }) {
+  const press = useLongPress(onContextClient ? (x, y) => onContextClient(client, x, y) : null)
   const stage = STAGES.find((s) => s.id === client.stage)
   const isSP = stage?.type === 'SP'
   const last = daysSince(contactDate(client))
@@ -25,7 +27,7 @@ function ClientRow({ client, assignee, onOpen, onNextStage }) {
   const next = idx >= 0 ? STAGES[idx + 1] : null
   return (
     <SwipeRow className="rounded-[24px]" actions={next ? [{ label: next.label.length > 11 ? 'Etapa →' : `${next.label} →`, color: '#5B7599', onClick: () => onNextStage(client, next) }] : []}>
-    <button type="button" onClick={() => onOpen(client)} className="flex w-full items-start gap-3.5 rounded-[24px] bg-[#1C1C1E] p-4 text-left active:bg-[#242426]">
+    <button type="button" {...press} onClick={() => onOpen(client)} className="flex w-full items-start gap-3.5 rounded-[24px] bg-[#1C1C1E] p-4 text-left active:bg-[#242426]">
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-2">
           <span className="truncate text-[17px] font-semibold text-[#F5F5F5]">{client.name}</span>
@@ -45,7 +47,7 @@ function ClientRow({ client, assignee, onOpen, onNextStage }) {
   )
 }
 
-export default function PhoneClientes({ clients, users, completedCount, lostCount, onOpenClient, onNew, onShowCompleted, onShowLost, onNextStage, loaded = true }) {
+export default function PhoneClientes({ clients, users, completedCount, lostCount, onOpenClient, onNew, onShowCompleted, onShowLost, onNextStage, onContextClient, loaded = true }) {
   const [stage, setStage] = useState('all')
   const [searching, setSearching] = useState(false)
   const [q, setQ] = useState('')
@@ -92,7 +94,7 @@ export default function PhoneClientes({ clients, users, completedCount, lostCoun
         <EmptyState Icon={UsersIcon} title={q ? 'Sin coincidencias' : 'Sin clientes aquí'} hint={q ? 'Ningún cliente coincide con tu búsqueda.' : 'Aún no hay clientes en esta etapa.'} className="py-14" />
       ) : (
         <div className="flex flex-col gap-2.5">
-          {shown.map((c) => <ClientRow key={c.id} client={c} assignee={byId[c.assignedTo]} onOpen={onOpenClient} onNextStage={onNextStage} />)}
+          {shown.map((c) => <ClientRow key={c.id} client={c} assignee={byId[c.assignedTo]} onOpen={onOpenClient} onNextStage={onNextStage} onContextClient={onContextClient} />)}
         </div>
       )}
 

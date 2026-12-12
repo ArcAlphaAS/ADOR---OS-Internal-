@@ -1,5 +1,8 @@
 import { currencyPEN } from '../../lib/clientStages'
 import AnimatedNumber from '../common/AnimatedNumber'
+import { useState } from 'react'
+import { useLongPress } from '../../hooks/useLongPress'
+import { MovimientoMenu, EditMovimientoModal } from './MovimientoMenu'
 import RequiereAtencion from './RequiereAtencion'
 
 // Finanzas en el teléfono (de una referencia): una tarjeta principal con la
@@ -35,7 +38,22 @@ function Tile({ label, value, delta, invert }) {
   )
 }
 
-export default function PhoneFinanzas({ data, onIngreso, onGasto, onOpenPorCobrar, onOpenRunway }) {
+function MovRow({ m, i, onMenu }) {
+  const press = useLongPress((x, y) => onMenu(m, x, y))
+  return (
+    <div {...press} className="flex items-center gap-3 px-5 py-3.5 select-none" style={{ ...press.style, borderTop: i ? '1px solid rgba(255,255,255,0.06)' : 'none' }}>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-[15px] font-medium text-[#F5F5F5]">{m.description || m.label || m.category || (m.type === 'ingreso' ? 'Ingreso' : 'Gasto')}</span>
+        <span className="block text-[12.5px] text-[#8E8E93]">{m.category ? `${m.category} · ` : ''}{new Date(`${m.date}T12:00:00`).toLocaleDateString('es', { day: 'numeric', month: 'short' })}</span>
+      </span>
+      <span className="text-[15px] font-semibold tabular-nums" style={{ color: m.type === 'ingreso' ? GREEN : '#F5F5F5' }}>{m.type === 'ingreso' ? '+' : '−'}{currencyPEN.format(m.amount)}</span>
+    </div>
+  )
+}
+
+export default function PhoneFinanzas({ data, onIngreso, onGasto, onOpenPorCobrar, onOpenRunway, onNavigate }) {
+  const [menu, setMenu] = useState(null)
+  const [editing, setEditing] = useState(null)
   const monthName = new Date().toLocaleDateString('es', { month: 'long' })
   const estado = data.estadoSalud
   const max = Math.max(1, ...data.series.flatMap((s) => [s.ingresos, s.gastos]))
@@ -134,17 +152,11 @@ export default function PhoneFinanzas({ data, onIngreso, onGasto, onOpenPorCobra
         <Card><p className="text-center text-[14px] text-[#8E8E93]">Aún no hay movimientos.</p></Card>
       ) : (
         <div className="overflow-hidden rounded-[28px] bg-[#1C1C1E]">
-          {recent.map((m, i) => (
-            <div key={m.id || i} className="flex items-center gap-3 px-5 py-3.5" style={{ borderTop: i ? '1px solid rgba(255,255,255,0.06)' : 'none' }}>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-[15px] font-medium text-[#F5F5F5]">{m.description || m.label || m.category || (m.type === 'ingreso' ? 'Ingreso' : 'Gasto')}</span>
-                <span className="block text-[12.5px] text-[#8E8E93]">{m.category ? `${m.category} · ` : ''}{new Date(`${m.date}T12:00:00`).toLocaleDateString('es', { day: 'numeric', month: 'short' })}</span>
-              </span>
-              <span className="text-[15px] font-semibold tabular-nums" style={{ color: m.type === 'ingreso' ? GREEN : '#F5F5F5' }}>{m.type === 'ingreso' ? '+' : '−'}{currencyPEN.format(m.amount)}</span>
-            </div>
-          ))}
+          {recent.map((m, i) => <MovRow key={`${m.type}-${m.id || i}`} m={m} i={i} onMenu={(mv, x, y) => setMenu({ movement: mv, x, y })} />)}
         </div>
       )}
+      {menu && <MovimientoMenu movement={menu.movement} x={menu.x} y={menu.y} onClose={() => setMenu(null)} onEdit={setEditing} onOpenClient={() => onNavigate?.('clientes')} />}
+      {editing && <EditMovimientoModal movement={editing} onClose={() => setEditing(null)} />}
     </div>
   )
 }

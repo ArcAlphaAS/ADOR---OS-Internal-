@@ -377,6 +377,7 @@ export default function ClientesModule({ user, focusClientId, onFocusHandled }) 
     >
       {phoneMain && (
         <PhoneClientes
+          onContextClient={openMenu}
           loaded={clientsLoaded}
           clients={activeClients}
           users={users}

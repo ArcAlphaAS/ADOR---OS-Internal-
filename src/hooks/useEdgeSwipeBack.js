@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { haptic } from '../lib/haptics'
 
 // El gesto de volver de iOS: empezar a deslizar desde el borde izquierdo de la pantalla hacia
 // la derecha. Solo teléfono/tablet táctil y mientras `enabled`. `onBack` se llama una vez.
@@ -17,7 +18,7 @@ export function useEdgeSwipeBack(onBack, enabled = true) {
       if (Math.abs(t.clientY - start.y) > 60) { start = null; return }
       if (t.clientX - start.x > 72) {
         start = null
-        navigator.vibrate?.(8)
+        haptic('tap')
         onBack()
       }
     }

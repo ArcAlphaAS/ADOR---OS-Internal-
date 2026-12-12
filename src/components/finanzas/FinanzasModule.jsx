@@ -56,7 +56,7 @@ export default function FinanzasModule({ user, onNavigate }) {
       {phone ? (
         <>
           <h1 className="ador-title mb-5">Finanzas</h1>
-          {!data.loaded ? <PageSkeleton /> : <PhoneFinanzas data={data} onIngreso={() => setModal('ingreso')} onGasto={() => setModal('gasto')} onOpenPorCobrar={() => setDetailMode('porCobrar')} onOpenRunway={() => setDetailMode('runway')} />}
+          {!data.loaded ? <PageSkeleton /> : <PhoneFinanzas onNavigate={onNavigate} data={data} onIngreso={() => setModal('ingreso')} onGasto={() => setModal('gasto')} onOpenPorCobrar={() => setDetailMode('porCobrar')} onOpenRunway={() => setDetailMode('runway')} />}
         </>
       ) : (
         <>

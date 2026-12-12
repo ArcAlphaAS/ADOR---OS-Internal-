@@ -1,5 +1,6 @@
 import { Children, isValidElement, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
+import { haptic } from '../../lib/haptics'
 import './Stepper.css'
 
 // Stepper de React Bits adaptado a ADOR OS: íconos propios (sin librería extra), textos en español,
@@ -61,6 +62,7 @@ export default function Stepper({
   const go = (target) => {
     const next = clamp(target, 1, total)
     if (next === current) return
+    haptic('tap')
     if (!controlled) setInternal(next)
     onStepChange(next)
   }

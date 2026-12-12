@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
+import CardSkeleton from '../common/CardSkeleton'
 import { useGoogleCalendar } from '../../hooks/useGoogleCalendar'
 import { dailyQuote } from '../../lib/workspace'
 import { eventColor, buildEventBody } from '../../lib/googleCalendar'
@@ -440,6 +441,8 @@ export default function CalendarioModule({ user }) {
             <button type="button" onClick={() => setPhoneMonth(false)} className="self-start rounded-full bg-[#1C1C1E] px-4 py-2 text-[13.5px] text-[#F5F5F5]">← Volver a la semana</button>
             <MonthGrid monthDate={anchor} events={events} tasks={tasks} onSelectDay={(d) => { setAnchor(d); setView('semana'); setPhoneMonth(false) }} onOpenEvent={setOpenEvent} />
           </div>
+        ) : status === 'loading' && !loadedOnce ? (
+          <CardSkeleton rows={5} />
         ) : (
           <PhoneCalendar uid={user?.uid} anchor={anchor} setAnchor={setAnchor} events={events} tasks={tasks} actorName={actorName} onOpenEvent={setOpenEvent} onLongPressEvent={onContextEvent} onMonth={() => { setView('mes'); setPhoneMonth(true) }} />
         )}
