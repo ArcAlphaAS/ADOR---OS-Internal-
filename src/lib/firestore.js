@@ -239,13 +239,13 @@ export function setClientFollowing(clientId, uid, on) {
 }
 function notifyClientFollowers(client, title, body, actorName) {
   const me = myUid()
-  const to = (client.followers || []).filter((u) => u && u !== me)
+  const to = [...(client.followers || []), client.assignedTo].filter((u) => u && u !== me)
   if (!to.length) return
   pushNotify(to, { title, body: `${client.name}: ${body}`.slice(0, 170), tag: `client:${client.id}`, url: `/?open=clientes&client=${client.id}` }, { uid: me, name: actorName })
 }
 function notifyTaskFollowers(task, title, body, actorName) {
   const me = myUid()
-  const to = (task.followers || []).filter((u) => u && u !== me)
+  const to = [...(task.followers || []), ...(task.assignedTo || []).filter((u) => !(task.pendingConfirmations || []).includes(u))].filter((u) => u && u !== me)
   if (!to.length) return
   pushNotify(to, { title, body: `${task.title || 'Tarea'}: ${body}`.slice(0, 170), tag: `task:${task.id}`, url: `/?open=workspace&task=${task.id}` }, { uid: me, name: actorName })
 }
@@ -272,7 +272,7 @@ export function createTask(data, actorName, actorUserId) {
 export function updateTask(taskId, data) {
   if (!db) return Promise.reject(new Error('Firestore no configurado'))
   // `updatedAt` marca el último movimiento: permite detectar tareas atascadas sin mirar a nadie.
-  return updateDoc(doc(db, COLLECTIONS.tasks, taskId), { ...data, updatedAt: serverTimestamp() })
+  return updateDoc(doc(db, COLLECTIONS.tasks, taskId), { ...data, updatedAt: serverTimestamp(), updatedBy: myUid() })
 }
 
 // Al completar una tarea recurrente se crea la siguiente: misma info, misma
@@ -329,10 +329,10 @@ export function toggleTaskComplete(task, actorName) {
       completedAt: all ? serverTimestamp() : null,
     })
       .then(() => {
-        notifyTaskFollowers(task, `${mineDone ? '✓' : '↺'} ${firstWord(actorName)} ${mineDone ? 'terminó su parte de' : 'reabrió su parte de'} una tarea que sigues`, mineDone ? 'parte' : 'reabierta', actorName)
+        notifyTaskFollowers(task, `${mineDone ? '✓' : '↺'} ${firstWord(actorName)} ${mineDone ? 'terminó su parte de' : 'reabrió su parte de'} una tarea`, mineDone ? 'parte' : 'reabierta', actorName)
         return addTaskHistoryEvent(task.id, `${actorName} ${mineDone ? 'terminó su parte' : 'reabrió su parte'}${all ? ' — todas las partes listas, tarea completada' : ''}`)
       })
-      .then(() => (all ? spawnRecurringTask(task, actorName) : undefined))
+      .then(() => { if (all) notifyUnblocked(task, actorName); return all ? spawnRecurringTask(task, actorName) : undefined })
   }
   const completing = task.status !== 'completado'
   if (completing) { haptic('success'); playSound('done') }
@@ -341,10 +341,10 @@ export function toggleTaskComplete(task, actorName) {
     completedAt: completing ? serverTimestamp() : null,
   })
     .then(() => {
-      notifyTaskFollowers(task, `${completing ? '✓' : '↺'} ${firstWord(actorName)} ${completing ? 'completó' : 'reabrió'} una tarea que sigues`, completing ? 'completada' : 'reabierta', actorName)
+      notifyTaskFollowers(task, `${completing ? '✓' : '↺'} ${firstWord(actorName)} ${completing ? 'completó' : 'reabrió'} una tarea`, completing ? 'completada' : 'reabierta', actorName)
       return addTaskHistoryEvent(task.id, `${completing ? 'Marcada como completada' : 'Reabierta'} por ${actorName}`)
     })
-    .then(() => (completing ? spawnRecurringTask(task, actorName) : undefined))
+    .then(() => { if (completing) notifyUnblocked(task, actorName); return completing ? spawnRecurringTask(task, actorName) : undefined })
 }
 
 // ---- Comentarios en tareas ----
@@ -512,6 +512,26 @@ function notifyDateChanges(task, data, changes, actorUserId, actorName) {
   pushNotify(people, { title: `📅 ${firstWord(actorName)} cambió ${changes.length > 1 ? 'las fechas' : changes[0].label} de una tarea`, body: `${task.title}: ${summary}`.slice(0, 170), tag: `task:${task.id}`, url: `/?open=workspace&task=${task.id}` }, { uid: actorUserId, name: actorName })
 }
 
+// Al completar una tarea, quien tenía otra esperándola (`blockedBy`) se entera de que ya puede seguir.
+function notifyUnblocked(task, actorName) {
+  if (!db || !task?.id) return
+  const me = myUid()
+  getDocs(query(collection(db, COLLECTIONS.tasks), where('blockedBy', 'array-contains', task.id)))
+    .then((snap) => {
+      snap.docs.forEach((d) => {
+        const t = { id: d.id, ...d.data() }
+        if (t.status === 'completado') return
+        const to = (t.assignedTo || []).filter((u) => u && u !== me && !(t.pendingConfirmations || []).includes(u))
+        if (!to.length) return
+        pushNotify(to, { title: `🔓 ${firstWord(actorName)} terminó “${(task.title || 'una tarea').slice(0, 50)}”`, body: `Ya puedes seguir con “${t.title || 'tu tarea'}”`.slice(0, 160), tag: `task:${t.id}`, url: `/?open=workspace&task=${t.id}` }, { uid: me, name: actorName })
+        const batch = writeBatch(db)
+        for (const uid of to) batch.set(doc(collection(db, 'taskAlerts')), { toUid: uid, taskId: t.id, taskTitle: t.title || '', fromName: actorName, kind: 'unblocked', text: `terminó “${task.title || 'una tarea'}”, de la que dependía`, read: false, createdAt: serverTimestamp() })
+        batch.commit().catch(() => {})
+      })
+    })
+    .catch(() => {})
+}
+
 // Subtareas: avisa a los demás responsables cuando alguien marca una como hecha, y a quien recibe una
 // subtarea nueva. Aviso en la campana (`taskAlerts`, kind 'subtask'), push, y línea en el historial.
 // Nunca se avisa a quien hizo el cambio. Si la subtarea tiene responsable, ese es el destinatario junto
@@ -587,7 +607,8 @@ function applyTaskUpdateCore(task, data, actorUserId, actorName) {
   return updateTask(task.id, patch).then(() => {
     notifyDateChanges(task, data, dateChanges, actorUserId, actorName)
     if ('subtasks' in data) notifySubtaskChanges(task, data.subtasks, actorUserId, actorName)
-    if ('status' in data && data.status !== task.status) notifyTaskFollowers(task, `${firstWord(actorName)} cambió una tarea que sigues`, describeTaskChange({ status: data.status }), actorName)
+    if (data.status === 'completado' && task.status !== 'completado') notifyUnblocked(task, actorName)
+    if ('status' in data && data.status !== task.status) notifyTaskFollowers(task, `${firstWord(actorName)} cambió una tarea`, describeTaskChange({ status: data.status }), actorName)
     pushNotify(newlyAssigned, { title: `📋 ${firstWord(actorName)} te asignó una tarea`, body: task.title || '', tag: `task:${task.id}`, url: `/?open=workspace&task=${task.id}` }, { uid: actorUserId, name: actorName })
     const done = addTaskHistoryEvent(task.id, `${describeTaskChange(data)} — ${actorName}`)
     return data.status === 'completado' && task.status !== 'completado' ? done.then(() => spawnRecurringTask(task, actorName)) : done
@@ -1009,7 +1030,7 @@ export async function moveClientStage(client, newStageId, actorName, opts = {}) 
       meta: { from: client.stage, to: newStageId },
     })
   }
-  notifyClientFollowers(client, `${firstWord(actorName)} movió un cliente que sigues`, becomesSP && !wasSP ? 'pasó a SP — Intervención Activa' : 'cambió de etapa', actorName)
+  notifyClientFollowers(client, `${firstWord(actorName)} movió un cliente`, becomesSP && !wasSP ? 'pasó a SP — Intervención Activa' : 'cambió de etapa', actorName)
   // Deshacer, salvo al convertirse en SP (crea la Intervención y sus tareas, no se revierte con un clic).
   if (!opts.silent && !becomesSP) registerUndo('Cliente movido de etapa', () => moveClientStage({ ...client, stage: newStageId }, client.stage, actorName, { silent: true }))
 }

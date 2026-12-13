@@ -1,3 +1,4 @@
+import { useFlashOnChange } from '../../hooks/useFlashOnChange'
 import { useRef, useState } from 'react'
 import TaskContextMenu from './TaskContextMenu'
 import { motion, useAnimationControls } from 'framer-motion'
@@ -18,6 +19,7 @@ import { haptic } from '../../lib/haptics'
 const fmt = (d) => d.toLocaleDateString('es', { day: 'numeric', month: 'short' })
 
 export default function PhoneTaskCard({ task, workstream, workstreams = [], userById, actorUserId, actorName, onOpen, onReschedule, chip }) {
+  const flash = useFlashOnChange(`${task.status}|${task.title}|${task.priority}|${task.dueDate?.seconds ?? task.dueDate ?? ''}|${(task.assignedTo || []).join()}|${(task.subtasks || []).filter((x) => x.done).length}`, task.updatedBy)
   const [menu, setMenu] = useState(null) // mantener pulsado → menú de la tarea (el "clic derecho" del teléfono)
   const press = useRef(null)
   const startPt = useRef(null)
@@ -50,7 +52,7 @@ export default function PhoneTaskCard({ task, workstream, workstreams = [], user
   }
 
   return (
-    <div className="ador-card-in relative overflow-hidden rounded-[22px]">
+    <div data-flash={flash ? '' : undefined} className="ador-card-in relative overflow-hidden rounded-[22px]">
       {touch && (
         <div className="absolute inset-0 flex items-center gap-2 bg-[#4CAF50] px-5 text-[15px] font-semibold text-white">
           ✓ {done ? 'Reabrir' : 'Completar'}

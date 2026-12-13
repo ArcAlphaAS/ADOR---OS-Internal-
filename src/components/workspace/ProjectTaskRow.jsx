@@ -1,3 +1,4 @@
+import { useFlashOnChange } from '../../hooks/useFlashOnChange'
 import { useState } from 'react'
 import usePhone from '../../hooks/usePhone'
 import PhoneTaskCard from './PhoneTaskCard'
@@ -19,6 +20,7 @@ import { CheckCircleIcon, PlayIcon } from '../icons'
 // between the two callers on purpose, per direct request that Hoy/
 // Personal/Grupo all read as the same kind of table.
 export default function ProjectTaskRow({ task, workstream, workstreams = [], userById, users, onOpen, actorUserId, actorName, onReschedule, onFocus, chip }) {
+  const flash = useFlashOnChange(`${task.status}|${task.title}|${task.priority}|${task.dueDate?.seconds ?? task.dueDate ?? ''}|${(task.assignedTo || []).join()}|${(task.subtasks || []).filter((x) => x.done).length}`, task.updatedBy)
   const completed = isDoneFor(task, actorUserId)
   const phone = usePhone()
   const showToast = useToast()
@@ -46,6 +48,7 @@ export default function ProjectTaskRow({ task, workstream, workstreams = [], use
     <div>
     <div
       data-task-row=""
+      data-flash={flash ? '' : undefined}
       onContextMenu={(e) => {
         e.preventDefault()
         setMenu({ x: e.clientX, y: e.clientY })

@@ -1,3 +1,4 @@
+import { useFlashOnChange } from '../../hooks/useFlashOnChange'
 import { useState } from 'react'
 import usePhone from '../../hooks/usePhone'
 import PhoneTaskCard from './PhoneTaskCard'
@@ -11,6 +12,7 @@ import TaskContextMenu from './TaskContextMenu'
 import { CheckCircleIcon } from '../icons'
 
 export default function TaskRow({ task, userById, users, workstreams = [], onOpen, actorUserId, actorName, selectMode = false, selected = false, onSelect }) {
+  const flash = useFlashOnChange(`${task.status}|${task.title}|${task.priority}|${task.dueDate?.seconds ?? task.dueDate ?? ''}|${(task.assignedTo || []).join()}|${(task.subtasks || []).filter((x) => x.done).length}`, task.updatedBy)
   const completed = isDoneFor(task, actorUserId)
   const phone = usePhone()
   const showToast = useToast()
@@ -35,6 +37,7 @@ export default function TaskRow({ task, userById, users, workstreams = [], onOpe
     <div>
     <div
       data-task-row=""
+      data-flash={flash ? '' : undefined}
       data-task-id={task.id}
       onClickCapture={(e) => {
         // ⌘/Ctrl+clic selecciona esta fila (entra solo al modo selección); Shift+clic selecciona el rango.
