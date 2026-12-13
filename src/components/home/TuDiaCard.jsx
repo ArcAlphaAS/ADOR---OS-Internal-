@@ -2,6 +2,7 @@ import useTeamRhythm, { eventRhythmNotes } from '../../hooks/useTeamRhythm'
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { toggleTaskComplete, applyTaskUpdate, subscribeUsers } from '../../lib/firestore'
+import DayRail from './DayRail'
 import AvatarStack from '../workspace/AvatarStack'
 import { withTimeout, isOverdue, PRIORITY_BY_ID, statusMeta, activeAssignees } from '../../lib/workspace'
 import { useToast } from '../../hooks/useToast'
@@ -248,7 +249,6 @@ export default function TuDiaCard({ user, events = [], nextMeeting, calendarStat
   const todayEvents = events.filter((e) => !e.allDay && e.start && dayKey(new Date(e.start)) === todayKey && new Date(e.end || e.start).getTime() > now - 3600000).sort((a, b) => new Date(a.start) - new Date(b.start))
   const isNext = (e) => nextMeeting && e.title === nextMeeting.title && new Date(e.start).getTime() === nextMeeting.start.getTime()
   const agenda = [
-    ...todayEvents.filter((e) => !isNext(e)).slice(0, 4).map((e) => ({ type: 'event', key: `e${e.id}`, event: e })),
     ...day.upNext.map((t) => ({ type: 'task', key: `t${t.id}`, task: t })),
   ]
   const pct = day.totalToday ? Math.round((day.completedToday / day.totalToday) * 100) : 0
@@ -381,7 +381,7 @@ export default function TuDiaCard({ user, events = [], nextMeeting, calendarStat
 
           {agenda.length > 0 && (
             <motion.div {...rise(0.6)} className="mt-9">
-              <p className="mb-1 text-[13px] font-medium text-[#A8A8A8]">Agenda de hoy</p>
+              <p className="mb-1 text-[13px] font-medium text-[#A8A8A8]">Después</p>
               <ul className="mt-3">
                 <AnimatePresence initial={false}>
                   {agenda.map((item, i) =>
@@ -405,6 +405,11 @@ export default function TuDiaCard({ user, events = [], nextMeeting, calendarStat
           )}
         </div>
       </div>
+      {calendarStatus === 'ready' && (
+        <div className="border-t border-white/[0.07] px-7 py-6 sm:px-10 lg:px-14">
+          <DayRail events={events} now={now} onOpen={() => onNavigate?.('calendario')} />
+        </div>
+      )}
       <WeekStrip events={events} dueByDay={day.dueByDay} onOpen={() => onNavigate?.('calendario')} />
       <MeetingLoad events={events} onOpen={() => onNavigate?.('calendario')} />
     </div>
