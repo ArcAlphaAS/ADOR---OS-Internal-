@@ -1124,3 +1124,39 @@ html.ador-diag .ador-app-root { outline: 3px solid #ffd400; outline-offset: -3px
 .ador-pill-light { animation: ador-pill-light 2.6s ease-in-out infinite; }
 .ador-pill-light--b { animation-delay: 1.3s; }
 @media (prefers-reduced-motion: reduce) { .ador-pill-light { animation: none; opacity: 0.35; } }
+
+/* ── Inicio: respuesta al tacto y entrada de elementos, como en las apps de Apple ───────────────
+   Todo con transform/opacity/color (nada de transform sobre elementos con desenfoque). */
+.ador-home button,
+.ador-home a[href],
+.ador-home [role='button'] {
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, filter 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ador-home button:not(:disabled):active,
+.ador-home a[href]:active,
+.ador-home [role='button']:active {
+  transform: scale(0.965);
+  transition-duration: 0.12s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s;
+}
+@media (hover: hover) and (pointer: fine) {
+  /* El botón principal se despega apenas del fondo al acercarte. */
+  .ador-home .ador-btn-primary:not(:disabled):hover,
+  .ador-home button.bg-\[\#F5F5F5\]:not(:disabled):hover { transform: translateY(-1px); }
+  /* Las tarjetas «responden» con un borde un poco más claro, sin moverse. */
+  .ador-home .ador-glass { transition: border-color 0.35s ease, background-color 0.35s ease; }
+  .ador-home .ador-glass:hover { border-color: rgba(255, 255, 255, 0.17); }
+}
+/* Las filas de las listas entran una tras otra, con un resorte corto. */
+@keyframes ador-row-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.ador-home ul > li:not([style]) { animation: ador-row-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.ador-home ul > li:nth-child(2):not([style]) { animation-delay: 0.05s; }
+.ador-home ul > li:nth-child(3):not([style]) { animation-delay: 0.1s; }
+.ador-home ul > li:nth-child(4):not([style]) { animation-delay: 0.15s; }
+.ador-home ul > li:nth-child(5):not([style]) { animation-delay: 0.2s; }
+.ador-home ul > li:nth-child(n+6):not([style]) { animation-delay: 0.25s; }
+@media (prefers-reduced-motion: reduce) {
+  .ador-home button, .ador-home a[href] { transition: none; }
+  .ador-home button:active, .ador-home a[href]:active { transform: none; }
+  .ador-home ul > li { animation: none !important; }
+}
