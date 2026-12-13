@@ -18,7 +18,8 @@ export function useDayData(uid) {
   useEffect(() => subscribeClients(setClients), [])
   useEffect(() => subscribeProyectosInternos(setProyectos), [])
 
-  const mine = tasks.filter((t) => t.status !== 'completado' && !isPendingFor(t, uid))
+  // En una tarea compartida, al marcar tu parte sigue abierta para los demás pero ya no es tuya por hacer.
+  const mine = tasks.filter((t) => t.status !== 'completado' && !t.doneBy?.[uid] && !isPendingFor(t, uid))
   const vencidas = mine.filter(isOverdue)
   const hoy = mine.filter((t) => isDueToday(t) && !isOverdue(t))
   const pendientes = mine.filter((t) => !isOverdue(t) && !isDueToday(t))

@@ -35,7 +35,7 @@ export default function PhoneTuDia({ user, nextMeeting, calendarStatus, onNaviga
   const pct = day.totalToday ? Math.round((day.completedToday / day.totalToday) * 100) : 0
   const focus = day.focus
   const open = (t) => onNavigate?.('workspace', { type: 'task', id: t.id })
-  const complete = (t) => withTimeout(toggleTaskComplete(t, actor)).catch((e) => showToast(`No se pudo actualizar: ${e.message}`))
+  const complete = (t) => withTimeout(toggleTaskComplete(t, actor)).then(() => showToast('Tarea completada')).catch((e) => showToast(`No se pudo actualizar: ${e.message}`))
   const tomorrow = (t) => {
     const d = new Date()
     d.setDate(d.getDate() + 1)
