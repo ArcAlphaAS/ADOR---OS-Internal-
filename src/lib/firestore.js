@@ -329,7 +329,21 @@ export function toggleTaskComplete(task, actorName) {
       completedAt: all ? serverTimestamp() : null,
     })
       .then(() => {
-        notifyTaskFollowers(task, `${mineDone ? '✓' : '↺'} ${firstWord(actorName)} ${mineDone ? 'terminó su parte de' : 'reabrió su parte de'} una tarea`, mineDone ? 'parte' : 'reabierta', actorName)
+        if (mineDone && !all) {
+          // Doble confirmación: a quien aún no marcó se le dice directamente que falta su parte.
+          const waiting = people.filter((u) => u !== me && !doneBy[u])
+          const left = waiting.length
+          pushNotify(waiting, { title: `⏳ ${firstWord(actorName)} ya marcó su parte — faltas tú`, body: `${task.title || 'Tarea'}: ${left > 1 ? `faltan ${left} personas` : 'con tu confirmación se cierra'}`.slice(0, 170), tag: `task:${task.id}`, url: `/?open=workspace&task=${task.id}` }, { uid: me, name: actorName })
+          if (db && waiting.length) {
+            const batch = writeBatch(db)
+            for (const uid of waiting) batch.set(doc(collection(db, 'taskAlerts')), { toUid: uid, taskId: task.id, taskTitle: task.title || '', fromName: actorName, kind: 'part', text: 'ya marcó su parte', read: false, createdAt: serverTimestamp() })
+            batch.commit().catch(() => {})
+          }
+          const rest = (task.followers || []).filter((u) => u && u !== me && !waiting.includes(u))
+          if (rest.length) pushNotify(rest, { title: `✓ ${firstWord(actorName)} terminó su parte de una tarea`, body: task.title || 'Tarea', tag: `task:${task.id}`, url: `/?open=workspace&task=${task.id}` }, { uid: me, name: actorName })
+        } else {
+          notifyTaskFollowers(task, `${mineDone ? '✓' : '↺'} ${firstWord(actorName)} ${mineDone ? 'cerró la tarea' : 'reabrió su parte de'} ${mineDone ? '(todos confirmaron)' : 'una tarea'}`, mineDone ? 'completada' : 'reabierta', actorName)
+        }
         return addTaskHistoryEvent(task.id, `${actorName} ${mineDone ? 'terminó su parte' : 'reabrió su parte'}${all ? ' — todas las partes listas, tarea completada' : ''}`)
       })
       .then(() => { if (all) notifyUnblocked(task, actorName); return all ? spawnRecurringTask(task, actorName) : undefined })
