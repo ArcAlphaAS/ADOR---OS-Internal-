@@ -82,7 +82,7 @@ export default function HomeScreen({ user, onNavigate }) {
         {/* Escritorio: lo principal a la izquierda y, a su lado, lo que pide atención; así todo
             queda a la vista sin bajar. En teléfono es una sola columna. */}
         <div className="grid grid-cols-1 items-stretch gap-4 lg:grid-cols-12 lg:gap-5">
-          <motion.div variants={itemVariants} className="min-w-0 lg:col-span-8">
+          <motion.div variants={itemVariants} className="min-w-0 lg:col-span-8 lg:self-start">
             {phone ? (
               <PhoneTuDia user={user} nextMeeting={nextMeeting} calendarStatus={calendar.status} onNavigate={onNavigate} />
             ) : (

@@ -254,7 +254,7 @@ export default function TuDiaCard({ user, events = [], nextMeeting, calendarStat
   const pct = day.totalToday ? Math.round((day.completedToday / day.totalToday) * 100) : 0
 
   return (
-    <div className="ador-glass ador-glow ador-grain relative flex h-full flex-col overflow-hidden rounded-[28px]">
+    <div className="ador-glass ador-glow ador-grain relative flex flex-col overflow-hidden rounded-[28px] lg:h-auto">
       <div
         className="pointer-events-none absolute inset-x-10 top-0 h-px"
         style={{ background: `linear-gradient(90deg, transparent, ${GOLD}99, transparent)` }}
@@ -286,7 +286,7 @@ export default function TuDiaCard({ user, events = [], nextMeeting, calendarStat
             )}
           </div>
 
-          <div className="flex flex-1 flex-col justify-center py-6">
+          <div className="flex flex-col pb-2">
           {!day.loaded ? (
             <div className="mt-6" aria-hidden>
               <div className="ador-skeleton h-3 w-36 rounded-full" />
