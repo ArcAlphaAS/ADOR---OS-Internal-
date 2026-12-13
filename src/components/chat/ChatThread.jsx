@@ -135,6 +135,33 @@ export function MessageThread({ conversationKey, isDm, peerUid, newSince, messag
       cancelAnimationFrame(stickRaf.current)
     }
   }, [])
+  // Como en WhatsApp: al abrir el teclado, si estabas leyendo lo último, el hilo se queda pegado al
+  // final (el último mensaje queda justo sobre la caja) en vez de dejar que la pantalla «suba».
+  useEffect(() => {
+    const vv = window.visualViewport
+    if (!vv || !window.matchMedia('(pointer: coarse)').matches) return undefined
+    let pin = false
+    let timer
+    const stick = () => {
+      const el = scrollRef.current
+      if (pin && el) el.scrollTop = el.scrollHeight
+    }
+    const onFocusIn = (e) => {
+      if (e.target?.tagName !== 'TEXTAREA') return
+      pin = atBottomRef.current
+      clearTimeout(timer)
+      timer = setTimeout(() => { pin = false }, 1400)
+      ;[0, 120, 280, 450, 700].forEach((t) => setTimeout(stick, t))
+    }
+    document.addEventListener('focusin', onFocusIn)
+    vv.addEventListener('resize', stick)
+    return () => {
+      document.removeEventListener('focusin', onFocusIn)
+      vv.removeEventListener('resize', stick)
+      clearTimeout(timer)
+    }
+  }, [])
+
   const [atBottom, setAtBottom] = useState(true)
   const [anchorId, setAnchorId] = useState(null) // last message seen at the bottom
   const prevQRef = useRef(q)
