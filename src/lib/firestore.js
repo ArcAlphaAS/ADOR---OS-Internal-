@@ -512,6 +512,32 @@ function notifyDateChanges(task, data, changes, actorUserId, actorName) {
   pushNotify(people, { title: `📅 ${firstWord(actorName)} cambió ${changes.length > 1 ? 'las fechas' : changes[0].label} de una tarea`, body: `${task.title}: ${summary}`.slice(0, 170), tag: `task:${task.id}`, url: `/?open=workspace&task=${task.id}` }, { uid: actorUserId, name: actorName })
 }
 
+// Subtareas: avisa a los demás responsables cuando alguien marca una como hecha, y a quien recibe una
+// subtarea nueva. Aviso en la campana (`taskAlerts`, kind 'subtask'), push, y línea en el historial.
+// Nunca se avisa a quien hizo el cambio. Si la subtarea tiene responsable, ese es el destinatario junto
+// con los demás de la tarea; si no, los demás de la tarea.
+export function notifySubtaskChanges(task, nextSubs, actorUserId, actorName) {
+  if (!db || !task?.id) return
+  const prev = new Map((task.subtasks || []).map((x) => [x.id, x]))
+  const team = (task.assignedTo || []).filter((u) => !(task.pendingConfirmations || []).includes(u))
+  const events = []
+  for (const sub of nextSubs || []) {
+    const old = prev.get(sub.id)
+    if (sub.done && !old?.done) events.push({ kind: 'done', sub, people: [...team, sub.assignee] })
+    else if (sub.assignee && sub.assignee !== old?.assignee && !sub.done) events.push({ kind: 'assigned', sub, people: [sub.assignee] })
+  }
+  for (const ev of events) {
+    const people = [...new Set(ev.people)].filter((u) => u && u !== actorUserId)
+    const text = ev.kind === 'done' ? `completó la subtarea “${ev.sub.title}”` : `te asignó la subtarea “${ev.sub.title}”`
+    addTaskHistoryEvent(task.id, `Subtarea ${ev.kind === 'done' ? 'completada' : 'asignada'}: ${ev.sub.title} — ${actorName}`).catch(() => {})
+    if (!people.length) continue
+    const batch = writeBatch(db)
+    for (const uid of people) batch.set(doc(collection(db, 'taskAlerts')), { toUid: uid, taskId: task.id, taskTitle: task.title || '', fromName: actorName, kind: 'subtask', text, read: false, createdAt: serverTimestamp() })
+    batch.commit().catch(() => {})
+    pushNotify(people, { title: ev.kind === 'done' ? `✅ ${firstWord(actorName)} ${text}` : `📋 ${firstWord(actorName)} ${text}`, body: task.title || '', tag: `task:${task.id}`, url: `/?open=workspace&task=${task.id}` }, { uid: actorUserId, name: actorName })
+  }
+}
+
 // Deshacer para cambios de campos simples de una tarea (estado, prioridad, fechas, asignación, proyecto…).
 // Las ediciones de texto (título, descripción, subtareas) no se registran: son demasiado frecuentes.
 const UNDO_LABELS = { status: 'Estado cambiado', priority: 'Prioridad cambiada', dueDate: 'Fecha límite cambiada', startDate: 'Fechas cambiadas', endDate: 'Fechas cambiadas', assignedTo: 'Asignación cambiada', workstreamId: 'Tarea movida', estimateHours: 'Estimación cambiada', remindAt: 'Recordatorio cambiado', recurrence: 'Repetición cambiada', objetivoId: 'Objetivo cambiado' }
@@ -560,6 +586,7 @@ function applyTaskUpdateCore(task, data, actorUserId, actorName) {
   }
   return updateTask(task.id, patch).then(() => {
     notifyDateChanges(task, data, dateChanges, actorUserId, actorName)
+    if ('subtasks' in data) notifySubtaskChanges(task, data.subtasks, actorUserId, actorName)
     if ('status' in data && data.status !== task.status) notifyTaskFollowers(task, `${firstWord(actorName)} cambió una tarea que sigues`, describeTaskChange({ status: data.status }), actorName)
     pushNotify(newlyAssigned, { title: `📋 ${firstWord(actorName)} te asignó una tarea`, body: task.title || '', tag: `task:${task.id}`, url: `/?open=workspace&task=${task.id}` }, { uid: actorUserId, name: actorName })
     const done = addTaskHistoryEvent(task.id, `${describeTaskChange(data)} — ${actorName}`)
