@@ -1,7 +1,7 @@
 import { BranchGroup, BranchRow } from '../common/BranchTree'
 import { useEffect, useRef, useState } from 'react'
 import { updateTask, notifySubtaskChanges } from '../../lib/firestore'
-import { getAuth } from 'firebase/auth'
+import { auth } from '../../firebase'
 import { withTimeout, isShared, sharedProgress, activeAssignees, openBlockers } from '../../lib/workspace'
 import { useTaskIndex } from './TaskIndexContext'
 import { subscribeUsers } from '../../lib/firestore'
@@ -160,7 +160,7 @@ export function SubtasksBlock({ task, embedded = false, focusKey = 0, usersProp 
     // La tarea se completa sola cuando todas sus subtareas están hechas, y se reabre si una deja de estarlo.
     const allDone = next.length > 0 && next.every((x) => x.done)
     const extra = allDone && task.status !== 'completado' ? { status: 'completado', completedAt: new Date() } : !allDone && task.status === 'completado' && next.length ? { status: 'en_progreso', completedAt: null } : {}
-    const me = getAuth().currentUser
+    const me = auth?.currentUser
     return withTimeout(updateTask(task.id, { subtasks: next, ...extra })).then(() => notifySubtaskChanges(task, next, me?.uid, me?.displayName || me?.email || 'Alguien')).catch((e) => showToast(`No se pudo guardar la subtarea: ${e.message}`))
   }
   const add = () => {
