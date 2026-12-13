@@ -453,6 +453,11 @@ function CallCard({ call, authorName, mine, createdAt, currentUid, userName }) {
         <span className="truncate">
           {video ? 'Videollamada' : 'Llamada'} · {label}
         </span>
+        {state.key === 'missed' && !mine && (
+          <button type="button" onClick={() => window.dispatchEvent(new CustomEvent('ador:chat-call', { detail: { type: video ? 'video' : 'audio' } }))} className="ml-1 rounded-full bg-white/[0.1] px-2.5 py-[3px] text-[11.5px] font-semibold text-[#F5F5F5] hover:bg-white/[0.16]">
+            Devolver llamada
+          </button>
+        )}
       </div>
     )
   }

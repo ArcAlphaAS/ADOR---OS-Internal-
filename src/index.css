@@ -1160,3 +1160,15 @@ html.ador-diag .ador-app-root { outline: 3px solid #ffd400; outline-offset: -3px
   .ador-home button:active, .ador-home a[href]:active { transform: none; }
   .ador-home ul > li { animation: none !important; }
 }
+
+/* Comunicación: mismo tacto que Inicio — respuesta con resorte al pulsar filas y botones. */
+.ador-chat-root button:not(:disabled),
+.ador-chat-root a[href] {
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+}
+.ador-chat-root button:not(:disabled):active,
+.ador-chat-root a[href]:active { transform: scale(0.97); transition-duration: 0.12s, 0.2s, 0.2s, 0.2s; }
+@media (prefers-reduced-motion: reduce) {
+  .ador-chat-root button, .ador-chat-root a[href] { transition: none; }
+  .ador-chat-root button:active, .ador-chat-root a[href]:active { transform: none; }
+}

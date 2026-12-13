@@ -694,6 +694,15 @@ export default function ChatModule({ user, focus, onFocusHandled, onNavigate, sc
     setOpenCall((cur) => (cur?.anchorRef === anchorRef ? null : { type, anchorRef }))
   }
 
+  // «Devolver llamada» desde una llamada perdida: arranca una nueva en esta misma conversación.
+  const toggleCallRef = useRef(null)
+  toggleCallRef.current = toggleCall
+  useEffect(() => {
+    const h = (e) => toggleCallRef.current?.(e.detail?.type || 'audio', { current: null })
+    window.addEventListener('ador:chat-call', h)
+    return () => window.removeEventListener('ador:chat-call', h)
+  }, [])
+
   // A profile opened from a channel whose "Llamar" is pressed: jump into
   // the DM with that person first, so the call card lands there. The call
   // itself starts once that DM is the open conversation (effect below);
