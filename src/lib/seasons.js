@@ -148,6 +148,7 @@ const SEASONS = [
   },
   {
     id: 'navidad-anticipo',
+    lights: true,
     icon: 'tree',
     match: (d) => between(d, [12, 1], [12, 23]),
     badge: { label: (d) => { const n = daysTo(d, 12, 25); return n === 2 ? 'Mañana es Nochebuena' : `${n} días para Navidad` }, color: '#15803D' },
@@ -160,6 +161,7 @@ const SEASONS = [
   },
   {
     id: 'nochebuena',
+    lights: true,
     icon: 'tree',
     always: true,
     match: (d) => between(d, [12, 24], [12, 24]),
@@ -173,6 +175,7 @@ const SEASONS = [
   },
   {
     id: 'navidad',
+    lights: true,
     icon: 'tree',
     always: true,
     match: (d) => between(d, [12, 25], [12, 25]),
@@ -250,6 +253,7 @@ export function seasonBadge(date) {
   if (active.length === 0) return null
   return {
     label: active.map((s) => (typeof s.badge.label === 'function' ? s.badge.label(date) : s.badge.label)).join(' · '),
+    lights: active.some((s) => s.lights),
     items: active.map((s) => ({ icon: s.icon, color: s.tint })),
   }
 }

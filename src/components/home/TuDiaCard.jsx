@@ -199,7 +199,7 @@ function MeetingLoad({ events, onOpen }) {
   const heavy = h >= 20
   const label = h >= 10 ? Math.round(h) : (Math.round(h * 2) / 2).toString().replace('.', ',')
   return (
-    <p className="mt-3 text-[12px] leading-snug text-[#8E8E93]" title="Solo tú ves esto">
+    <p className="px-7 pb-5 pt-3 text-[12px] leading-snug text-[#8E8E93] sm:px-10 lg:px-12" title="Solo tú ves esto">
       Próximos 7 días: <span className="font-medium" style={{ color: heavy ? '#E8C15A' : '#C9C9C9' }}>{label} h en reuniones</span>
       {heavy ? ' — más de la mitad de la semana. Protege bloques de enfoque.' : ' · el resto es tuyo para enfocarte.'}
       <span className="ml-1 text-[#6E6E73]">(solo tú lo ves)</span>
