@@ -82,12 +82,18 @@ function BackButton({ onBack }) {
 // call starts, Meet is the call's infrastructure. No in-app video. The
 // popover's open state lives in ChatModule so the same flow can be started
 // from here or from the profile panel's buttons.
-function CallButtons({ openCall, onCall, busy }) {
+function CallButtons({ openCall, onCall, busy, status, who }) {
   const callRef = useRef(null)
+  // Antes de tocar, ya se ve si la otra persona va a oír la llamada.
+  const note = status === 'dnd' ? `${who || 'Esta persona'} está en No molestar: no sonará, verá la llamada perdida` : status === 'meeting' ? `${who || 'Esta persona'} está en reunión: le llegará sin sonido` : ''
+  const dot = status === 'dnd' ? '#EF5350' : status === 'meeting' ? '#A78BDA' : null
   return (
-    <IconButton title={busy ? 'Creando reunión…' : 'Llamar (Google Meet)'} busy={busy === 'video'} buttonRef={callRef} active={openCall?.anchorRef === callRef} onClick={() => onCall('video', callRef)}>
+    <span className="relative flex">
+    <IconButton title={busy ? 'Creando reunión…' : note ? `Llamar · ${note}` : 'Llamar (Google Meet)'} busy={busy === 'video'} buttonRef={callRef} active={openCall?.anchorRef === callRef} onClick={() => onCall('video', callRef)}>
       <PhoneIcon size={15} />
     </IconButton>
+    {dot && <span aria-hidden className="pointer-events-none absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-[#0A0A0A]" style={{ background: dot }} />}
+    </span>
   )
 }
 
@@ -137,7 +143,7 @@ export default function ConversationHeader({ onBack, selected, conversation, dmU
           <span className="hidden md:inline-flex">
             <SearchButton active={searching} onClick={onToggleSearch} />
           </span>
-          <CallButtons openCall={openCall} onCall={onCall} busy={callBusy} />
+          <CallButtons openCall={openCall} onCall={onCall} busy={callBusy} status={presence.status} who={(dmEntry?.name || userLabel(dmUser) || '').split(' ')[0]} />
           {/* Phones: an explicit profile button (on a computer, the name opens it). */}
           <span className="md:hidden">
             <IconButton title="Ver perfil" onClick={onToggleProfile} active={profileOpen}>

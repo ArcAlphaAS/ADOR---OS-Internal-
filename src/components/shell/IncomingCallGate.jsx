@@ -164,7 +164,7 @@ export default function IncomingCallGate({ user }) {
       transition={{ duration: 0.15 }}
       className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 backdrop-blur-[10px]"
     >
-      <motion.div initial={{ opacity: 0, y: 12, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={SPRING}>
+      <motion.div initial={{ opacity: 0, y: 12, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={SPRING} onKeyDown={(e) => { if (e.key === 'Escape') respond('declined') }}>
         <div className="ador-modal-surface ador-grain flex w-[340px] flex-col items-center rounded-[28px] px-8 pt-9 pb-8 text-center">
           <div className="relative flex items-center justify-center">
             <span className="absolute h-[96px] w-[96px] rounded-full" style={{ background: 'rgba(76,175,80,0.18)', animation: 'ador-pulse 1.6s ease-in-out infinite' }} />
@@ -180,19 +180,20 @@ export default function IncomingCallGate({ user }) {
           {ringing.length > 1 && <p className="mt-2 text-[11px] text-[#B8860B]">+{ringing.length - 1} llamada{ringing.length > 2 ? 's' : ''} más</p>}
 
           <div className="mt-8 flex w-full items-start justify-center gap-12">
-            <button type="button" onClick={() => respond('declined')} className="flex flex-col items-center gap-2">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full text-white" style={{ background: '#EF5350' }}>
+            <button type="button" onClick={() => respond('declined')} className="flex flex-col items-center gap-2 active:scale-95">
+              <span className="flex h-[60px] w-[60px] items-center justify-center rounded-full text-white" style={{ background: '#EF5350' }}>
                 <CloseIcon size={18} />
               </span>
               <span className="text-[12.5px] text-[#888888]">Rechazar</span>
             </button>
-            <button type="button" onClick={() => respond('joined')} className="flex flex-col items-center gap-2">
-              <span className="flex h-14 w-14 items-center justify-center rounded-full text-white" style={{ background: '#4CAF50' }}>
+            <button type="button" autoFocus onClick={() => respond('joined')} className="flex flex-col items-center gap-2 outline-none active:scale-95">
+              <span className="flex h-[76px] w-[76px] items-center justify-center rounded-full text-white shadow-[0_0_0_6px_rgba(76,175,80,0.18)]" style={{ background: '#4CAF50' }}>
                 {video ? <VideoIcon size={20} /> : <PhoneIcon size={18} />}
               </span>
-              <span className="text-[12.5px] text-[#888888]">Unirse</span>
+              <span className="text-[13.5px] font-semibold text-[#F5F5F5]">Unirse</span>
             </button>
           </div>
+          <p className="mt-5 hidden text-[11px] text-[#767676] md:block">Enter para unirte · Esc para rechazar</p>
         </div>
       </motion.div>
     </motion.div>,
