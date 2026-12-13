@@ -146,8 +146,8 @@ export default function GreetingBlock({ name, doneToday = 0, totalToday = 0 }) {
             {badge.label}
             {badge.lights && (
               <svg className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" aria-hidden="true">
-                <rect x="0.5" y="0.5" width="calc(100% - 1px)" height="calc(100% - 1px)" rx="999" fill="none" stroke="#F5D77A" strokeWidth="2" strokeLinecap="round" strokeDasharray="0.01 10" className="ador-pill-light" />
-                <rect x="0.5" y="0.5" width="calc(100% - 1px)" height="calc(100% - 1px)" rx="999" fill="none" stroke="#FFFFFF" strokeWidth="1.8" strokeLinecap="round" strokeDasharray="0.01 10" strokeDashoffset="-5" className="ador-pill-light ador-pill-light--b" />
+                <rect x="0.5" y="0.5" width="calc(100% - 1px)" height="calc(100% - 1px)" rx="999" fill="none" stroke="#F5D77A" strokeWidth="1.6" strokeLinecap="round" strokeDasharray="0.01 22" className="ador-pill-light" />
+                <rect x="0.5" y="0.5" width="calc(100% - 1px)" height="calc(100% - 1px)" rx="999" fill="none" stroke="#FFFFFF" strokeWidth="1.4" strokeLinecap="round" strokeDasharray="0.01 22" strokeDashoffset="-11" className="ador-pill-light ador-pill-light--b" />
               </svg>
             )}
           </span>

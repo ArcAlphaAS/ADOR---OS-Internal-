@@ -1120,7 +1120,7 @@ html.ador-diag .ador-app-root { outline: 3px solid #ffd400; outline-offset: -3px
 @media (prefers-reduced-motion: reduce) { .ador-tree-light { animation: none; opacity: 0.9; } }
 
 /* Borde de luces de la insignia de Navidad: dos juegos de puntitos que se alternan, muy tenues. */
-@keyframes ador-pill-light { 0%, 100% { opacity: 0.12; } 50% { opacity: 0.6; } }
+@keyframes ador-pill-light { 0%, 100% { opacity: 0.1; } 50% { opacity: 0.45; } }
 .ador-pill-light { animation: ador-pill-light 2.6s ease-in-out infinite; }
 .ador-pill-light--b { animation-delay: 1.3s; }
 @media (prefers-reduced-motion: reduce) { .ador-pill-light { animation: none; opacity: 0.35; } }

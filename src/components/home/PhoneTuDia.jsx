@@ -1,4 +1,4 @@
-import { toggleTaskComplete } from '../../lib/firestore'
+import { toggleTaskComplete, applyTaskUpdate } from '../../lib/firestore'
 import { withTimeout, isOverdue } from '../../lib/workspace'
 import { useToast } from '../../hooks/useToast'
 import { useDayData } from '../../hooks/useDayData'
@@ -36,6 +36,12 @@ export default function PhoneTuDia({ user, nextMeeting, calendarStatus, onNaviga
   const focus = day.focus
   const open = (t) => onNavigate?.('workspace', { type: 'task', id: t.id })
   const complete = (t) => withTimeout(toggleTaskComplete(t, actor)).catch((e) => showToast(`No se pudo actualizar: ${e.message}`))
+  const tomorrow = (t) => {
+    const d = new Date()
+    d.setDate(d.getDate() + 1)
+    d.setHours(12, 0, 0, 0)
+    return withTimeout(applyTaskUpdate(t, { dueDate: d }, user?.uid, actor)).then(() => showToast('Pasó a mañana')).catch((e) => showToast(`No se pudo actualizar: ${e.message}`))
+  }
   if (!day.loaded) {
     return (
       <div className="rounded-[28px] bg-[#1C1C1E] p-5" aria-busy="true" aria-label="Cargando tu día">
@@ -80,6 +86,7 @@ export default function PhoneTuDia({ user, nextMeeting, calendarStatus, onNaviga
             <button type="button" onClick={() => open(focus)} className="ador-btn-primary flex-1 rounded-full py-3 text-[15px] font-semibold">Empezar</button>
             <button type="button" onClick={() => complete(focus)} className="flex-1 rounded-full bg-[#2C2C2E] py-3 text-[15px] font-semibold text-[#F5F5F5]">✓ Completar</button>
           </div>
+          <button type="button" onClick={() => tomorrow(focus)} className="mt-1 w-full rounded-full py-3 text-[14.5px] font-medium text-[#9A9A9F] active:bg-white/[0.06]">Pasar a mañana</button>
         </div>
       ) : (
         <div className="mt-5">
