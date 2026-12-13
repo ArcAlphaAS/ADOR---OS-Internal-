@@ -33,6 +33,12 @@ function withinDaysOf(date, target, daysBefore) {
   return diff >= 0 && diff <= daysBefore
 }
 
+// Días enteros que faltan hasta el mes/día dado de este año.
+function daysTo(date, month, day) {
+  const a = new Date(date.getFullYear(), date.getMonth(), date.getDate())
+  return Math.round((new Date(date.getFullYear(), month - 1, day) - a) / 86400000)
+}
+
 const phrases = (morning, afternoon, evening) => ({ morning, afternoon, evening })
 
 // `always: true` = the day itself (Oct 31, Dec 24/25/31, Jan 1…): only on
@@ -144,7 +150,7 @@ const SEASONS = [
     id: 'navidad-anticipo',
     icon: 'tree',
     match: (d) => between(d, [12, 1], [12, 23]),
-    badge: { label: 'Diciembre', color: '#15803D' },
+    badge: { label: (d) => { const n = daysTo(d, 12, 25); return n === 2 ? 'Mañana es Nochebuena' : `${n} días para Navidad` }, color: '#15803D' },
     tint: '#22C55E',
     phrases: phrases(
       ['Diciembre — cerrando el año con foco.', 'Recta final del año.'],
@@ -182,7 +188,7 @@ const SEASONS = [
     id: 'fin-de-ano-anticipo',
     icon: 'sparkles',
     match: (d) => between(d, [12, 26], [12, 30]),
-    badge: { label: 'Fin de Año', color: '#F59E0B' },
+    badge: { label: (d) => { const n = daysTo(d, 12, 31); return n === 1 ? 'Mañana es fin de año' : `Cierre de año · ${n} días` }, color: '#F59E0B' },
     tint: '#F59E0B',
     phrases: phrases(
       ['Últimos días del año.', 'Cerrando el año — casi listos.'],
@@ -243,7 +249,7 @@ export function seasonBadge(date) {
   const active = getActiveSeasons(date).filter((s) => s.badge)
   if (active.length === 0) return null
   return {
-    label: active.map((s) => s.badge.label).join(' · '),
+    label: active.map((s) => (typeof s.badge.label === 'function' ? s.badge.label(date) : s.badge.label)).join(' · '),
     items: active.map((s) => ({ icon: s.icon, color: s.tint })),
   }
 }

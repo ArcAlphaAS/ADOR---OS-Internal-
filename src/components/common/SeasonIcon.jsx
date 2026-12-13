@@ -10,7 +10,19 @@ const PATHS = {
       <path d="M12 7.8c-2.6 2.6-2.6 9.8 0 12.4" />
     </>
   ),
-  tree: <><path d="M12 3.5l4.6 6.5H14l3.6 5.5H6.4L10 10H7.4z" /><path d="M12 15.5v5" /></>,
+  tree: (
+    <>
+      <path d="M12 3.5l4.6 6.5H14l3.6 5.5H6.4L10 10H7.4z" />
+      <path d="M12 15.5v5" />
+      {/* Luces del árbol: puntos que se encienden en secuencia (ver .ador-tree-light en index.css). */}
+      <g stroke="none">
+        <circle className="ador-tree-light" cx="12" cy="8" r="1.15" fill="#F5D77A" style={{ animationDelay: '0s' }} />
+        <circle className="ador-tree-light" cx="9.7" cy="12.6" r="1.15" fill="#FFFFFF" style={{ animationDelay: '0.55s' }} />
+        <circle className="ador-tree-light" cx="14.3" cy="12.6" r="1.15" fill="#EF8A85" style={{ animationDelay: '1.1s' }} />
+        <circle className="ador-tree-light" cx="12" cy="3.3" r="1" fill="#F5D77A" style={{ animationDelay: '1.65s' }} />
+      </g>
+    </>
+  ),
   star: <path d="M12 3.5l2.5 5.3 5.7.7-4.2 4 1.1 5.7L12 16.4 6.9 19.2 8 13.5l-4.2-4 5.7-.7z" />,
   sparkles: (
     <>
