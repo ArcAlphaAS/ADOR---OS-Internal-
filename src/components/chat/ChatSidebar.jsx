@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { dmIdFor } from '../../lib/firestore'
 import StatusPanel from '../shell/StatusPanel'
 import { isPrivate, userLabel, groupLabel, presenceOf, shortTime } from '../../lib/chat'
-import { PlusIcon, SearchIcon, LockIcon, InboxIcon, AtIcon, BookmarkIcon, FolderIcon, EditIcon, PinIcon } from '../icons'
+import { GlobeIcon, PlusIcon, SearchIcon, LockIcon, InboxIcon, AtIcon, BookmarkIcon, FolderIcon, EditIcon, PinIcon } from '../icons'
 import { useChatDrafts } from '../../lib/chatDrafts'
 import PersonAvatar from './PersonAvatar'
 import PreviewText from './PreviewText'
@@ -32,7 +32,7 @@ function Chevron({ open }) {
 // Encabezado de sección. En escritorio se pliega (y recuerda cómo lo dejaste), muestra
 // cuántas hay y, si está plegado, un aviso de lo que tiene sin leer: con muchas personas
 // y canales, cada quien deja abierto solo lo que usa.
-function SectionHeader({ label, onAdd, addTitle, count, open = true, onToggle, unread = 0 }) {
+function SectionHeader({ label, onAdd, addTitle, count, open = true, onToggle, unread = 0, onExplore }) {
   return (
     <div className="mb-1 flex items-center justify-between px-1">
       {onToggle ? (
@@ -44,6 +44,11 @@ function SectionHeader({ label, onAdd, addTitle, count, open = true, onToggle, u
         </button>
       ) : (
         <p className="text-[13px] font-medium text-[#8E8E93] md:text-[11px] md:uppercase md:tracking-[0.08em] md:text-[#8A8A8A]">{label}</p>
+      )}
+      {onExplore && (
+        <button type="button" onClick={onExplore} title="Explorar canales" aria-label="Explorar canales" className="ml-auto mr-1 flex h-5 w-5 items-center justify-center rounded-full text-[#858585] transition-colors duration-150 hover:bg-white/[0.08] hover:text-[#F5F5F5]">
+          <GlobeIcon size={12} />
+        </button>
       )}
       {onAdd && (
         <button
@@ -248,7 +253,7 @@ function ViewNav({ view, counts, onSelectView }) {
   )
 }
 
-export default function ChatSidebar({ channels, groups, users, presence, currentUid, selected, view, viewCounts, unreadMap, activity = {}, pinned = [], onSetPinned, onSelect, onSelectView, onNewChannel, onNewGroup, onSetDnd, calendarConnected, onSearchMessages, mutedMap = {}, onToggleMute }) {
+export default function ChatSidebar({ onExplore, channels, groups, users, presence, currentUid, selected, view, viewCounts, unreadMap, activity = {}, pinned = [], onSetPinned, onSelect, onSelectView, onNewChannel, onNewGroup, onSetDnd, calendarConnected, onSearchMessages, mutedMap = {}, onToggleMute }) {
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all') // all | unread
   const [expanded, setExpanded] = useState({})
@@ -517,7 +522,7 @@ export default function ChatSidebar({ channels, groups, users, presence, current
 
       {(!unreadOnly || pubShown.length + privShown.length > 0) && (
         <div>
-          <SectionHeader label="Canales" count={pubList.length + privList.length} unread={unreadIn(pubList, (c) => c.id) + unreadIn(privList, (c) => c.id)} onAdd={onNewChannel} addTitle="Nuevo canal" {...sec('channels')} />
+          <SectionHeader label="Canales" count={pubList.length + privList.length} unread={unreadIn(pubList, (c) => c.id) + unreadIn(privList, (c) => c.id)} onAdd={onNewChannel} addTitle="Nuevo canal" onExplore={onExplore} {...sec('channels')} />
           {isOpen('channels') && (
             <div className="flex flex-col gap-0.5">
               {channels.length === 0 && !searching && (

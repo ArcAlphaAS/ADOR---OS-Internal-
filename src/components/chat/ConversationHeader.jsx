@@ -1,4 +1,5 @@
 import BellToggle from '../common/BellToggle'
+import { NotifyLevelButton } from './ChannelExtras'
 import { useRef } from 'react'
 import { conversationKind, isPrivate, membersOf, userLabel, groupLabel, presenceOf } from '../../lib/chat'
 import { LockIcon, InfoIcon, PhoneIcon, SearchIcon, UsersIcon } from '../icons'
@@ -107,7 +108,7 @@ function SearchButton({ active, onClick }) {
   )
 }
 
-export default function ConversationHeader({ onBack, selected, conversation, dmUser, dmEntry, dmPresence, users, currentUid, infoOpen, profileOpen, onToggleInfo, onToggleProfile, openCall, onCall, callBusy, searching, onToggleSearch, muted = false, onToggleMute }) {
+export default function ConversationHeader({ onBack, selected, conversation, dmUser, dmEntry, dmPresence, users, currentUid, infoOpen, profileOpen, onToggleInfo, onToggleProfile, openCall, onCall, callBusy, searching, onToggleSearch, muted = false, onToggleMute, notify = null, onSetNotify = null }) {
   const phone = usePhone()
   if (selected.type === 'dm') {
     const presence = presenceOf(dmPresence)
@@ -180,7 +181,9 @@ export default function ConversationHeader({ onBack, selected, conversation, dmU
         </p>
       </div>
       <div className="flex flex-shrink-0 items-center gap-1">
-        {onToggleMute && (
+        {onSetNotify ? (
+          <span className="mr-1 inline-flex"><NotifyLevelButton level={notify} onChange={onSetNotify} /></span>
+        ) : onToggleMute && (
           <span className="mr-1 hidden md:inline-flex">
             <BellToggle size="sm" radius={18} waves={false} badge={false} pressed={!muted} offLabel="Silenciado" onLabel="Avisos" label="Avisos de esta conversación" onChange={() => onToggleMute()} />
           </span>

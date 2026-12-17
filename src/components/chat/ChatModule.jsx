@@ -69,6 +69,8 @@ import { useToast } from '../../hooks/useToast'
 import { sendPush } from '../../lib/push'
 import { MessageIcon, SearchIcon, ClockIcon } from '../icons'
 import { MessageThread, ImageLightbox } from './ChatThread'
+import { ChannelWelcome, BookmarksBar } from './ChannelExtras'
+import ExploreChannelsView from './ExploreChannelsView'
 import Composer from './Composer'
 import ChatSidebar from './ChatSidebar'
 import ConversationHeader, { PinnedBar } from './ConversationHeader'
@@ -769,6 +771,7 @@ export default function ChatModule({ user, focus, onFocusHandled, onNavigate, sc
           setMobilePane('conv')
         }}
         onNewChannel={() => setModal('channel')}
+        onExplore={() => { setView('explore'); setMobilePane('conv') }}
         onNewGroup={() => setModal('group')}
         onSearchMessages={(q) => {
           setMessageSearch(q)
@@ -815,6 +818,13 @@ export default function ChatModule({ user, focus, onFocusHandled, onNavigate, sc
             conversations={inboxConversations.map((c) => ({ convType: c.convType, convId: c.convId, participantUids: c.participantUids, label: c.convType === 'dm' ? `Mensaje directo · ${c.label.split(' ')[0]}` : labelFor(c.convType, c.convId) }))}
             onOpen={openConversation}
           />
+        ) : view === 'explore' ? (
+          <ExploreChannelsView
+            channels={channels}
+            unreadMap={unreadMap}
+            onCreate={() => setModal('channel')}
+            onOpen={(c) => openConversation({ convType: 'channel', convId: c.id })}
+          />
         ) : view === 'threads' ? (
           <ThreadsView threads={myThreads} onOpen={openConversation} />
         ) : view === 'mentions' ? (
@@ -851,7 +861,15 @@ export default function ChatModule({ user, focus, onFocusHandled, onNavigate, sc
               onToggleSearch={() => setSearchQuery((q) => (q === null ? '' : null))}
               muted={isMuted(activeConversationId)}
               onToggleMute={() => withTimeout(setChatMuted(user.uid, activeConversationId, !isMuted(activeConversationId))).catch(fail('silenciar'))}
+              notify={conversation ? notifyLevel(profile, conversation.id, conversationKind(conversation)) : null}
+              onSetNotify={conversation ? (level) => withTimeout(setChatNotify(user.uid, conversation.id, level)).catch(fail('cambiar los avisos')) : null}
             />
+            {conversation && convTab === 'msgs' && (
+              <BookmarksBar
+                bookmarks={conversation.bookmarks || []}
+                onChange={(next) => withTimeout(updateChatChannel(conversation.id, { bookmarks: next })).catch(fail('guardar el marcador'))}
+              />
+            )}
             <ConvTabs tab={convTab} onTab={setConvTab} fileCount={(() => { const sh = sharedInConversation(messages); return sh.files.length + sh.links.length })()} pinCount={pinnedList.length} />
             {pinnedList.length > 0 && convTab === 'msgs' && (
               <PinnedBar
@@ -884,6 +902,7 @@ export default function ChatModule({ user, focus, onFocusHandled, onNavigate, sc
             )}
             <div className={`${convTab === 'msgs' ? 'flex' : 'hidden'} min-h-0 flex-1 flex-col`}>
             <MessageThread
+              topSlot={conversation ? <ChannelWelcome conversation={conversation} users={users} /> : null}
               conversationKey={activeConversationId}
               isDm={selected.type === 'dm'}
               peerUid={selected.type === 'dm' ? selected.id : undefined}

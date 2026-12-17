@@ -80,7 +80,7 @@ function EmptyDm({ uid }) {
   )
 }
 
-export function MessageThread({ conversationKey, isDm, peerUid, newSince, messages, currentUid, query, hasMore, onLoadMore, savedIds, userName, userPhoto, receiptFor, onEdit, onDelete, onOpenProfile, onReact, onToggleSave, onOpenImage, onOpenThread, pinnedIds, onTogglePin, onRemind, onCreateTask, onCreateEvent, onOpenEvent, onOpenTask, onOpenEntity, onReply, onForward, onJump, onVote, onClosePoll, onAck, audienceUids }) {
+export function MessageThread({ topSlot, conversationKey, isDm, peerUid, newSince, messages, currentUid, query, hasMore, onLoadMore, savedIds, userName, userPhoto, receiptFor, onEdit, onDelete, onOpenProfile, onReact, onToggleSave, onOpenImage, onOpenThread, pinnedIds, onTogglePin, onRemind, onCreateTask, onCreateEvent, onOpenEvent, onOpenTask, onOpenEntity, onReply, onForward, onJump, onVote, onClosePoll, onAck, audienceUids }) {
   const scrollRef = useRef(null)
   const loadingOlderRef = useRef(null)
   const positionedRef = useRef(null) // conversationKey already positioned on open
@@ -289,6 +289,7 @@ export function MessageThread({ conversationKey, isDm, peerUid, newSince, messag
     <div className="relative flex min-h-0 flex-1 flex-col">
     {floatDay && <div className="pointer-events-none absolute left-0 right-0 top-2 z-20 flex justify-center md:hidden"><span className="ador-pop-in rounded-full bg-[#2C2C2E]/90 px-3 py-1 text-[12px] font-medium text-[#E4E4E4] backdrop-blur-md">{floatDay}</span></div>}
     <div ref={scrollRef} onScroll={onScroll} data-keep-scroll className="flex min-h-0 flex-1 flex-col overflow-x-hidden overflow-y-auto px-1 pb-0 pt-4 md:pb-4">
+      {!hasMore && !q && topSlot}
       {hasMore && !q && (
         <button type="button" onClick={loadOlder} className="mx-auto mb-3 rounded-full border border-white/[0.1] px-3 py-1 text-[12.5px] text-[#8A8A8A] hover:text-[#F5F5F5]">
           Cargar mensajes anteriores
