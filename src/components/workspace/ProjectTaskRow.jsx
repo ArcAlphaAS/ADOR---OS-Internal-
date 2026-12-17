@@ -69,7 +69,7 @@ export default function ProjectTaskRow({ task, workstream, workstreams = [], use
         <AnimatePresence mode="wait" initial={false}>
           {completed ? (
             <motion.span key="done" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.4, opacity: 0 }} transition={{ type: 'spring', stiffness: 500, damping: 22 }} className="flex items-center justify-center">
-              <CheckCircleIcon size={18} />
+              <CheckCircleIcon size={18} className="ador-check-draw" />
             </motion.span>
           ) : (
             <motion.span key="empty" initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.4, opacity: 0 }} transition={{ duration: 0.12 }} className="h-[15px] w-[15px] rounded-full border" style={{ borderColor: '#444444' }} />

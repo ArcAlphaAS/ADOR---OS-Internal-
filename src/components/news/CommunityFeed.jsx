@@ -23,6 +23,7 @@ import PersonAvatar, { ChatPeopleContext } from '../chat/PersonAvatar'
 import { SERIF } from './NewsLayout'
 import { EventFields, HonoreePicker, ResourceFields, EventBlock, AchievementBlock, ResourceCard, IdeaBar, PostText, MentionMenu, mentionCandidates, applyMention, resolveMentions } from './CommunityParts'
 import { useDrivePicker } from '../../hooks/useDrivePicker'
+import EmptyState from '../common/EmptyState'
 import { UsersIcon, CalendarIcon, FileIcon, ImageIcon, BookmarkIcon, MessageIcon, CloseIcon } from '../icons'
 import { notifyFail } from '../../lib/notifyFail'
 import { haptic } from '../../lib/haptics'
@@ -677,10 +678,8 @@ export default function CommunityFeed({ user, posts, isAdminUser, profile, query
         <Composer user={user} actorName={actorName} canOrganize={canOrganizeEvents(profile)} />
 
         {visible.length === 0 ? (
-          <div className="ador-glass ador-grain flex flex-col items-center gap-2 rounded-[22px] px-6 py-14 text-center">
-            <UsersIcon size={20} className="text-[#8A8A8A]" />
-            <p className="text-[14px] font-medium text-[#AAAAAA]">{posts.length ? 'Nada por aquí con este filtro' : 'Todavía no hay nada por aquí'}</p>
-            <p className="text-[13px] text-[#8A8A8A]">{posts.length ? 'Prueba con otra categoría o búsqueda.' : 'Sé el primero en compartir algo con el equipo.'}</p>
+          <div className="ador-glass ador-grain rounded-[22px]">
+            <EmptyState Icon={UsersIcon} className="py-14" title={posts.length ? 'Nada por aquí con este filtro' : 'Todavía no hay nada por aquí'} hint={posts.length ? 'Prueba con otra categoría o búsqueda.' : 'Sé el primero en compartir algo con el equipo.'} />
           </div>
         ) : (
           visible.map((post, index) => phone ? (

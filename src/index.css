@@ -1172,3 +1172,68 @@ html.ador-diag .ador-app-root { outline: 3px solid #ffd400; outline-offset: -3px
   .ador-chat-root button, .ador-chat-root a[href] { transition: none; }
   .ador-chat-root button:active, .ador-chat-root a[href]:active { transform: none; }
 }
+
+/* ═══ Sistema de diseño común (toda la app) ══════════════════════════════════════════════════
+   Una sola escala tipográfica, un solo tacto y un solo anillo de foco, sin tocar cada módulo.
+   Escala: 10 (insignias) · 11 (meta) · 12 · 12.5 · 13 · 14 · 15 · 16 · 17. Los tamaños intermedios
+   (10.5, 11.5, 13.5, 14.5) se acercan al más cercano para que no haya "casi iguales". */
+.text-\[10\.5px\] { font-size: 11px; }
+.text-\[11\.5px\] { font-size: 12px; }
+.text-\[13\.5px\] { font-size: 14px; }
+.text-\[14\.5px\] { font-size: 15px; }
+
+/* Contraste: los grises más apagados llegan a ≥ 4.5:1 sobre negro. */
+.text-\[\#6E6E73\] { color: #8A8A8E; }
+.text-\[\#767676\] { color: #8A8A8A; }
+.text-\[\#333333\] { color: #6E6E73; }
+
+/* Teléfono: lo secundario se lee mejor (medio punto más). */
+@media (max-width: 767px) {
+  .text-\[11px\] { font-size: 12px; }
+  .text-\[12px\] { font-size: 12.5px; }
+  .text-\[12\.5px\] { font-size: 13px; }
+}
+
+/* Tacto común: todo lo que se puede pulsar responde con un resorte corto, en toda la app.
+   (Inicio y Comunicación ya lo tenían; ahora es la regla.) */
+.ador-app-root button:not(:disabled):not([data-no-press]),
+.ador-app-root a[href]:not([data-no-press]) {
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ador-app-root button:not(:disabled):not([data-no-press]):active,
+.ador-app-root a[href]:not([data-no-press]):active {
+  transform: scale(0.97);
+  transition-duration: 0.12s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s;
+}
+@media (hover: hover) and (pointer: fine) {
+  .ador-app-root .ador-glass { transition: border-color 0.35s ease, background-color 0.35s ease; }
+  .ador-app-root .ador-glass:hover { border-color: rgba(255, 255, 255, 0.16); }
+}
+
+/* Foco con teclado: un anillo marfil, igual en todas partes. */
+.ador-app-root :focus-visible {
+  outline: 2px solid #F4EEE2;
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+.ador-app-root input:focus-visible,
+.ador-app-root textarea:focus-visible,
+.ador-app-root select:focus-visible { outline-offset: 0; }
+
+/* Táctil: los botones pequeños ganan zona de toque (≥ 44 px) sin cambiar su tamaño visible. */
+@media (pointer: coarse) {
+  .ador-app-root button[class*='h-5 ']:not(.absolute):not(.fixed):not(.sticky),
+  .ador-app-root button[class*='h-6 ']:not(.absolute):not(.fixed):not(.sticky),
+  .ador-app-root button[class*='h-7 ']:not(.absolute):not(.fixed):not(.sticky),
+  .ador-app-root button[class*='h-8 ']:not(.absolute):not(.fixed):not(.sticky),
+  .ador-app-root button[class*='h-9 ']:not(.absolute):not(.fixed):not(.sticky) { position: relative; }
+  .ador-app-root button[class*='h-5 ']:not(.absolute):not(.fixed):not(.sticky)::before,
+  .ador-app-root button[class*='h-6 ']:not(.absolute):not(.fixed):not(.sticky)::before,
+  .ador-app-root button[class*='h-7 ']:not(.absolute):not(.fixed):not(.sticky)::before,
+  .ador-app-root button[class*='h-8 ']:not(.absolute):not(.fixed):not(.sticky)::before,
+  .ador-app-root button[class*='h-9 ']:not(.absolute):not(.fixed):not(.sticky)::before { content: ''; position: absolute; inset: -8px; }
+}
+
+/* Estados vacíos: un único aspecto (icono suave, título, línea, acción). */
+.ador-empty-note { text-align: center; color: #8A8A8A; font-size: 13px; padding: 28px 12px; }

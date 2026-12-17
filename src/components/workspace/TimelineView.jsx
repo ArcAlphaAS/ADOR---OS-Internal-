@@ -4,6 +4,8 @@ import { priorityMeta, statusMeta, timelineEnd, STATUSES } from '../../lib/works
 import { applyTaskUpdate } from '../../lib/firestore'
 import { useToast } from '../../hooks/useToast'
 import TaskContextMenu from './TaskContextMenu'
+import EmptyState from '../common/EmptyState'
+import { CalendarIcon } from '../icons'
 
 const DAY_MS = 86400000
 
@@ -354,12 +356,7 @@ export default function TimelineView({ workstreams, tasksByWorkstream, onOpenTas
           )}
 
           {!hasDatedTasks && (
-            <div className="flex flex-col items-center gap-3 py-16">
-              <div className="ador-skeleton h-[2px] w-1/3 rounded-full" />
-              <p className="text-[14px] font-light text-[#8A8A8A]">
-                Sin tareas con fecha límite todavía — ponle fecha a una tarea desde su panel de detalle para que aparezca aquí.
-              </p>
-            </div>
+            <EmptyState Icon={CalendarIcon} className="py-16" title="Aún no hay tareas con fechas" hint="Ponle fecha a una tarea desde su panel de detalle y aparecerá aquí en la línea de tiempo." />
           )}
 
           <div className="flex flex-col gap-6 pt-5">

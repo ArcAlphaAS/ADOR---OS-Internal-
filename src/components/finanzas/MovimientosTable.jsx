@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { currencyPEN } from '../../lib/clientStages'
-import { SearchIcon } from '../icons'
+import { SearchIcon, WalletIcon } from '../icons'
+import EmptyState from '../common/EmptyState'
 import { movementsToCsv, downloadCsv } from '../../lib/financePeriod'
 import { monthLabel } from '../../lib/finance'
 import { MovimientoMenu, EditMovimientoModal } from './MovimientoMenu'
@@ -70,9 +71,9 @@ export default function MovimientosTable({ movements, onNavigate, scopeLabel, mo
       </div>
 
       {movements.length === 0 ? (
-        <p className="mt-8 text-center text-[13px] font-light text-[#8A8A8A]">Sin movimientos en este periodo</p>
+        <EmptyState Icon={WalletIcon} className="mt-4" title="Sin movimientos en este periodo" hint="Registra un ingreso o un gasto y aparecerá aquí." />
       ) : filtered.length === 0 ? (
-        <p className="mt-8 text-center text-[13px] font-light text-[#8A8A8A]">Sin resultados</p>
+        <EmptyState Icon={SearchIcon} className="mt-4" title="Sin resultados" hint="Prueba con otra palabra o quita algún filtro." />
       ) : (
         <>
           <div className="mt-4 max-h-[460px] overflow-y-auto pr-1">
