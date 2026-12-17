@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import { currencyPEN } from '../../lib/clientStages'
 import { quarterLabel } from '../../lib/finance'
 import { setQuarterlyTarget, setAnnualTarget } from '../../lib/firestore'
@@ -12,24 +12,22 @@ import { EditIcon, PlusIcon } from '../icons'
 // Workspace's own ProgressDonut (HoyRightRail.jsx), reused here instead of
 // inventing a third progress-visual style.
 function GoalRing({ pct, color }) {
+  const reduce = useReducedMotion()
   const radius = 38
   const circumference = 2 * Math.PI * radius
-  const offset = circumference * (1 - Math.min(1, pct / 100))
+  const offset = circumference * (1 - Math.max(0, Math.min(1, pct / 100)))
+  const spring = reduce ? { duration: 0 } : { type: 'spring', stiffness: 80, damping: 20, mass: 0.9 }
+  const ring = { cx: 46, cy: 46, r: radius, fill: 'none', strokeLinecap: 'round', strokeDasharray: circumference, initial: { strokeDashoffset: circumference }, animate: { strokeDashoffset: offset }, transition: spring }
   return (
-    <svg width="92" height="92" viewBox="0 0 92 92" className="flex-shrink-0 -rotate-90">
+    <svg width="104" height="104" viewBox="-6 -6 104 104" className="flex-shrink-0 -rotate-90 overflow-visible">
       <circle cx="46" cy="46" r={radius} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="8" />
-      <circle
-        cx="46"
-        cy="46"
-        r={radius}
-        fill="none"
-        stroke={color}
-        strokeWidth="8"
-        strokeLinecap="round"
-        strokeDasharray={circumference}
-        strokeDashoffset={offset}
-        style={{ transition: 'stroke-dashoffset 0.6s ease' }}
-      />
+      {pct > 0.4 && (
+        <>
+          {/* Resplandor: el mismo arco, más grueso y desenfocado, detrás. */}
+          <motion.circle {...ring} stroke={color} strokeWidth="9" opacity="0.55" style={{ filter: 'blur(7px)' }} />
+          <motion.circle {...ring} stroke={color} strokeWidth="8" />
+        </>
+      )}
     </svg>
   )
 }
