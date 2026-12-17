@@ -1262,3 +1262,10 @@ html.ador-diag .ador-app-root { outline: 3px solid #ffd400; outline-offset: -3px
 .ador-rows > *:nth-child(5) { animation-delay: 0.14s; }
 .ador-rows > *:nth-child(6) { animation-delay: 0.175s; }
 @media (prefers-reduced-motion: reduce) { .ador-rows > * { animation: none; } }
+
+/* Fondos de modales: el desenfoque empieza a la vez que la ventana. Antes el fondo animaba su opacidad con el
+   desenfoque puesto y el navegador lo aplicaba tarde (~1 s). Ahora la opacidad se queda fija y el fondo y el
+   desenfoque se animan como valores; las tarjetas de dentro ya traen su propia animación. */
+.fixed.inset-0[class*="backdrop-blur"] { opacity: 1 !important; animation: ador-scrim-in 0.22s ease-out; }
+@keyframes ador-scrim-in { from { background-color: transparent; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } }
+@media (prefers-reduced-motion: reduce) { .fixed.inset-0[class*="backdrop-blur"] { animation: none; } }
