@@ -159,6 +159,25 @@ const GROUPS = [
   { title: 'Conocimiento y comunidad', ids: ['conocimiento', 'news', 'directorio'] },
   { title: 'Sistema', ids: ['admin'] },
 ]
+// Iconos de aplicación como en iOS: un cuadrado de esquinas suaves con degradado vivo y el símbolo en blanco.
+const TILE = {
+  objetivos: ['#F58D80', '#C5524B'],
+  finanzas: ['#6FD09A', '#2E9468'],
+  calendario: ['#F6A0B8', '#CC5C85'],
+  conocimiento: ['#74C6DC', '#3A8EA9'],
+  news: ['#EBCB7C', '#BC9338'],
+  directorio: ['#93A0F0', '#5660C4'],
+  'ador-ia': ['#BC9CF5', '#7A56CC'],
+  admin: ['#A4A4AB', '#66666C'],
+}
+const Squircle = ({ id, size = 56, radius = 13, children }) => {
+  const [a, b] = TILE[id] || ['#A4A4AB', '#66666C']
+  return (
+    <span className="relative flex flex-shrink-0 items-center justify-center text-white" style={{ width: size, height: size, borderRadius: radius, background: `linear-gradient(160deg, ${a}, ${b})`, boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.28), 0 2px 8px rgba(0,0,0,0.35)' }}>
+      {children}
+    </span>
+  )
+}
 const SPR = { type: 'spring', stiffness: 420, damping: 26 }
 
 function MoreContent({ more, query, setQuery, activeModule, badges, onGo }) {
@@ -184,10 +203,10 @@ function MoreContent({ more, query, setQuery, activeModule, badges, onGo }) {
           transition={{ ...SPR, delay: delay() }}
           whileTap={{ scale: 0.97 }}
           onClick={() => onGo(ia.id)}
-          className="flex items-center gap-3.5 rounded-[22px] bg-gradient-to-br from-[#33302A] to-[#1E1D1B] p-4 text-left"
+          className="flex items-center gap-3.5 rounded-[22px] bg-gradient-to-br from-[#2A2830] to-[#1C1C1E] p-4 text-left"
         >
-          <motion.span animate={{ rotate: [0, 12, -8, 0] }} transition={{ duration: 4, repeat: Infinity, repeatDelay: 3, ease: 'easeInOut' }} className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-white/[0.1] text-[#F4EEE2]">
-            <ia.Icon size={22} />
+          <motion.span animate={{ rotate: [0, 10, -7, 0] }} transition={{ duration: 4, repeat: Infinity, repeatDelay: 3, ease: 'easeInOut' }} className="flex">
+            <Squircle id="ador-ia" size={48} radius={12}><ia.Icon size={24} /></Squircle>
           </motion.span>
           <span className="min-w-0 flex-1">
             <span className="block text-[16px] font-semibold text-[#F5F5F5]">ADOR IA</span>
@@ -207,23 +226,24 @@ function MoreContent({ more, query, setQuery, activeModule, badges, onGo }) {
                 <motion.button
                   key={m.id}
                   type="button"
-                  initial={{ opacity: 0, y: 16, scale: 0.94 }}
+                  initial={{ opacity: 0, y: 16, scale: 0.9 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   transition={{ ...SPR, delay: delay() }}
-                  whileTap={{ scale: 0.93 }}
+                  whileTap={{ scale: 0.9 }}
                   onClick={() => onGo(m.id)}
-                  className={`flex items-center rounded-[20px] ${g.items.length === 1 ? 'flex-row gap-3.5 px-4 py-3 text-left' : 'flex-col gap-2 px-1.5 pb-3 pt-3.5 text-center'}`}
-                  style={{ background: on ? '#F5F5F5' : '#232325' }}
+                  className={`flex items-center ${g.items.length === 1 ? 'flex-row gap-3.5 rounded-[20px] bg-[#232325] px-4 py-3 text-left' : 'flex-col gap-2 px-1 py-1.5 text-center'}`}
                 >
-                  <span className="relative flex h-[44px] w-[44px] items-center justify-center rounded-full" style={{ background: on ? '#0A0A0A' : `${moduleColor(m.id)}2E`, color: on ? '#F5F5F5' : moduleColor(m.id) }}>
-                    <m.Icon size={21} />
+                  <span className="relative" style={on ? { filter: 'drop-shadow(0 0 0 #fff)' } : undefined}>
+                    <span className="block rounded-[14px]" style={on ? { boxShadow: '0 0 0 2.5px #F5F5F5' } : undefined}>
+                      <Squircle id={m.id} size={g.items.length === 1 ? 44 : 58} radius={g.items.length === 1 ? 11 : 14}><m.Icon size={g.items.length === 1 ? 21 : 26} /></Squircle>
+                    </span>
                     {badges[m.id] > 0 && (
-                      <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 520, damping: 15 }} className="absolute -right-1 -top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold text-[#1C1A16] ring-2 ring-[#232325]" style={{ background: '#F4EEE2' }}>
+                      <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 520, damping: 15 }} className="absolute -right-1.5 -top-1.5 flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-[#FF5A4F] px-1 text-[10.5px] font-bold text-white ring-2 ring-[#1C1C1E]">
                         {badges[m.id] > 9 ? '9+' : badges[m.id]}
                       </motion.span>
                     )}
                   </span>
-                  <span className={`block text-[12px] font-semibold leading-tight ${g.items.length === 1 ? 'text-[14px]' : 'w-full'}`} style={{ color: on ? '#0A0A0A' : '#F5F5F5', overflowWrap: 'anywhere' }}>{m.label}</span>
+                  <span className={`block text-[12px] font-medium leading-tight text-[#F5F5F5] ${g.items.length === 1 ? 'text-[14px]' : 'w-full'}`}>{m.label}</span>
                 </motion.button>
               )
             })}
