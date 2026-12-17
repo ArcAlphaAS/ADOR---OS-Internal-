@@ -237,7 +237,7 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
         workload={workload}
       />
 
-      <div className={`min-w-0 flex-1 px-4 md:px-8 ${phone ? 'pb-4 pt-6' : 'overflow-y-auto pb-16 pt-[88px] [scrollbar-gutter:stable] lg:pt-[104px]'}`}>
+      <div className={`min-w-0 flex-1 px-4 md:px-8 ${phone ? 'pb-[calc(var(--sab,0px)+120px)] pt-6' : 'overflow-y-auto pb-16 pt-[88px] [scrollbar-gutter:stable] lg:pt-[104px]'}`}>
         {/* Hoy renders its own richer header (date, rotating quote, live
             stats — see HoyHeader in HoyView.jsx), so the generic
             title/subtitle here would just be a redundant second "Hoy"

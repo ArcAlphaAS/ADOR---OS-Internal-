@@ -269,15 +269,15 @@ function FocusCard({ task, workstream, onStartFocus, reason }) {
   const meta = task.priority ? priorityMeta(task.priority) : null
 
   return (
-    <div className="ador-glass ador-grain flex items-center justify-between gap-4 rounded-2xl px-5 py-4">
-      <div className="flex min-w-0 items-center gap-3">
+    <div className="ador-glass ador-grain flex flex-col gap-3.5 rounded-[22px] px-5 py-4 md:flex-row md:items-center md:justify-between md:gap-4 md:rounded-2xl">
+      <div className="flex min-w-0 items-start gap-3 md:items-center">
         <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-white/10 text-[#F4EEE2]">
           <ListViewIcon size={16} />
         </span>
         <div className="min-w-0">
           <p className="text-[12.5px] text-[#8E8E93]">Enfoque actual</p>
-          <p className="truncate text-[15px] font-semibold text-[#F5F5F5]">{task.title}</p>
-          <div className="mt-0.5 flex items-center gap-2 text-[11px] text-[#8A8A8A]">
+          <p className="line-clamp-2 text-[17px] font-semibold leading-snug text-[#F5F5F5] md:truncate md:text-[15px]">{task.title}</p>
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12.5px] text-[#8A8A8A] md:mt-0.5 md:text-[11px]">
             {workstream && <span>{workstream.name}</span>}
             {reason && <span className="text-[#BDBDBD]">· {reason}</span>}
             {meta && (
@@ -291,7 +291,7 @@ function FocusCard({ task, workstream, onStartFocus, reason }) {
       <button
         type="button"
         onClick={() => onStartFocus(task)}
-        className="flex flex-shrink-0 items-center gap-2 rounded-full px-4 py-2 text-[13px] font-medium text-[#0A0A0A] transition-opacity duration-150 hover:opacity-90"
+        className="flex h-11 w-full flex-shrink-0 items-center justify-center gap-2 rounded-full px-4 text-[14px] font-semibold text-[#0A0A0A] transition-opacity duration-150 hover:opacity-90 md:h-auto md:w-auto md:py-2 md:text-[13px] md:font-medium"
         style={{ background: '#F5F5F5' }}
       >
         <PlayIcon size={12} /> Iniciar enfoque
