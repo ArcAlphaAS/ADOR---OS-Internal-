@@ -1269,3 +1269,8 @@ html.ador-diag .ador-app-root { outline: 3px solid #ffd400; outline-offset: -3px
 .fixed.inset-0[class*="backdrop-blur"] { opacity: 1 !important; animation: ador-scrim-in 0.22s ease-out; }
 @keyframes ador-scrim-in { from { background-color: transparent; -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } }
 @media (prefers-reduced-motion: reduce) { .fixed.inset-0[class*="backdrop-blur"] { animation: none; } }
+
+/* Estados vacíos: aparecen con un desvanecido corto y un leve ascenso, no de golpe. */
+@keyframes ador-empty-in { from { opacity: 0; transform: translateY(6px) scale(0.985); } to { opacity: 1; transform: none; } }
+.ador-empty-in { animation: ador-empty-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.08s backwards; }
+@media (prefers-reduced-motion: reduce) { .ador-empty-in { animation: none; } }

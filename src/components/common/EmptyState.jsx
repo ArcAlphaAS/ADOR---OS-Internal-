@@ -3,7 +3,7 @@
 // el suyo (texto gris suelto, "Sin datos todavía"…).
 export default function EmptyState({ title, hint, actionLabel, onAction, Icon, compact = false, className = '' }) {
   return (
-    <div className={`flex flex-col items-center text-center ${compact ? 'gap-1 py-5' : 'gap-1.5 py-9'} ${className}`}>
+    <div className={`ador-empty-in flex flex-col items-center text-center ${compact ? 'gap-1 py-5' : 'gap-1.5 py-9'} ${className}`}>
       {Icon && (
         <span className="mb-2 flex h-14 w-14 items-center justify-center rounded-full bg-white/[0.06] text-[#8E8E93]">
           <Icon size={26} />
