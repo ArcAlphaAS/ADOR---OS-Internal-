@@ -129,8 +129,18 @@ export default function BottomNav({ activeModule, onNavigate, canSee, badges = {
       {createPortal(
         <AnimatePresence>
           {moreOpen && (
-            <motion.div key="more" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[45] lg:hidden" onClick={() => setMoreOpen(false)}>
-              <motion.div className="absolute inset-0 bg-black/45 backdrop-blur-[8px]" style={{ opacity: sheet.backdrop }} />
+            <motion.div key="more" className="fixed inset-0 z-[45] lg:hidden" onClick={() => setMoreOpen(false)}>
+              {/* El desenfoque se anima como valor (no con opacidad del padre): así empieza en el mismo instante que la hoja. */}
+              <motion.div
+                className="absolute inset-0"
+                initial={{ backdropFilter: 'blur(0px)', WebkitBackdropFilter: 'blur(0px)' }}
+                animate={{ backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}
+                exit={{ backdropFilter: 'blur(0px)', WebkitBackdropFilter: 'blur(0px)' }}
+                transition={{ duration: 0.22, ease: 'easeOut' }}
+              />
+              <motion.div className="absolute inset-0 bg-black/45" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
+                <motion.div className="absolute inset-0" style={{ opacity: sheet.backdrop }} />
+              </motion.div>
               <motion.div
                 initial={{ y: 40 }}
                 animate={{ y: 0 }}
