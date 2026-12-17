@@ -16,7 +16,8 @@ import { useEscape } from '../../hooks/useEscape'
 import Avatar from './Avatar'
 import StatusPanel from './StatusPanel'
 import PersonAvatar from '../chat/PersonAvatar'
-import { subscribeMyPresence, subscribeUsers, dmIdFor } from '../../lib/firestore'
+import { subscribeMyPresence, subscribeUsers, dmIdFor, subscribeUserProfile } from '../../lib/firestore'
+import { NOTIFY_PREFS, prefOn } from '../../lib/notifyPrefs'
 import { presenceOf, userLabel } from '../../lib/chat'
 import { isAdmin as isAdminProfile } from '../../lib/permissions'
 import { withTimeout } from '../../lib/workspace'
@@ -124,6 +125,9 @@ export default function PhoneProfile({ user, isAdmin, onClose, onEditProfile, on
   const showToast = useToast()
   const photo = useUserPhoto(user?.uid, user?.photoURL)
   const [push, setPush] = useState(null)
+  const [prefProfile, setPrefProfile] = useState(null)
+  useEffect(() => (user?.uid && user.uid !== 'preview' ? subscribeUserProfile(user.uid, setPrefProfile) : undefined), [user?.uid])
+  const prefCount = prefProfile ? NOTIFY_PREFS.filter((p) => prefOn(prefProfile, p.id)).length : null
   const [busy, setBusy] = useState(false)
   const [installable, setInstallable] = useState(canInstallApp)
   useEffect(() => onInstallAvailability(setInstallable), [])
@@ -207,23 +211,13 @@ export default function PhoneProfile({ user, isAdmin, onClose, onEditProfile, on
           {isAdmin && <Row icon={I.shield} label="Administración" hint="Accesos, plantillas y datos" onClick={onAdmin} />}
         </Group>
 
-        <p className="mb-2 mt-6 px-3 text-[13px] font-medium text-[#8E8E93]">Qué avisos recibir</p>
-        <Group>
-          <NotifyPrefs user={user} phone />
-        </Group>
         <p className="mb-2 mt-6 px-3 text-[13px] font-medium text-[#8E8E93]">Preferencias</p>
         <Group>
-          <Row icon={I.moon} label="Pantalla de reposo" hint="Bloquear ahora" onClick={() => { onClose?.(); setTimeout(lockNow, 250) }} />
-          <FaceLockToggle user={user} large />
-          <ReadReceiptsToggle user={user} large />
-          <div className="px-5 py-3.5">
-            <p className="mb-2.5 text-[16px] text-[#F5F5F5]">Calidad de notas de voz</p>
-            <VoiceQualityPicker />
-          </div>
+          <Row icon={I.bell} label="Avisos" hint={prefCount != null ? `${prefCount} de ${NOTIFY_PREFS.length} activos · ${pushHint}` : pushHint} onClick={() => setSheet('avisos')} />
+          <Row icon={I.shield} label="Privacidad y chat" hint="Face ID, confirmación de lectura, notas de voz" onClick={() => setSheet('privacidad')} />
           <Row icon={I.moon} label="Tema" hint="Oscuro o claro" right={<ThemeSegment />} />
-          {(push === 'on' || push === 'off') && <Row icon={I.bell} label="Avisos" hint={pushHint} right={<BellToggle size="md" radius={22} waves badge={false} pressed={push === 'on'} disabled={busy} offLabel="Activar" onLabel="Activados" label="Avisos en este dispositivo" onChange={(v) => { if (v && push === 'off') turnOnPush() }} />} />}
-          {push && push !== 'on' && push !== 'off' && <Row icon={I.bell} label="Avisos" hint={pushHint} />}
           <Row icon={I.globe} label="Idioma" right={<span className="flex items-center gap-2 text-[14px] text-[#8E8E93]">Español <Chev /></span>} onClick={() => setSheet('idioma')} />
+          <Row icon={I.moon} label="Pantalla de reposo" hint="Bloquear ahora" onClick={() => { onClose?.(); setTimeout(lockNow, 250) }} />
           {installable && <Row icon={I.download} label="Instalar la app" hint="Ábrela desde tu pantalla de inicio" onClick={() => installApp().then((ok) => ok && showToast('Instalada'))} />}
         </Group>
 
@@ -256,6 +250,30 @@ export default function PhoneProfile({ user, isAdmin, onClose, onEditProfile, on
         {sheet === 'estado' && (
           <MiniSheet key="estado" title="Tu estado" onClose={() => setSheet(null)}>
             <StatusPanel uid={user.uid} presence={presence} big onDone={() => setSheet(null)} />
+          </MiniSheet>
+        )}
+        {sheet === 'avisos' && (
+          <MiniSheet key="avisos" title="Avisos" onClose={() => setSheet(null)}>
+            <Group>
+            {(push === 'on' || push === 'off') && <Row icon={I.bell} label="En este dispositivo" hint={pushHint} right={<BellToggle size="md" radius={22} waves badge={false} pressed={push === 'on'} disabled={busy} offLabel="Activar" onLabel="Activados" label="Avisos en este dispositivo" onChange={(v) => { if (v && push === 'off') turnOnPush() }} />} />}
+            {push && push !== 'on' && push !== 'off' && <Row icon={I.bell} label="En este dispositivo" hint={pushHint} />}
+            </Group>
+            <p className="mb-2 mt-5 px-3 text-[13px] font-medium text-[#8E8E93]">Qué avisos recibir</p>
+            <Group>
+              <NotifyPrefs user={user} phone />
+            </Group>
+          </MiniSheet>
+        )}
+        {sheet === 'privacidad' && (
+          <MiniSheet key="privacidad" title="Privacidad y chat" onClose={() => setSheet(null)}>
+            <Group>
+              <FaceLockToggle user={user} large />
+              <ReadReceiptsToggle user={user} large />
+              <div className="px-5 py-3.5">
+                <p className="mb-2.5 text-[16px] text-[#F5F5F5]">Calidad de notas de voz</p>
+                <VoiceQualityPicker />
+              </div>
+            </Group>
           </MiniSheet>
         )}
         {sheet === 'idioma' && (
