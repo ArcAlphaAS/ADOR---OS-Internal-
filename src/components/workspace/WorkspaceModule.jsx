@@ -109,7 +109,10 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
     })
   }, [user?.uid])
 
+  const dirRef = useRef(0)
   const changeView = (next) => {
+    // El contenido nuevo entra desde el lado hacia el que te mueves en las pestañas.
+    dirRef.current = Math.sign(VIEWS.findIndex((v) => v.id === next) - VIEWS.findIndex((v) => v.id === view))
     setView(next)
     if (user?.uid && user.uid !== 'preview') saveUserProfile(user.uid, { workspaceView: next })
   }
@@ -378,7 +381,7 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
         {phone && !loaded && view !== 'kanban' && <CardSkeleton rows={5} />}
         <AnimatePresence initial={false}>
           {phone && !loaded && view !== 'kanban' ? null : view === 'hoy' ? (
-            <motion.div key="hoy" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
+            <motion.div key="hoy" initial={{ opacity: 0, x: dirRef.current * 22 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
               {!phone && (
                 <div className="mb-5 flex justify-end">
                   <div className="inline-flex gap-0.5 rounded-full bg-white/[0.07] p-1" role="tablist" aria-label="Cómo ver tus tareas">
@@ -425,7 +428,7 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
               )}
             </motion.div>
           ) : view === 'lista' ? (
-            <motion.div key="lista" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
+            <motion.div key="lista" initial={{ opacity: 0, x: dirRef.current * 22 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
               {phone ? (
                 <PhoneLista workstreams={visibleWorkstreams} tasksByWorkstream={visibleTasksByWorkstream} workstreamById={workstreamById} userById={userById} onOpenTask={openTaskPanel} actorUserId={user?.uid} actorName={actorName} emptyLabel={onlyMine ? 'Personal' : 'General'} sort={sort} groupBy={group} filtersActive={filtersOn} />
               ) : onlyMine ? (
@@ -464,7 +467,7 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
               )}
             </motion.div>
           ) : view === 'kanban' ? (
-            <motion.div key="kanban" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
+            <motion.div key="kanban" initial={{ opacity: 0, x: dirRef.current * 22 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
               <KanbanView
                 tasks={visibleTasks}
                 workstreamById={workstreamById}
@@ -475,7 +478,7 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
               />
             </motion.div>
           ) : view === 'calendario' ? (
-            <motion.div key="calendario" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
+            <motion.div key="calendario" initial={{ opacity: 0, x: dirRef.current * 22 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
               {phone ? (
                 <PhoneTaskCalendar tasks={visibleTasks} workstreamById={workstreamById} workstreams={workstreams} userById={userById} actorUserId={user?.uid} actorName={actorName} onOpenTask={openTaskPanel} />
               ) : (
@@ -483,7 +486,7 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
               )}
             </motion.div>
           ) : (
-            <motion.div key="timeline" initial={{ opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
+            <motion.div key="timeline" initial={{ opacity: 0, x: dirRef.current * 22 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
               {phone ? (
                 <PhoneAgenda tasks={visibleTasks} workstreamById={workstreamById} workstreams={workstreams} userById={userById} actorUserId={user?.uid} actorName={actorName} onOpenTask={openTaskPanel} />
               ) : (

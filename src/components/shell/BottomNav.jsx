@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { SHEET, swipeToClose } from '../../lib/motion'
+import { SHEET } from '../../lib/motion'
 import { haptic } from '../../lib/haptics'
 import { moduleColor } from '../../lib/moduleColors'
+import { useSheetDrag } from '../../hooks/useSheetDrag'
 import { useSheetScale } from '../../hooks/useSheetScale'
 import {
   HomeIcon,
@@ -107,6 +108,7 @@ export default function BottomNav({ activeModule, onNavigate, canSee, badges = {
   }
 
   useSheetScale(moreOpen)
+  const sheet = useSheetDrag(() => setMoreOpen(false), moreOpen)
   return (
     <>
       {/* A floating capsule just above the home indicator, not a
@@ -127,21 +129,21 @@ export default function BottomNav({ activeModule, onNavigate, canSee, badges = {
       {createPortal(
         <AnimatePresence>
           {moreOpen && (
-            <motion.div key="more" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[45] bg-black/45 backdrop-blur-[8px] lg:hidden" onClick={() => setMoreOpen(false)}>
+            <motion.div key="more" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="fixed inset-0 z-[45] lg:hidden" onClick={() => setMoreOpen(false)}>
+              <motion.div className="absolute inset-0 bg-black/45 backdrop-blur-[8px]" style={{ opacity: sheet.backdrop }} />
               <motion.div
                 initial={{ y: 40 }}
                 animate={{ y: 0 }}
                 exit={{ y: 40 }}
                 transition={SHEET}
-                {...swipeToClose('y', () => setMoreOpen(false))}
                 onClick={(e) => e.stopPropagation()}
                 className="absolute inset-x-3 mx-auto max-w-[680px]"
                 style={{ bottom: 'calc(max(8px, calc(var(--sab) - 22px)) - var(--ios-gap, 0px) + 74px)' }}
               >
-                <div className="ador-modal-surface rounded-[30px] px-3.5 pb-3.5 pt-3">
+                <motion.div ref={sheet.sheetRef} data-sheet-managed style={{ y: sheet.y }} className="ador-modal-surface rounded-[30px] px-3.5 pb-3.5 pt-3">
                   <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20" />
-                  <MoreContent more={more} query={query} setQuery={setQuery} activeModule={activeModule} badges={badges} onGo={(id) => { haptic(); go(id) }} />
-                </div>
+                  <MoreContent scrollRef={sheet.scrollRef} more={more} query={query} setQuery={setQuery} activeModule={activeModule} badges={badges} onGo={(id) => { haptic(); go(id) }} />
+                </motion.div>
               </motion.div>
             </motion.div>
           )}
@@ -172,7 +174,7 @@ const Squircle = ({ id, size = 56, radius = 13, tint, children }) => {
 }
 const SPR = { type: 'spring', stiffness: 420, damping: 26 }
 
-function MoreContent({ more, query, setQuery, activeModule, badges, onGo }) {
+function MoreContent({ scrollRef, more, query, setQuery, activeModule, badges, onGo }) {
   const q = query.trim().toLowerCase()
   const match = (m) => !q || `${m.label} ${m.hint}`.toLowerCase().includes(q)
   const byId = Object.fromEntries(more.map((m) => [m.id, m]))
@@ -181,7 +183,7 @@ function MoreContent({ more, query, setQuery, activeModule, badges, onGo }) {
   let n = 0
   const delay = () => 0.05 + n++ * 0.035
   return (
-    <div className="flex max-h-[68vh] flex-col gap-3.5 overflow-y-auto overflow-x-hidden pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ overscrollBehavior: 'contain' }}>
+    <div ref={scrollRef} className="flex max-h-[68vh] flex-col gap-3.5 overflow-y-auto overflow-x-hidden pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ overscrollBehavior: 'contain' }}>
       <motion.label initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPR, delay: 0.02 }} className="flex items-center gap-2.5 rounded-[14px] bg-white/[0.07] px-3.5 py-2.5">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar módulo" aria-label="Buscar módulo" className="min-w-0 flex-1 bg-transparent text-[16px] text-[#F5F5F5] outline-none placeholder:text-[#8E8E93]" />
