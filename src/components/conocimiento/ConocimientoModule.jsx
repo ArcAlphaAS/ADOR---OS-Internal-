@@ -2,6 +2,7 @@ import { registerUndo } from '../../lib/undo'
 import { BranchGroup, BranchRow } from '../common/BranchTree'
 import CardSkeleton from '../common/CardSkeleton'
 import { useGrowFrom } from '../../hooks/useGrowFrom'
+import { markEdgeHandled } from '../../hooks/useEdgeSwipeBack'
 import { useState, useEffect, useMemo, useRef } from 'react'
 import ContextMenu from '../common/ContextMenu'
 import ConfirmDeleteModal from '../common/ConfirmDeleteModal'
@@ -981,7 +982,7 @@ export default function ConocimientoModule({ user, focusDocId, onFocusHandled })
           edge.current = null
           if (!st) return
           const t = e.changedTouches[0]
-          if (t.clientX - st.x > 80 && Math.abs(t.clientY - st.y) < 60) goBack()
+          if (t.clientX - st.x > 80 && Math.abs(t.clientY - st.y) < 60) { markEdgeHandled(); goBack() }
         },
       }
     : {}

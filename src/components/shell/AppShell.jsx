@@ -11,6 +11,7 @@ import AssignmentConfirmGate from './AssignmentConfirmGate'
 import IncomingCallGate, { OutgoingCallBanner } from './IncomingCallGate'
 import ReminderGate from './ReminderGate'
 import ChatMessageToaster from './ChatMessageToaster'
+import { useGlobalEdgeBack } from '../../hooks/useEdgeSwipeBack'
 import { useChatUnreadCount } from '../../hooks/useChatNotifications'
 import { useNewsAttention, useNewsPublisher } from '../../hooks/useNews'
 import { getUserProfile, markOnboardingSeen } from '../../lib/firestore'
@@ -251,6 +252,12 @@ export default function AppShell({ user, onSignOut, onUpdateDisplayName, onReset
       apply()
     }
   }
+
+  // Gesto de volver, igual en todas partes: cierra lo abierto al frente o vuelve a la pantalla anterior.
+  const prevModule = useRef('inicio')
+  const lastModule = useRef(activeModule)
+  if (lastModule.current !== activeModule) { prevModule.current = lastModule.current; lastModule.current = activeModule }
+  useGlobalEdgeBack(() => { if (activeModule !== 'inicio') navigateTo(prevModule.current && prevModule.current !== activeModule ? prevModule.current : 'inicio') }, true)
 
   const mountedIds = kept.includes(activeModule) ? kept : [...kept, activeModule]
   useEffect(() => {

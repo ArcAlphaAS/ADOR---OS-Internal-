@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { markEdgeHandled } from '../../hooks/useEdgeSwipeBack'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   createChatChannel,
@@ -793,7 +794,7 @@ export default function ChatModule({ user, focus, onFocusHandled, onNavigate, sc
           edgeSwipe.current = null
           if (!st) return
           const t = e.changedTouches[0]
-          if (t.clientX - st.x > 80 && Math.abs(t.clientY - st.y) < 60) setMobilePane('list')
+          if (t.clientX - st.x > 80 && Math.abs(t.clientY - st.y) < 60) { markEdgeHandled(); setMobilePane('list') }
         }}
       >
         <button type="button" onClick={() => setMobilePane('list')} className={`mb-2 items-center gap-1.5 self-start rounded-full px-2 py-1 text-[13px] text-[#AAAAAA] active:bg-white/[0.06] md:hidden ${immersive ? 'hidden' : 'flex'}`}>

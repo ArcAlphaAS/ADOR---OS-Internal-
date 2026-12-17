@@ -179,15 +179,29 @@ export default function PhoneProfile({ user, isAdmin, onClose, onEditProfile, on
           <h1 className="text-[17px] font-semibold text-[#F5F5F5]">Perfil</h1>
         </div>
 
-        <button type="button" onClick={onEditProfile} className="mt-4 flex w-full items-center gap-4 rounded-[26px] bg-[#1C1C1E] p-4 text-left active:bg-[#242426]">
-          <Avatar photoURL={photo} displayName={user?.displayName} email={user?.email} size={58} />
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[19px] font-semibold text-[#F5F5F5]">{user?.displayName || 'Tu cuenta'}</span>
-            <span className="block truncate text-[13.5px] text-[#8E8E93]">{user?.email}</span>
-            <span className="mt-1 inline-block rounded-full bg-white/[0.08] px-2.5 py-[2px] text-[11.5px] text-[#C9C9C9]">{isAdmin ? 'Administrador' : 'Miembro'}</span>
-          </span>
-          <Chev />
-        </button>
+        <div className="mt-3 flex flex-col items-center text-center">
+          <button type="button" onClick={onEditProfile} aria-label="Editar mi perfil" className="relative rounded-full active:scale-95">
+            <Avatar photoURL={photo} displayName={user?.displayName} email={user?.email} size={96} />
+            <span className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-black bg-[#2C2C2E] text-[#F4EEE2]">{sv(<><path d="M4 8.5A1.5 1.5 0 0 1 5.500 7h2l1.200-2h6.600l1.200 2h2A1.500 1.500 0 0 1 20 8.500v9A1.500 1.500 0 0 1 18.500 19h-13A1.500 1.500 0 0 1 4 17.500v-9Z" /><circle cx="12" cy="13" r="3.200" /></>, 15)}</span>
+          </button>
+          <h2 className="mt-3.5 max-w-full truncate text-[26px] font-semibold tracking-[-0.02em] text-[#F5F5F5]">{user?.displayName || 'Tu cuenta'}</h2>
+          <p className="max-w-full truncate text-[14px] text-[#8E8E93]">{user?.email}</p>
+          <span className="mt-2 inline-block rounded-full bg-white/[0.08] px-3 py-[3px] text-[12px] text-[#C9C9C9]">{isAdmin ? 'Administrador' : 'Miembro'}</span>
+        </div>
+
+        <div className="mt-5 grid grid-cols-3 gap-2.5">
+          {[
+            [I.user, 'Editar perfil', onEditProfile, null],
+            [<span key="d" style={{ color: me.color }}>{I.dot}</span>, 'Estado', () => setSheet('estado'), me.label],
+            [I.help, 'Ayuda', () => setSheet('ayuda'), null],
+          ].map(([icon, label, fn, sub]) => (
+            <button key={label} type="button" onClick={fn} className="flex flex-col items-center gap-1.5 rounded-[22px] bg-[#1C1C1E] px-2 pb-3 pt-3.5 active:bg-[#242426]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#2C2C2E] text-[#E4DCCB]">{icon}</span>
+              <span className="text-[13px] font-medium text-[#F5F5F5]">{label}</span>
+              {sub && <span className="-mt-1 max-w-full truncate text-[11.5px] text-[#8E8E93]">{sub}</span>}
+            </button>
+          ))}
+        </div>
 
         <div className="mt-3 flex items-center gap-4 rounded-[26px] bg-gradient-to-br from-[#2A2A2D] to-[#141415] p-5">
           <span className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-white/[0.1] text-[#F4EEE2]">{I.spark}</span>
@@ -198,15 +212,8 @@ export default function PhoneProfile({ user, isAdmin, onClose, onEditProfile, on
           <button type="button" onClick={onShowOnboarding} className="rounded-full bg-[#F5F5F5] px-4 py-2 text-[13.5px] font-semibold text-[#0A0A0A]">Ver</button>
         </div>
 
-        <div className="mt-3">
-          <Group>
-            <Row icon={<span style={{ color: me.color }}>{I.dot}</span>} label="Estado" hint={me.label} onClick={() => setSheet('estado')} />
-          </Group>
-        </div>
-
         <p className="mb-2 mt-6 px-3 text-[13px] font-medium text-[#8E8E93]">Cuenta</p>
         <Group>
-          <Row icon={I.user} label="Mi perfil" hint="Nombre, foto y cumpleaños" onClick={onEditProfile} />
           <Row icon={I.key} label="Cambiar contraseña" hint="Te enviamos un correo" onClick={resetPassword} />
           {isAdmin && <Row icon={I.shield} label="Administración" hint="Accesos, plantillas y datos" onClick={onAdmin} />}
         </Group>
