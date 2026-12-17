@@ -18,6 +18,7 @@ import {
   subscribeInterventionTemplate,
   saveInterventionTemplate,
   subscribeErrorLogs,
+  subscribeMaintenance,
   resolveErrorLog,
 } from '../../lib/firestore'
 import { isAdmin as isAdminProfile } from '../../lib/permissions'
@@ -26,6 +27,8 @@ import { presenceOf } from '../../lib/chat'
 import { inviteMember, resendAccessEmail } from '../../lib/invite'
 import { withTimeout, LAYERS, PRIORITIES, layerWeekSpan } from '../../lib/workspace'
 import { useToast } from '../../hooks/useToast'
+import usePhone from '../../hooks/usePhone'
+import { useEdgeSwipeBack } from '../../hooks/useEdgeSwipeBack'
 import Avatar from '../shell/Avatar'
 import PhotoCropper from '../common/PhotoCropper'
 import { DriveFolderSection, BackupSection, ScreenDiagnosticSection, SeasonSection, RhythmSection, DeadlineTestSection } from './DataSections'
@@ -606,50 +609,172 @@ function ErrorsTab() {
   )
 }
 
-export default function AdminModule({ user }) {
-  const [tab, setTab] = useState('personas')
+const SECTIONS = [
+  { id: 'personas', label: 'Personas', hint: 'Quién entra y con qué rol', d: <><circle cx="9" cy="8" r="3.4" /><path d="M3 19c.6-3.4 3-5.2 6-5.2s5.4 1.8 6 5.2" /><path d="M16 5.2a3.2 3.2 0 0 1 0 5.8M18 14.2c1.9.6 3.1 2.2 3.5 4.8" /></> },
+  { id: 'accesos', label: 'Accesos', hint: 'Qué módulos ve un Miembro', d: <><rect x="5" y="11" width="14" height="9" rx="2.2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></> },
+  { id: 'plantilla', label: 'Plantilla', hint: 'Tareas de una Intervención', d: <><path d="M7 4h10a2 2 0 0 1 2 2v14l-4-2.5-3 2.5-3-2.5-4 2.5V6a2 2 0 0 1 2-2Z" /><path d="M9 9h6M9 13h4" /></> },
+  { id: 'servicios', label: 'Servicios', hint: 'Tipos y modalidades de cobro', d: <><rect x="3.5" y="6" width="17" height="12" rx="2.4" /><path d="M3.5 10.5h17M7 15h3" /></> },
+  { id: 'errores', label: 'Errores', hint: 'Fallos reportados por el equipo', d: <><path d="M12 4 3 19.5h18L12 4Z" /><path d="M12 10v4.2M12 17h.01" /></> },
+  { id: 'datos', label: 'Datos', hint: 'Respaldos, Drive y ajustes', d: <><ellipse cx="12" cy="6.5" rx="7" ry="2.8" /><path d="M5 6.5v11c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-11M5 12c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8" /></> },
+]
+const NavIcon = ({ d, size = 18 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{d}</svg>
+
+function daysAgoText(date) {
+  if (!date) return null
+  const d = Math.floor((Date.now() - date.getTime()) / 86400000)
+  return d <= 0 ? 'hoy' : d === 1 ? 'ayer' : `hace ${d} días`
+}
+
+// Estado del sistema de un vistazo: cuatro tarjetas con un punto verde / ámbar / rojo.
+function Overview({ onOpen }) {
+  const [allowed, setAllowed] = useState([])
+  const [rawUsers, setRawUsers] = useState([])
+  const [maintenance, setMaintenance] = useState({})
+  const [errors, setErrors] = useState([])
+  const [access, setAccess] = useState(null)
+  useEffect(() => subscribeAllowedEmails(setAllowed), [])
+  useEffect(() => subscribeUsersRaw(setRawUsers), [])
+  useEffect(() => subscribeMaintenance(setMaintenance), [])
+  useEffect(() => subscribeErrorLogs(setErrors), [])
+  useEffect(() => subscribeAccessSettings(setAccess), [])
+  const loggedIn = new Set(rawUsers.map((u) => (u.email || '').toLowerCase()))
+  const invited = allowed.filter((a) => !loggedIn.has((a.id || a.email || '').toLowerCase())).length
+  const backupAt = maintenance.lastBackup?.at?.toDate?.()
+  const backupDays = backupAt ? Math.floor((Date.now() - backupAt.getTime()) / 86400000) : null
+  const open = errors.filter((e) => !e.resolved).length
+  const modules = (access?.memberModules || DEFAULT_MEMBER_MODULES).length
+  const cards = [
+    { id: 'personas', label: 'Personas', value: allowed.length, note: invited ? `${invited} ${invited === 1 ? 'invitada' : 'invitadas'}, aún no ${invited === 1 ? 'entra' : 'entran'}` : 'Todas han entrado', tone: invited ? '#E8C15A' : '#4CAF50' },
+    { id: 'datos', label: 'Último respaldo', value: backupAt ? daysAgoText(backupAt) : 'Nunca', note: backupAt ? (backupDays > 14 ? 'Conviene hacer uno nuevo' : 'Al día') : 'Aún no hay ninguno', tone: !backupAt || backupDays > 14 ? '#EF5350' : backupDays > 7 ? '#E8C15A' : '#4CAF50', small: true },
+    { id: 'errores', label: 'Errores abiertos', value: open, note: open ? 'Revísalos y márcalos' : 'Todo en calma', tone: open > 5 ? '#EF5350' : open ? '#E8C15A' : '#4CAF50' },
+    { id: 'accesos', label: 'Módulos para Miembros', value: modules, note: `de ${MODULES.length} disponibles`, tone: '#F4EEE2' },
+  ]
   return (
-    <motion.div
-      initial={false}
-      className="mx-auto flex w-full max-w-[900px] flex-col gap-6 px-4 pb-16 pt-6 md:px-8 lg:px-12 lg:pt-10"
-    >
-      <div>
-        <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8A8A8A]">Solo administradores</p>
-        <h1 className="ador-title mt-1">Administración</h1>
-        <p className="mt-1 text-[13.5px] text-[#888888]">Quién entra a ADOR OS, qué puede ver cada rol, errores y datos de la empresa.</p>
-      </div>
+    <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4 lg:gap-3">
+      {cards.map((c) => (
+        <button key={c.id} type="button" onClick={() => onOpen(c.id)} className="ador-glass flex flex-col items-start rounded-[22px] p-4 text-left transition-colors hover:bg-white/[0.07]">
+          <span className="flex items-center gap-2 text-[12px] text-[#8E8E93]"><span className="h-2 w-2 rounded-full" style={{ background: c.tone }} />{c.label}</span>
+          <span className={`mt-2 font-semibold leading-none tracking-[-0.02em] text-[#F5F5F5] ${c.small ? 'text-[22px]' : 'text-[30px]'}`}>{c.value}</span>
+          <span className="mt-2 text-[12px] leading-snug text-[#8E8E93]">{c.note}</span>
+        </button>
+      ))}
+    </div>
+  )
+}
 
-      <div className="-mx-4 max-w-[100vw] overflow-x-auto px-4 [scrollbar-width:none] md:mx-0 md:max-w-full md:px-0 [&::-webkit-scrollbar]:hidden"><div className="flex w-max gap-1 rounded-full border border-white/[0.08] bg-white/[0.02] p-1">
-        {TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            onClick={() => setTab(t.id)}
-            className="relative flex-shrink-0 whitespace-nowrap rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors"
-            style={{ color: tab === t.id ? '#F5F5F5' : '#888888' }}
-          >
-            {tab === t.id && <motion.span layoutId="admin-tab" className="absolute inset-0 rounded-full bg-white/[0.08]" transition={{ duration: 0.25 }} />}
-            <span className="relative">{t.label}</span>
-          </button>
-        ))}
+function Group({ title, hint, children }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <div className="px-1">
+        <h3 className="text-[15px] font-semibold text-[#F5F5F5]">{title}</h3>
+        {hint && <p className="mt-0.5 text-[12.5px] text-[#8E8E93]">{hint}</p>}
       </div>
-      </div>
+      {children}
+    </section>
+  )
+}
 
-      {tab === 'personas' && <PeopleTab user={user} />}
-      {tab === 'accesos' && <AccessTab />}
-      {tab === 'plantilla' && <TemplateTab user={user} />}
-      {tab === 'servicios' && <ServicesTab user={user} />}
-      {tab === 'errores' && <ErrorsTab />}
-      {tab === 'datos' && (
-        <div className="flex flex-col gap-3">
-          <SeasonSection />
-          <RhythmSection actorName={user?.displayName || user?.email} />
-          <DeadlineTestSection user={user} />
-          <DriveFolderSection user={user} />
-          <BackupSection user={user} />
-          <ScreenDiagnosticSection />
+function SectionBody({ id, user }) {
+  if (id === 'personas') return <PeopleTab user={user} />
+  if (id === 'accesos') return <AccessTab />
+  if (id === 'plantilla') return <TemplateTab user={user} />
+  if (id === 'servicios') return <ServicesTab user={user} />
+  if (id === 'errores') return <ErrorsTab />
+  return (
+    <div className="flex flex-col gap-8">
+      <Group title="Empresa" hint="Dónde viven los archivos y cómo se organiza el equipo.">
+        <DriveFolderSection user={user} />
+        <RhythmSection actorName={user?.displayName || user?.email} />
+      </Group>
+      <Group title="Respaldos" hint="Una copia de todos los datos en tu Google Drive.">
+        <BackupSection user={user} />
+      </Group>
+      <Group title="Apariencia" hint="Ambiente de temporada para toda la empresa.">
+        <SeasonSection />
+      </Group>
+      <Group title="Diagnóstico" hint="Para comprobar que los avisos y la pantalla funcionan.">
+        <DeadlineTestSection user={user} />
+        <ScreenDiagnosticSection />
+      </Group>
+    </div>
+  )
+}
+
+export default function AdminModule({ user }) {
+  const phone = usePhone()
+  const [tab, setTab] = useState(null) // null = portada (en teléfono) · en escritorio se usa 'personas' si no hay otra
+  const current = tab || (phone ? null : 'personas')
+  const meta = SECTIONS.find((x) => x.id === current)
+  useEdgeSwipeBack(() => setTab(null), phone && Boolean(current))
+
+  const header = (
+    <div>
+      <p className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#8A8A8A]">Solo administradores</p>
+      <h1 className="ador-title mt-1">Administración</h1>
+      <p className="mt-1 text-[13.5px] text-[#888888]">Quién entra a ADOR OS, qué puede ver cada rol, errores y datos de la empresa.</p>
+    </div>
+  )
+
+  if (phone) {
+    return (
+      <div className="mx-auto flex w-full max-w-[900px] flex-col gap-5 px-4 pb-16 pt-6">
+        {!current ? (
+          <>
+            {header}
+            <Overview onOpen={setTab} />
+            <div className="overflow-hidden rounded-[26px] bg-[#1C1C1E] [&>*+*]:border-t [&>*+*]:border-white/[0.06]">
+              {SECTIONS.map((x) => (
+                <button key={x.id} type="button" onClick={() => setTab(x.id)} className="flex w-full items-center gap-3.5 px-5 py-3.5 text-left active:bg-white/[0.05]">
+                  <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#2C2C2E] text-[#E4DCCB]"><NavIcon d={x.d} /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[16px] text-[#F5F5F5]">{x.label}</span>
+                    <span className="block text-[12.5px] text-[#8E8E93]">{x.hint}</span>
+                  </span>
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#636366" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6" /></svg>
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="relative flex h-11 items-center justify-center">
+              <button type="button" onClick={() => setTab(null)} aria-label="Volver a Administración" className="absolute left-0 flex h-11 w-11 items-center justify-center rounded-full bg-[#1C1C1E] text-[#F5F5F5]">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m15 6-6 6 6 6" /></svg>
+              </button>
+              <h2 className="text-[17px] font-semibold text-[#F5F5F5]">{meta?.label}</h2>
+            </div>
+            <SectionBody id={current} user={user} />
+          </>
+        )}
+      </div>
+    )
+  }
+
+  return (
+    <motion.div initial={false} className="mx-auto flex w-full max-w-[1180px] flex-col gap-6 px-8 pb-16 pt-10 lg:px-12">
+      {header}
+      <Overview onOpen={setTab} />
+      <div className="grid grid-cols-[220px_minmax(0,1fr)] items-start gap-8">
+        <nav aria-label="Secciones de Administración" className="sticky top-4 flex flex-col gap-0.5">
+          {SECTIONS.map((x) => {
+            const active = current === x.id
+            return (
+              <button key={x.id} type="button" onClick={() => setTab(x.id)} className="relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-white/[0.04]" style={{ color: active ? '#F5F5F5' : '#9A9A9F' }}>
+                {active && <motion.span layoutId="admin-side" className="absolute inset-0 rounded-xl bg-white/[0.08]" transition={{ type: 'spring', stiffness: 500, damping: 34 }} />}
+                <span className="relative"><NavIcon d={x.d} /></span>
+                <span className="relative text-[14px] font-medium">{x.label}</span>
+              </button>
+            )
+          })}
+        </nav>
+        <div className="min-w-0">
+          <div className="mb-5">
+            <h2 className="text-[20px] font-semibold tracking-[-0.01em] text-[#F5F5F5]">{meta?.label}</h2>
+            <p className="mt-0.5 text-[13px] text-[#8E8E93]">{meta?.hint}</p>
+          </div>
+          <SectionBody id={current} user={user} />
         </div>
-      )}
+      </div>
     </motion.div>
   )
 }
