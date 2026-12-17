@@ -417,6 +417,8 @@ export default function AppShell({ user, onSignOut, onUpdateDisplayName, onReset
       className="ador-app-root ador-app-bg relative isolate flex h-screen w-screen flex-col overflow-hidden bg-[#000000]"
     >
       <div className="ador-bg-grain" aria-hidden="true" />
+      {/* Un hilo del color de la sección que se desliza al cambiar de pantalla: el color acompaña el movimiento. */}
+      <span key={activeModule} aria-hidden="true" className="ador-mod-sweep" style={{ '--mod': moduleColor(activeModule) }} />
       {/* El contenido se desvanece al subir bajo la barra (sin vidrio): da profundidad. */}
       <div className="ador-topbar pointer-events-none absolute inset-x-0 top-0 z-30 lg:hidden" style={{ height: 'calc(env(safe-area-inset-top, 0px) + 78px)', background: 'linear-gradient(to bottom, rgba(0,0,0,0.94) 0%, rgba(0,0,0,0.72) 52%, rgba(0,0,0,0) 100%)' }} aria-hidden="true" />
       <TopBar

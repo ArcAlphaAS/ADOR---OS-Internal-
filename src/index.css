@@ -1237,3 +1237,17 @@ html.ador-diag .ador-app-root { outline: 3px solid #ffd400; outline-offset: -3px
 
 /* Estados vacíos: un único aspecto (icono suave, título, línea, acción). */
 .ador-empty-note { text-align: center; color: #8A8A8A; font-size: 13px; padding: 28px 12px; }
+
+/* Hilo de color de la sección al cambiar de pantalla (el color de cada módulo acompaña el movimiento). */
+.ador-mod-sweep {
+  position: absolute; left: 0; right: 0; top: 0; height: 2px; z-index: 60; pointer-events: none;
+  background: linear-gradient(90deg, transparent, var(--mod, #F4EEE2) 35%, var(--mod, #F4EEE2) 65%, transparent);
+  transform-origin: 0 50%; opacity: 0;
+  animation: ador-mod-sweep 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes ador-mod-sweep {
+  0% { transform: scaleX(0); opacity: 0.95; }
+  55% { transform: scaleX(1); opacity: 0.95; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .ador-mod-sweep { display: none; } }

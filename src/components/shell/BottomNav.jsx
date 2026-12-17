@@ -162,10 +162,10 @@ const GROUPS = [
 // Iconos de aplicación como en iOS: un cuadrado de esquinas suaves con degradado vivo y el símbolo en blanco.
 const TILE = {}
 const GRAPHITE = ['#3A3A3D', '#262628']
-const Squircle = ({ id, size = 56, radius = 13, children }) => {
+const Squircle = ({ id, size = 56, radius = 13, tint, children }) => {
   const [a, b] = TILE[id] || GRAPHITE
   return (
-    <span className="relative flex flex-shrink-0 items-center justify-center text-[#F4EEE2]" style={{ width: size, height: size, borderRadius: radius, background: `linear-gradient(160deg, ${a}, ${b})`, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)' }}>
+    <span className="relative flex flex-shrink-0 items-center justify-center " style={{ color: tint || '#F4EEE2', width: size, height: size, borderRadius: radius, background: `linear-gradient(160deg, ${a}, ${b})`, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)' }}>
       {children}
     </span>
   )
@@ -198,7 +198,7 @@ function MoreContent({ more, query, setQuery, activeModule, badges, onGo }) {
           className="flex items-center gap-3.5 rounded-[22px] bg-gradient-to-br from-[#2A2830] to-[#1C1C1E] p-4 text-left"
         >
           <motion.span animate={{ rotate: [0, 10, -7, 0] }} transition={{ duration: 4, repeat: Infinity, repeatDelay: 3, ease: 'easeInOut' }} className="flex">
-            <Squircle id="ador-ia" size={48} radius={12}><ia.Icon size={24} /></Squircle>
+            <Squircle id="ador-ia" tint={moduleColor('ador-ia')} size={48} radius={12}><ia.Icon size={24} /></Squircle>
           </motion.span>
           <span className="min-w-0 flex-1">
             <span className="block text-[16px] font-semibold text-[#F5F5F5]">ADOR IA</span>
@@ -227,7 +227,7 @@ function MoreContent({ more, query, setQuery, activeModule, badges, onGo }) {
                 >
                   <span className="relative" style={on ? { filter: 'drop-shadow(0 0 0 #fff)' } : undefined}>
                     <span className="block rounded-[14px]" style={on ? { boxShadow: '0 0 0 2.5px #F5F5F5' } : undefined}>
-                      <Squircle id={m.id} size={g.items.length === 1 ? 44 : 58} radius={g.items.length === 1 ? 11 : 14}><m.Icon size={g.items.length === 1 ? 21 : 26} /></Squircle>
+                      <Squircle id={m.id} tint={on ? undefined : moduleColor(m.id)} size={g.items.length === 1 ? 44 : 58} radius={g.items.length === 1 ? 11 : 14}><m.Icon size={g.items.length === 1 ? 21 : 26} /></Squircle>
                     </span>
                     {badges[m.id] > 0 && (
                       <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 520, damping: 15 }} className="absolute -right-1.5 -top-1.5 flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-[#FF5A4F] px-1 text-[10.5px] font-bold text-white ring-2 ring-[#1C1C1E]">
