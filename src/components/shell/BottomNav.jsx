@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { SHEET } from '../../lib/motion'
@@ -109,6 +109,8 @@ export default function BottomNav({ activeModule, onNavigate, canSee, badges = {
 
   useSheetScale(moreOpen)
   const sheet = useSheetDrag(() => setMoreOpen(false), moreOpen)
+  // Cada apertura empieza en su sitio: el desplazamiento del arrastre anterior no se arrastra.
+  useEffect(() => { if (moreOpen) sheet.y.set(0) }, [moreOpen]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       {/* A floating capsule just above the home indicator, not a
@@ -130,21 +132,15 @@ export default function BottomNav({ activeModule, onNavigate, canSee, badges = {
         <AnimatePresence>
           {moreOpen && (
             <motion.div key="more" className="fixed inset-0 z-[45] lg:hidden" onClick={() => setMoreOpen(false)}>
-              {/* El desenfoque se anima como valor (no con opacidad del padre): así empieza en el mismo instante que la hoja. */}
-              <motion.div
-                className="absolute inset-0"
-                initial={{ backdropFilter: 'blur(0px)', WebkitBackdropFilter: 'blur(0px)' }}
-                animate={{ backdropFilter: 'blur(8px)', WebkitBackdropFilter: 'blur(8px)' }}
-                exit={{ backdropFilter: 'blur(0px)', WebkitBackdropFilter: 'blur(0px)' }}
-                transition={{ duration: 0.22, ease: 'easeOut' }}
-              />
+              {/* Desenfoque fijo (animarlo cuesta mucho en iPad y se trababa); solo el oscurecido aparece con fundido. */}
+              <div className="absolute inset-0 backdrop-blur-[6px]" />
               <motion.div className="absolute inset-0" style={{ opacity: sheet.backdrop }}>
                 <motion.div className="absolute inset-0" initial={{ backgroundColor: 'rgba(0,0,0,0)' }} animate={{ backgroundColor: 'rgba(0,0,0,0.45)' }} exit={{ backgroundColor: 'rgba(0,0,0,0)' }} transition={{ duration: 0.22 }} />
               </motion.div>
               <motion.div
                 initial={{ y: 40 }}
                 animate={{ y: 0 }}
-                exit={{ y: 40 }}
+                exit={{ y: 120, opacity: 0 }}
                 transition={SHEET}
                 onClick={(e) => e.stopPropagation()}
                 className="absolute inset-x-3 mx-auto max-w-[460px]"
