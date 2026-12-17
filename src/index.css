@@ -1137,7 +1137,7 @@ html.ador-diag .ador-app-root { outline: 3px solid #ffd400; outline-offset: -3px
 .ador-home a[href]:active,
 .ador-home [role='button']:active {
   transform: scale(0.965);
-  transition-duration: 0.12s, 0.2s, 0.2s, 0.2s, 0.2s, 0.2s;
+  transition-duration: 0.12s, 0.2s, 0.2s;
 }
 @media (hover: hover) and (pointer: fine) {
   /* El botón principal se despega apenas del fondo al acercarte. */
@@ -1198,7 +1198,7 @@ html.ador-diag .ador-app-root { outline: 3px solid #ffd400; outline-offset: -3px
    (Inicio y Comunicación ya lo tenían; ahora es la regla.) */
 .ador-app-root button:not(:disabled):not([data-no-press]),
 .ador-app-root a[href]:not([data-no-press]) {
-  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, color 0.2s ease;
   -webkit-tap-highlight-color: transparent;
 }
 .ador-app-root button:not(:disabled):not([data-no-press]):active,
