@@ -1,6 +1,7 @@
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
+import SmoothHeight from '../common/SmoothHeight'
 import { BellIcon, MessageIcon, CheckCircleIcon, GlobeIcon, UsersIcon, ClockIcon } from '../icons'
 import useDeferredReveal from '../../hooks/useDeferredReveal'
 import usePhone from '../../hooks/usePhone'
@@ -58,26 +59,6 @@ function Row({ item, archivedView, onArchive, onRestore, onItemClick }) {
         {!archivedView && item.onClick && <span className="mt-2 h-2 w-2 flex-shrink-0 rounded-full" style={{ background: '#F4EEE2' }} />}
       </motion.div>
     </li>
-  )
-}
-
-// La altura cambia con un resorte cuando el contenido cambia (de 3 notificaciones a "Nada archivado"),
-// en vez de saltar de golpe: mide el contenido y anima la caja que lo envuelve.
-function SmoothHeight({ children }) {
-  const inner = useRef(null)
-  const [h, setH] = useState(null)
-  useEffect(() => {
-    const el = inner.current
-    if (!el || typeof ResizeObserver === 'undefined') return undefined
-    const ro = new ResizeObserver(() => setH(el.offsetHeight))
-    ro.observe(el)
-    setH(el.offsetHeight)
-    return () => ro.disconnect()
-  }, [])
-  return (
-    <motion.div animate={h == null ? undefined : { height: h }} initial={false} transition={{ type: 'spring', stiffness: 380, damping: 40 }} style={{ overflow: 'hidden' }}>
-      <div ref={inner}>{children}</div>
-    </motion.div>
   )
 }
 

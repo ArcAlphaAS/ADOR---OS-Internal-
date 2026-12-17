@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { SHEET } from '../../lib/motion'
 import { haptic } from '../../lib/haptics'
 import { moduleColor } from '../../lib/moduleColors'
+import SmoothHeight from '../common/SmoothHeight'
 import { useSheetDrag } from '../../hooks/useSheetDrag'
 import { useSheetScale } from '../../hooks/useSheetScale'
 import {
@@ -196,6 +197,8 @@ function MoreContent({ scrollRef, more, query, setQuery, activeModule, badges, o
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar módulo" aria-label="Buscar módulo" className="min-w-0 flex-1 bg-transparent text-[16px] text-[#F5F5F5] outline-none placeholder:text-[#8E8E93]" />
       </motion.label>
 
+      <SmoothHeight>
+        <div className="flex flex-col gap-3.5">
       {ia && (
         <motion.button
           type="button"
@@ -253,6 +256,8 @@ function MoreContent({ scrollRef, more, query, setQuery, activeModule, badges, o
       ))}
 
       {!ia && groups.length === 0 && <p className="py-6 text-center text-[13.5px] text-[#8E8E93]">Ningún módulo coincide con «{query}».</p>}
+        </div>
+      </SmoothHeight>
     </div>
   )
 }

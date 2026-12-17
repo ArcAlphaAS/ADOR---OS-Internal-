@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
+import SmoothHeight from '../common/SmoothHeight'
 import {
   isOverdue,
   isDueToday,
@@ -459,6 +460,7 @@ function HechoCard({ tasks, userId, userById, workstreamById, onOpenTask }) {
         </div>
       </div>
       {open && (
+        <SmoothHeight swapKey={range}>
         <div className="px-5 pb-4">
           {done.length === 0 ? (
             <p className="py-2 text-[13px] text-[#8A8A8A]">{range === 'hoy' ? 'Todavía no completaste nada hoy.' : 'Nada completado en este periodo.'}</p>
@@ -496,6 +498,7 @@ function HechoCard({ tasks, userId, userById, workstreamById, onOpenTask }) {
             ))
           )}
         </div>
+        </SmoothHeight>
       )}
     </div>
   )
@@ -880,6 +883,8 @@ export default function HoyView({ user, tasks, userId, userById, users, workstre
 
         <TimeFilter value={filter} onChange={setFilter} counts={counts} />
 
+        <SmoothHeight swapKey={filter}>
+          <div className="flex flex-col gap-5">
         {(filter === 'todo' || filter === 'hoy') && vencidas.length === 0 && hoy.length === 0 && retomar.length === 0 && (
           <NadaUrgente upcoming={counts.proximas} onSeeUpcoming={() => setFilter('proximas')} />
         )}
@@ -998,6 +1003,8 @@ export default function HoyView({ user, tasks, userId, userById, users, workstre
             </Section>
           </div>
         )}
+          </div>
+        </SmoothHeight>
 
         <HechoCard tasks={tasks} userId={userId} userById={userById} workstreamById={workstreamById} onOpenTask={onOpenTask} />
       </div>
