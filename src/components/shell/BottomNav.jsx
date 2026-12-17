@@ -138,8 +138,8 @@ export default function BottomNav({ activeModule, onNavigate, canSee, badges = {
                 exit={{ backdropFilter: 'blur(0px)', WebkitBackdropFilter: 'blur(0px)' }}
                 transition={{ duration: 0.22, ease: 'easeOut' }}
               />
-              <motion.div className="absolute inset-0 bg-black/45" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }}>
-                <motion.div className="absolute inset-0" style={{ opacity: sheet.backdrop }} />
+              <motion.div className="absolute inset-0" style={{ opacity: sheet.backdrop }}>
+                <motion.div className="absolute inset-0" initial={{ backgroundColor: 'rgba(0,0,0,0)' }} animate={{ backgroundColor: 'rgba(0,0,0,0.45)' }} exit={{ backgroundColor: 'rgba(0,0,0,0)' }} transition={{ duration: 0.22 }} />
               </motion.div>
               <motion.div
                 initial={{ y: 40 }}
