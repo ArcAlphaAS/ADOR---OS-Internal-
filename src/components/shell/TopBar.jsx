@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { SearchIcon, BellIcon, ChevronDownIcon } from '../icons'
 import Logo from '../Logo'
 import NotificationCenter from './NotificationCenter'
-import BirthdayCenter from './BirthdayCenter'
+import BirthdayCenter, { greetBirthday } from './BirthdayCenter'
 import ProfileMenu from './ProfileMenu'
 import PhoneProfile from './PhoneProfile'
 import { useArchivedNotifications } from '../../hooks/useArchivedNotifications'
@@ -398,9 +398,17 @@ export default function TopBar({
   const profileNudge = myProfile?.profileNudge && !myProfile.photoDataUrl
     ? [{ key: `nudge:${myProfile.profileNudge.at?.toMillis?.() || 0}`, at: myProfile.profileNudge.at?.toMillis?.() || 0, text: `📷 ${myProfile.profileNudge.by || 'Tu equipo'} te recuerda añadir tu foto de perfil`, time: '', onClick: () => setActiveModal('profile') }]
     : []
+  // Cumpleaños de hoy: se quedan en la campana todo el día (aunque la tarjeta se cierre sola).
+  const birthdayItems = birthdays.map((p) => ({
+    key: `bday:${p.uid}:${new Date().toDateString()}`,
+    text: p.uid === user?.uid ? '🎂 Hoy es tu cumpleaños. ¡Feliz día!' : `🎂 Hoy cumple años ${p.displayName}`,
+    time: 'hoy',
+    ...(p.uid === user?.uid ? {} : { onClick: () => greetBirthday(user, p, onNavigate) }),
+  }))
   const tag = (kind) => (i) => ({ ...i, kind })
   const notifications = [
     ...chatNotifications.map(tag('chat')),
+    ...birthdayItems.map(tag('community')),
     ...profileNudge.map(tag('task')),
     ...taskAlerts.map(tag('task')),
     ...news.items.map(tag('news')),

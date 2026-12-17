@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useWeeklySummary } from '../../hooks/useWeeklySummary'
 import WeeklySummaryPanel from './WeeklySummaryPanel'
 import { currencyPEN } from '../../lib/clientStages'
+import EmphasisText from '../common/EmphasisText'
 import AnimatedNumber from '../common/AnimatedNumber'
 import CardHeader, { CARD_PAD, CARD_RADIUS } from './CardHeader'
 
@@ -41,6 +42,19 @@ function WeekBars({ daily, completed, prev }) {
   )
 }
 
+// La semana en una frase: lo que importa en blanco, el resto apagado.
+function weekSentence(stats) {
+  if (!stats) return null
+  const n = stats.completed ?? 0
+  const money = stats.income ?? 0
+  const od = stats.overdue ?? 0
+  const done = `el equipo cerró **${n} ${n === 1 ? 'tarea' : 'tareas'}**`
+  const cash = money > 0 ? ` y cobró **${currencyPEN.format(money)}**` : ''
+  const late = od > 0 ? ` Hay **${od} ${od === 1 ? 'vencida' : 'vencidas'}**.` : ' **Nada vencido.**'
+  if (n === 0 && money === 0 && od === 0) return null
+  return `Esta semana ${done}${cash}.${late}`
+}
+
 export default function WeeklySummaryCard() {
   const summary = useWeeklySummary()
   const [open, setOpen] = useState(false)
@@ -53,14 +67,25 @@ export default function WeeklySummaryCard() {
         className={`ador-glass ador-grain ador-card-hover flex h-full w-full flex-col items-start ${CARD_RADIUS} ${CARD_PAD} text-left`}
       >
         <CardHeader label={summary.rhythm?.title || 'Resumen semanal'} dot={summary.level === 'urgent' ? '#EF5350' : summary.level === 'warn' ? '#E8C15A' : '#4CAF50'} />
-        {summary.rhythm ? (
-          <>
-            <p className="mt-3 text-[14px] font-light text-[#F5F5F5]">{summary.rhythm.line}</p>
-            {summary.level !== 'calm' && <p className="mt-1.5 text-[13px] font-medium text-[#C9C9C9]">{summary.tldr}</p>}
-          </>
-        ) : (
-          <p className={`mt-3 text-[#F5F5F5] ${summary.level === 'calm' ? 'text-[14px] font-light' : 'text-[15px] font-medium'}`}>{summary.tldr}</p>
-        )}
+        {(() => {
+          const sentence = !summary.rhythm?.title?.includes('Arranque') ? weekSentence(summary.stats) : null
+          if (sentence) {
+            return (
+              <>
+                <EmphasisText text={sentence} className="mt-3 text-[20px] font-medium leading-[1.28] tracking-[-0.012em]" />
+                {summary.level !== 'calm' && <p className="mt-2 text-[13px] text-[#8A8A8A]">{summary.tldr}</p>}
+              </>
+            )
+          }
+          return summary.rhythm ? (
+            <>
+              <p className="mt-3 text-[14px] font-light text-[#F5F5F5]">{summary.rhythm.line}</p>
+              {summary.level !== 'calm' && <p className="mt-1.5 text-[13px] font-medium text-[#C9C9C9]">{summary.tldr}</p>}
+            </>
+          ) : (
+            <p className={`mt-3 text-[#F5F5F5] ${summary.level === 'calm' ? 'text-[14px] font-light' : 'text-[15px] font-medium'}`}>{summary.tldr}</p>
+          )
+        })()}
         <WeekBars daily={summary.stats?.daily || []} completed={summary.stats?.completed ?? 0} prev={summary.stats?.completedPrev ?? 0} />
         <div className="mt-4 grid w-full grid-cols-2 gap-x-4 border-t border-white/[0.06] pt-4">
           <div>
