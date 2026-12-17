@@ -160,20 +160,12 @@ const GROUPS = [
   { title: 'Sistema', ids: ['admin'] },
 ]
 // Iconos de aplicación como en iOS: un cuadrado de esquinas suaves con degradado vivo y el símbolo en blanco.
-const TILE = {
-  objetivos: ['#F58D80', '#C5524B'],
-  finanzas: ['#6FD09A', '#2E9468'],
-  calendario: ['#F6A0B8', '#CC5C85'],
-  conocimiento: ['#74C6DC', '#3A8EA9'],
-  news: ['#EBCB7C', '#BC9338'],
-  directorio: ['#93A0F0', '#5660C4'],
-  'ador-ia': ['#BC9CF5', '#7A56CC'],
-  admin: ['#A4A4AB', '#66666C'],
-}
+const TILE = {}
+const GRAPHITE = ['#3A3A3D', '#262628']
 const Squircle = ({ id, size = 56, radius = 13, children }) => {
-  const [a, b] = TILE[id] || ['#A4A4AB', '#66666C']
+  const [a, b] = TILE[id] || GRAPHITE
   return (
-    <span className="relative flex flex-shrink-0 items-center justify-center text-white" style={{ width: size, height: size, borderRadius: radius, background: `linear-gradient(160deg, ${a}, ${b})`, boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.28), 0 2px 8px rgba(0,0,0,0.35)' }}>
+    <span className="relative flex flex-shrink-0 items-center justify-center text-[#F4EEE2]" style={{ width: size, height: size, borderRadius: radius, background: `linear-gradient(160deg, ${a}, ${b})`, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,0.08)' }}>
       {children}
     </span>
   )
