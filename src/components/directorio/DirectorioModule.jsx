@@ -285,7 +285,7 @@ function PersonasTab({ people, search, onOpen, selectedPersonId, onEdit, onDelet
             <span className="text-[12px] text-[#8A8A8A]">{equipo.length} miembros</span>
           </div>
           {phone ? (
-            <div className="mt-3 flex flex-col divide-y divide-white/[0.06] overflow-hidden rounded-[22px] bg-[#1C1C1E]">
+            <div className="ador-rows mt-3 flex flex-col divide-y divide-white/[0.06] overflow-hidden rounded-[22px] bg-[#1C1C1E]">
               {equipo.map((p) => {
                 const meta = badgeFor(p)
                 return (

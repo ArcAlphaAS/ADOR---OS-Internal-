@@ -207,7 +207,7 @@ export default function ListView({ clients, users, onOpenClient, onContextClient
               <th className="px-5 py-3" />
             </tr>
           </thead>
-          <tbody onKeyDown={onKeys}>
+          <tbody className="ador-rows" onKeyDown={onKeys}>
             {filtered.length === 0 ? (
               <tr>
                 <td colSpan={10} className="px-5 py-10 text-center text-[13px] font-light text-[#8A8A8A]">

@@ -80,7 +80,7 @@ export default function MovimientosTable({ movements, onNavigate, scopeLabel, mo
             {groups.map((g) => (
               <div key={g.date} className="mb-1">
                 <p className="sticky top-0 z-10 bg-[#101010]/90 py-2 text-[11.5px] font-medium text-[#8A8A8A] backdrop-blur-sm">{dayLabel(g.date)}</p>
-                <div className="flex flex-col">
+                <div className="ador-rows flex flex-col">
                   {g.items.map((m) => {
                     const title = m.type === 'ingreso' ? m.name : m.description
                     const sub = m.type === 'ingreso' ? m.clientName || (m.source === 'client' ? 'Pago de cliente' : 'Ingreso') : m.category

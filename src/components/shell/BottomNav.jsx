@@ -137,7 +137,7 @@ export default function BottomNav({ activeModule, onNavigate, canSee, badges = {
                 exit={{ y: 40 }}
                 transition={SHEET}
                 onClick={(e) => e.stopPropagation()}
-                className="absolute inset-x-3 mx-auto max-w-[680px]"
+                className="absolute inset-x-3 mx-auto max-w-[460px]"
                 style={{ bottom: 'calc(max(8px, calc(var(--sab) - 22px)) - var(--ios-gap, 0px) + 74px)' }}
               >
                 <motion.div ref={sheet.sheetRef} data-sheet-managed style={{ y: sheet.y }} className="ador-modal-surface rounded-[30px] px-3.5 pb-3.5 pt-3">
@@ -229,7 +229,7 @@ function MoreContent({ scrollRef, more, query, setQuery, activeModule, badges, o
                 >
                   <span className="relative" style={on ? { filter: 'drop-shadow(0 0 0 #fff)' } : undefined}>
                     <span className="block rounded-[14px]" style={on ? { boxShadow: '0 0 0 2.5px #F5F5F5' } : undefined}>
-                      <Squircle id={m.id} tint={on ? undefined : moduleColor(m.id)} size={g.items.length === 1 ? 44 : 58} radius={g.items.length === 1 ? 11 : 14}><m.Icon size={g.items.length === 1 ? 21 : 26} /></Squircle>
+                      <Squircle id={m.id} tint={on ? undefined : moduleColor(m.id)} size={g.items.length === 1 ? 44 : 64} radius={g.items.length === 1 ? 11 : 15}><m.Icon size={g.items.length === 1 ? 21 : 28} /></Squircle>
                     </span>
                     {badges[m.id] > 0 && (
                       <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 520, damping: 15 }} className="absolute -right-1.5 -top-1.5 flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-[#FF5A4F] px-1 text-[10.5px] font-bold text-white ring-2 ring-[#1C1C1E]">
