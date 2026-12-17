@@ -1,5 +1,7 @@
 import { useFlashOnChange } from '../../hooks/useFlashOnChange'
 import { useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { FlagIcon } from '../icons'
 import TaskContextMenu from './TaskContextMenu'
 import { motion, useAnimationControls } from 'framer-motion'
 import { isTouchLayout } from '../../lib/motion'
@@ -29,6 +31,9 @@ export default function PhoneTaskCard({ task, workstream, workstreams = [], user
   const [open, setOpen] = useState(false) // acciones de la izquierda a la vista
   const [confirming, setConfirming] = useState(false)
   const [quick, setQuick] = useState(false)
+  const [assign, setAssign] = useState(false)
+  const [checked, setChecked] = useState(false) // se rellena al instante, antes de que la fila se retire
+  const [leaving, setLeaving] = useState(false)
   const done = task.status === 'completado'
   const due = task.dueDate?.toDate?.() || null
   const overdue = isOverdue(task)
@@ -37,12 +42,21 @@ export default function PhoneTaskCard({ task, workstream, workstreams = [], user
   const pm = task.priority ? priorityMeta(task.priority) : null
   const dueText = due ? (isDueToday(task) ? 'Hoy' : overdue ? `Venció ${fmt(due)}` : fmt(due)) : null
 
-  const complete = () => {
-    haptic(done ? 'tap' : 'success') // en el mismo gesto del dedo (iOS lo exige)
+  const write = () => {
     const wasDone = done
     return withTimeout(toggleTaskComplete(task, actorName))
       .then(() => registerUndo(wasDone ? 'Tarea reabierta' : 'Tarea completada', () => toggleTaskComplete({ ...task, status: wasDone ? 'por_hacer' : 'completado' }, actorName)))
-      .catch((error) => showToast(`No se pudo actualizar: ${error.message}`))
+      .catch((error) => { setChecked(false); setLeaving(false); showToast(`No se pudo actualizar: ${error.message}`) })
+  }
+  // Completar: el círculo se rellena con rebote y vibra al instante; un momento después la fila se contrae
+  // suavemente y solo entonces se guarda (si no, la lista la quitaba de golpe antes de poder verlo).
+  const complete = () => {
+    haptic(done ? 'tap' : 'success') // en el mismo gesto del dedo (iOS lo exige)
+    if (done) return write()
+    if (checked) return undefined
+    setChecked(true)
+    setTimeout(() => setLeaving(true), 380)
+    return new Promise((resolve) => setTimeout(() => resolve(write()), 380 + 300))
   }
   const touch = isTouchLayout()
   const closeActions = () => {
@@ -52,17 +66,21 @@ export default function PhoneTaskCard({ task, workstream, workstreams = [], user
   }
 
   return (
-    <div data-flash={flash ? '' : undefined} className="ador-card-in relative overflow-hidden rounded-[22px]">
+    <motion.div data-flash={flash ? '' : undefined} className="ador-card-in relative overflow-hidden rounded-[22px]" initial={false} animate={leaving ? { height: 0, opacity: 0 } : { height: 'auto', opacity: 1 }} transition={{ duration: 0.3, ease: [0.4, 0, 0.2, 1] }}>
       {touch && (
         <div className="absolute inset-0 flex items-center gap-2 bg-[#4CAF50] px-5 text-[15px] font-semibold text-white">
           ✓ {done ? 'Reabrir' : 'Completar'}
         </div>
       )}
       {touch && (
-        <div className="absolute inset-y-0 right-0 flex w-[176px]">
-          <button type="button" onClick={() => { haptic(); closeActions(); const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(0, 0, 0, 0); withTimeout(applyTaskUpdate(task, { dueDate: d }, actorUserId, actorName)).catch((error) => showToast(`No se pudo mover: ${error.message}`)) }} className="flex flex-1 flex-col items-center justify-center gap-1 bg-[#FFC107] text-[13px] font-semibold text-white active:brightness-90">
+        <div className="absolute inset-y-0 right-0 flex w-[252px]">
+          <button type="button" onClick={() => { haptic(); closeActions(); setQuick(true) }} className="flex flex-1 flex-col items-center justify-center gap-1 bg-[#F59E0B] text-[13px] font-semibold text-white active:brightness-90">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3" /><path d="M8 3v4M16 3v4M3.5 10h17" /></svg>
-            Mañana
+            Fecha
+          </button>
+          <button type="button" onClick={() => { haptic(); closeActions(); setAssign(true) }} className="flex flex-1 flex-col items-center justify-center gap-1 bg-[#3B82F6] text-[13px] font-semibold text-white active:brightness-90">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0 1 13 0M17 8h5M19.5 5.5v5" /></svg>
+            Asignar
           </button>
           <button type="button" onClick={() => { if (!confirming) { haptic('heavy'); setConfirming(true); return } haptic('heavy'); deleteTask(task.id).then(() => registerUndo('Tarea eliminada', () => restoreTask(task))).catch((error) => showToast(`No se pudo eliminar: ${error.message}`)) }} className="flex flex-1 flex-col items-center justify-center gap-1 bg-[#EF5350] text-[13px] font-semibold text-white active:brightness-90">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3" /></svg>
@@ -74,7 +92,7 @@ export default function PhoneTaskCard({ task, workstream, workstreams = [], user
       {...(touch ? {
         drag: 'x',
         animate: controls,
-        dragConstraints: { left: -176, right: 0 },
+        dragConstraints: { left: -252, right: 0 },
         dragElastic: { left: 0.06, right: 0.7 },
         dragMomentum: false,
         onDragStart: () => { dragged.current = true },
@@ -86,7 +104,7 @@ export default function PhoneTaskCard({ task, workstream, workstreams = [], user
           } else if (info.offset.x < -64 || info.velocity.x < -500) {
             haptic()
             setOpen(true)
-            controls.start({ x: -176, transition: { type: 'spring', stiffness: 520, damping: 42 } })
+            controls.start({ x: -252, transition: { type: 'spring', stiffness: 520, damping: 42 } })
           } else {
             closeActions()
           }
@@ -117,20 +135,21 @@ export default function PhoneTaskCard({ task, workstream, workstreams = [], user
       <motion.button
         type="button"
         whileTap={{ scale: 0.8 }}
-        transition={{ type: 'spring', stiffness: 600, damping: 22 }}
+        animate={{ scale: checked ? [1, 1.3, 0.94, 1] : 1 }}
+        transition={checked ? { duration: 0.42, ease: 'easeOut' } : { type: 'spring', stiffness: 600, damping: 22 }}
         aria-label={done ? 'Reabrir tarea' : 'Completar tarea'}
         onClick={(e) => {
           e.stopPropagation()
           complete()
         }}
         className="flex h-[26px] w-[26px] flex-shrink-0 items-center justify-center rounded-full border-[1.5px] text-[13px] font-bold text-[#0A0A0A]"
-        style={{ borderColor: done ? '#F4EEE2' : overdue ? '#D98A86' : 'rgba(255,255,255,0.32)', background: done ? '#F4EEE2' : 'transparent' }}
+        style={{ borderColor: done || checked ? '#F4EEE2' : overdue ? '#D98A86' : 'rgba(255,255,255,0.32)', background: done || checked ? '#F4EEE2' : 'transparent', transition: 'background-color 160ms ease-out, border-color 160ms ease-out' }}
       >
-        {done ? <svg className="ador-check-draw" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" /></svg> : ''}
+        {done || checked ? <svg className="ador-check-draw" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" /></svg> : ''}
       </motion.button>
 
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[16px] font-medium" style={{ color: done ? '#767676' : '#F5F5F5', textDecoration: done ? 'line-through' : 'none' }}>{task.title}</span>
+        <span className="block truncate text-[16px] font-medium" style={{ color: done || checked ? '#767676' : '#F5F5F5', textDecoration: done || checked ? 'line-through' : 'none' }}>{task.title}</span>
         <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[13px] text-[#8E8E93]">
           {workstream?.name && <span className="truncate">{workstream.name}</span>}
           {dueText && <span className="flex-shrink-0" style={{ color: overdue ? '#D98A86' : isDueToday(task) ? '#F4EEE2' : '#8E8E93' }}>{workstream?.name ? '· ' : ''}{dueText}</span>}
@@ -144,13 +163,53 @@ export default function PhoneTaskCard({ task, workstream, workstreams = [], user
         )}
       </span>
 
-      <span className="flex flex-shrink-0 flex-col items-end gap-2">
-        {pm && <button type="button" onClick={(e) => { e.stopPropagation(); haptic(); setQuick(true) }} aria-label="Cambiar estado, prioridad o fecha" className="rounded-full px-2.5 py-[3px] text-[11.5px] font-semibold" style={{ background: `${pm.color}22`, color: pm.color }}>{pm.label}</button>}
-        {(task.assignedTo || []).length > 0 && <AvatarStack userIds={task.assignedTo} userById={userById} pendingIds={task.pendingConfirmations || []} size={22} />}
+      <span className="flex flex-shrink-0 items-center gap-2.5">
+        {pm && (
+          <button type="button" onClick={(e) => { e.stopPropagation(); haptic(); setQuick(true) }} aria-label={`Prioridad ${pm.label}. Cambiar estado, prioridad o fecha`} className="flex h-8 w-6 items-center justify-center" style={{ color: pm.color }}>
+            <FlagIcon size={15} />
+          </button>
+        )}
+        {(task.assignedTo || []).length > 0 && <AvatarStack userIds={task.assignedTo} userById={userById} pendingIds={task.pendingConfirmations || []} size={24} />}
       </span>
     </motion.div>
+      {assign && <AssignSheet task={task} userById={userById} actorUserId={actorUserId} actorName={actorName} onClose={() => setAssign(false)} />}
       {quick && <QuickTaskSheet task={task} actorUserId={actorUserId} actorName={actorName} onClose={() => setQuick(false)} onOpenFull={() => onOpen(task)} />}
       {menu && <TaskContextMenu task={task} x={menu.x} y={menu.y} workstreams={workstreams} actorUserId={actorUserId} actorName={actorName} onClose={() => setMenu(null)} onOpen={onOpen} onAddSubtask={() => onOpen(task)} />}
-    </div>
+    </motion.div>
+  )
+}
+
+// Asignar desde el deslizar: una hoja con las personas del equipo (marca o quita). Los cambios se
+// guardan al tocar; asignar a otra persona le pide confirmación, como en todo Workspace.
+function AssignSheet({ task, userById, actorUserId, actorName, onClose }) {
+  const showToast = useToast()
+  const [sel, setSel] = useState(task.assignedTo || [])
+  const people = Object.entries(userById || {}).map(([id, u]) => ({ id, name: u.displayName || u.email || 'Sin nombre', photo: u.photoDataUrl }))
+  const toggle = (id) => {
+    haptic()
+    const next = sel.includes(id) ? sel.filter((x) => x !== id) : [...sel, id]
+    setSel(next)
+    withTimeout(applyTaskUpdate(task, { assignedTo: next }, actorUserId, actorName)).catch((e) => showToast(`No se pudo asignar: ${e.message}`))
+  }
+  return createPortal(
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/45" onClick={onClose}>
+      <div className="ador-modal-surface w-full max-w-[520px] rounded-t-[28px] px-4 pb-[calc(var(--sab,0px)+16px)] pt-3" onClick={(e) => e.stopPropagation()}>
+        <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-white/20" />
+        <p className="px-1 pb-2 text-[15px] font-semibold text-[#F5F5F5]">Asignar a</p>
+        <div className="max-h-[50vh] overflow-y-auto rounded-[16px] bg-white/[0.05]">
+          {people.map((p, i) => (
+            <button key={p.id} type="button" onClick={() => toggle(p.id)} className={`flex w-full items-center gap-3 px-3.5 py-3 text-left ${i ? 'border-t border-white/[0.06]' : ''}`}>
+              <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#2C2C2E] text-[12px] font-semibold text-[#F4EEE2]">
+                {p.photo ? <img src={p.photo} alt="" decoding="async" className="h-full w-full object-cover" /> : p.name.slice(0, 1).toUpperCase()}
+              </span>
+              <span className="flex-1 text-[15px] text-[#F5F5F5]">{p.name}</span>
+              {sel.includes(p.id) && <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F4EEE2" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>}
+            </button>
+          ))}
+        </div>
+        <button type="button" onClick={onClose} className="mt-3 w-full rounded-full bg-[#F5F5F5] py-3 text-[15px] font-semibold text-[#0A0A0A]">Listo</button>
+      </div>
+    </div>,
+    document.body
   )
 }
