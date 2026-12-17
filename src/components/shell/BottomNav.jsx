@@ -187,11 +187,11 @@ function MoreContent({ scrollRef, more, query, setQuery, activeModule, badges, o
   const byId = Object.fromEntries(more.map((m) => [m.id, m]))
   const ia = byId['ador-ia'] && match(byId['ador-ia']) ? byId['ador-ia'] : null
   const groups = GROUPS.map((g) => ({ ...g, items: g.ids.map((id) => byId[id]).filter((m) => m && match(m)) })).filter((g) => g.items.length)
-  let n = 0
-  const delay = () => 0.05 + n++ * 0.035
+  // Un solo retraso por grupo (no por icono): la hoja aparece como un bloque, sin que cada icono "parpadee".
+  const delay = (gi = 0) => 0.04 + gi * 0.05
   return (
     <div ref={scrollRef} className="flex max-h-[68vh] flex-col gap-3.5 overflow-y-auto overflow-x-hidden pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ overscrollBehavior: 'contain' }}>
-      <motion.label initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ ...SPR, delay: 0.02 }} className="flex items-center gap-2.5 rounded-[14px] bg-white/[0.07] px-3.5 py-2.5">
+      <motion.label initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.18 }} className="flex items-center gap-2.5 rounded-[14px] bg-white/[0.07] px-3.5 py-2.5">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8E8E93" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4-4" /></svg>
         <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar módulo" aria-label="Buscar módulo" className="min-w-0 flex-1 bg-transparent text-[16px] text-[#F5F5F5] outline-none placeholder:text-[#8E8E93]" />
       </motion.label>
@@ -199,9 +199,9 @@ function MoreContent({ scrollRef, more, query, setQuery, activeModule, badges, o
       {ia && (
         <motion.button
           type="button"
-          initial={{ opacity: 0, y: 14, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ ...SPR, delay: delay() }}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ ...SPR, delay: delay(0) }}
           whileTap={{ scale: 0.97 }}
           onClick={() => onGo(ia.id)}
           className="flex items-center gap-3.5 rounded-[22px] bg-gradient-to-br from-[#2A2830] to-[#1C1C1E] p-4 text-left"
@@ -217,9 +217,9 @@ function MoreContent({ scrollRef, more, query, setQuery, activeModule, badges, o
         </motion.button>
       )}
 
-      {groups.map((g) => (
+      {groups.map((g, gi) => (
         <section key={g.title}>
-          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: delay() }} className="mb-2 px-1 text-[12.5px] font-medium text-[#8E8E93]">{g.title}</motion.p>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: delay(gi + 1) }} className="mb-2 px-1 text-[12.5px] font-medium text-[#8E8E93]">{g.title}</motion.p>
           <div className={`grid gap-2 ${g.items.length === 1 ? 'grid-cols-1' : 'grid-cols-[repeat(3,minmax(0,1fr))]'}`}>
             {g.items.map((m) => {
               const on = activeModule === m.id
@@ -227,9 +227,9 @@ function MoreContent({ scrollRef, more, query, setQuery, activeModule, badges, o
                 <motion.button
                   key={m.id}
                   type="button"
-                  initial={{ opacity: 0, y: 16, scale: 0.9 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  transition={{ ...SPR, delay: delay() }}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ ...SPR, delay: delay(gi + 1) }}
                   whileTap={{ scale: 0.9 }}
                   onClick={() => onGo(m.id)}
                   className={`flex items-center ${g.items.length === 1 ? 'flex-row gap-3.5 rounded-[20px] bg-[#232325] px-4 py-3 text-left' : 'flex-col gap-2 px-1 py-1.5 text-center'}`}
