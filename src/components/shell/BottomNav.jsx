@@ -128,19 +128,20 @@ export default function BottomNav({ activeModule, onNavigate, canSee, badges = {
       document.body
       )}
 
+      {/* El desenfoque vive fuera de AnimatePresence: aparece con la hoja y se quita en el instante de cerrar
+          (si esperaba a que terminara la animación de salida, se quedaba un segundo). */}
+      {moreOpen && createPortal(<div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[45] backdrop-blur-[6px] lg:hidden" />, document.body)}
       {createPortal(
         <AnimatePresence>
           {moreOpen && (
             <motion.div key="more" className="fixed inset-0 z-[45] lg:hidden" onClick={() => setMoreOpen(false)}>
-              {/* Desenfoque fijo (animarlo cuesta mucho en iPad y se trababa); solo el oscurecido aparece con fundido. */}
-              <div className="absolute inset-0 backdrop-blur-[6px]" />
               <motion.div className="absolute inset-0" style={{ opacity: sheet.backdrop }}>
-                <motion.div className="absolute inset-0" initial={{ backgroundColor: 'rgba(0,0,0,0)' }} animate={{ backgroundColor: 'rgba(0,0,0,0.45)' }} exit={{ backgroundColor: 'rgba(0,0,0,0)' }} transition={{ duration: 0.22 }} />
+                <motion.div className="absolute inset-0" initial={{ backgroundColor: 'rgba(0,0,0,0)' }} animate={{ backgroundColor: 'rgba(0,0,0,0.45)' }} exit={{ backgroundColor: 'rgba(0,0,0,0)' }} transition={{ duration: 0.18 }} />
               </motion.div>
               <motion.div
                 initial={{ y: 40 }}
                 animate={{ y: 0 }}
-                exit={{ y: 120, opacity: 0 }}
+                exit={{ y: 120, opacity: 0, transition: { duration: 0.18, ease: [0.4, 0, 1, 1] } }}
                 transition={SHEET}
                 onClick={(e) => e.stopPropagation()}
                 className="absolute inset-x-3 mx-auto max-w-[460px]"
