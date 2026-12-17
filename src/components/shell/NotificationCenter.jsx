@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BellIcon, MessageIcon, CheckCircleIcon, GlobeIcon, UsersIcon, ClockIcon } from '../icons'
 import useDeferredReveal from '../../hooks/useDeferredReveal'
 import usePhone from '../../hooks/usePhone'
@@ -61,6 +61,26 @@ function Row({ item, archivedView, onArchive, onRestore, onItemClick }) {
   )
 }
 
+// La altura cambia con un resorte cuando el contenido cambia (de 3 notificaciones a "Nada archivado"),
+// en vez de saltar de golpe: mide el contenido y anima la caja que lo envuelve.
+function SmoothHeight({ children }) {
+  const inner = useRef(null)
+  const [h, setH] = useState(null)
+  useEffect(() => {
+    const el = inner.current
+    if (!el || typeof ResizeObserver === 'undefined') return undefined
+    const ro = new ResizeObserver(() => setH(el.offsetHeight))
+    ro.observe(el)
+    setH(el.offsetHeight)
+    return () => ro.disconnect()
+  }, [])
+  return (
+    <motion.div animate={h == null ? undefined : { height: h }} initial={false} transition={{ type: 'spring', stiffness: 380, damping: 40 }} style={{ overflow: 'hidden' }}>
+      <div ref={inner}>{children}</div>
+    </motion.div>
+  )
+}
+
 function Panel({ items, archivedItems, onArchive, onRestore, onItemClick }) {
   const [view, setView] = useState('inbox') // 'inbox' | 'archived'
   const [tab, setTab] = useState('all')
@@ -89,6 +109,8 @@ function Panel({ items, archivedItems, onArchive, onRestore, onItemClick }) {
         ))}
       </div>
 
+      <SmoothHeight>
+        <motion.div key={`${view}:${tab}`} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}>
       {kinds.length > 1 && (
         <div className="flex gap-1.5 overflow-x-auto px-4 pb-1 pt-3 [scrollbar-width:none]">
           {['all', ...kinds].map((k) => (
@@ -111,6 +133,8 @@ function Panel({ items, archivedItems, onArchive, onRestore, onItemClick }) {
         </ul>
       )}
       {isTouchLayout() && shown.length > 0 && view === 'inbox' && <p className="px-5 pb-3 pt-2 text-center text-[11.5px] text-[#636366]">Desliza hacia la derecha para archivar</p>}
+        </motion.div>
+      </SmoothHeight>
     </>
   )
 }
