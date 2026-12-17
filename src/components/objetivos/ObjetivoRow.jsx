@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import GlowBar from '../common/GlowBar'
 import { AnimatePresence, motion } from 'framer-motion'
 import { currencyPEN } from '../../lib/clientStages'
 import { metricLabel, objetivoPct, objetivoStatus, objetivoLinks, OBJETIVO_STATUS, confidenceColor } from '../../lib/objetivos'
@@ -96,10 +97,20 @@ export default function ObjetivoRow({ canManage = false, objetivo, index, owner,
           {isMilestone ? (
             <p className="text-[14px]" style={{ color: o.completed ? '#E8C15A' : '#A8A8AD' }}>{o.completed ? '✓ Logrado' : 'Hito pendiente'}</p>
           ) : (
-            <div className="flex items-center gap-3.5">
-              <div className="min-w-0 flex-1"><Bar pct={pct} color={barColor} elapsedPct={elapsedPct} showPace={isCurrentQuarter && elapsedPct > 0 && elapsedPct < 100} /></div>
-              <span className="w-11 text-right text-[15px] font-medium tabular-nums text-[#F5F5F5]">{pct}%</span>
-            </div>
+            o.isNorthStar ? (
+              <div>
+                <div className="mb-3 flex items-baseline justify-between gap-3">
+                  <span className="text-[26px] font-semibold tabular-nums tracking-[-0.02em] text-[#F5F5F5]">{pct}%</span>
+                  {isCurrentQuarter && daysLeft > 0 && <span className="text-[12.5px] text-[#8E8E93]">quedan {daysLeft} {daysLeft === 1 ? 'día' : 'días'}</span>}
+                </div>
+                <GlowBar pct={pct} tone={pct >= 100 ? 'gold' : status.color === '#EF5350' ? 'red' : 'ivory'} height={44} scale marker={isCurrentQuarter && elapsedPct > 0 && elapsedPct < 100 ? elapsedPct : null} markerLabel={`Dónde deberías ir hoy: ${elapsedPct}%`} label={`Avance de ${o.title}`} />
+              </div>
+            ) : (
+              <div className="flex items-center gap-3.5">
+                <div className="min-w-0 flex-1"><Bar pct={pct} color={barColor} elapsedPct={elapsedPct} showPace={isCurrentQuarter && elapsedPct > 0 && elapsedPct < 100} /></div>
+                <span className="w-11 text-right text-[15px] font-medium tabular-nums text-[#F5F5F5]">{pct}%</span>
+              </div>
+            )
           )}
         </div>
 

@@ -1,4 +1,5 @@
 import useTeamRhythm, { eventRhythmNotes } from '../../hooks/useTeamRhythm'
+import GlowBar from '../common/GlowBar'
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { toggleTaskComplete, applyTaskUpdate, subscribeUsers } from '../../lib/firestore'
@@ -268,19 +269,9 @@ export default function TuDiaCard({ user, events = [], nextMeeting, calendarStat
             </motion.p>
             {day.totalToday > 0 && (
               <motion.div {...rise(0.3)} className="flex items-center gap-2.5" title={`${day.completedToday} de ${day.totalToday} hechas hoy`}>
-                <svg width="30" height="30" viewBox="0 0 56 56" className="-rotate-90" aria-hidden>
-                  <circle cx="28" cy="28" r="23" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="6" />
-                  <motion.circle
-                    cx="28" cy="28" r="23" fill="none" strokeWidth="6" strokeLinecap="round"
-                    stroke={pct >= 100 ? GOLD : '#F4EEE2'}
-                    strokeDasharray={2 * Math.PI * 23}
-                    initial={{ strokeDashoffset: 2 * Math.PI * 23 }}
-                    animate={{ strokeDashoffset: 2 * Math.PI * 23 * (1 - pct / 100) }}
-                    transition={{ duration: 1.4, delay: 0.6, ease: SLOW }}
-                  />
-                </svg>
+                <GlowBar className="w-[132px]" pct={pct} tone={pct >= 100 ? 'gold' : 'ivory'} height={14} delay={0.5} label="Avance de hoy" />
                 <span className="text-[12.5px] tabular-nums text-[#A8A8A8]">
-                  {pct >= 100 ? 'Día despejado' : `${day.completedToday} de ${day.totalToday} hechas hoy`}
+                  {pct >= 100 ? 'Día despejado' : `${pct}% · faltan ${day.totalToday - day.completedToday}`}
                 </span>
               </motion.div>
             )}
