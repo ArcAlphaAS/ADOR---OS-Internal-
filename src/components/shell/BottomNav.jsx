@@ -188,7 +188,7 @@ function MoreContent({ scrollRef, more, query, setQuery, activeModule, badges, o
   const ia = byId['ador-ia'] && match(byId['ador-ia']) ? byId['ador-ia'] : null
   const groups = GROUPS.map((g) => ({ ...g, items: g.ids.map((id) => byId[id]).filter((m) => m && match(m)) })).filter((g) => g.items.length)
   // Un solo retraso por grupo (no por icono): la hoja aparece como un bloque, sin que cada icono "parpadee".
-  const delay = (gi = 0) => 0.04 + gi * 0.05
+  const delay = () => 0
   return (
     <div ref={scrollRef} className="flex max-h-[68vh] flex-col gap-3.5 overflow-y-auto overflow-x-hidden pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" style={{ overscrollBehavior: 'contain' }}>
       <motion.label initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.18 }} className="flex items-center gap-2.5 rounded-[14px] bg-white/[0.07] px-3.5 py-2.5">
