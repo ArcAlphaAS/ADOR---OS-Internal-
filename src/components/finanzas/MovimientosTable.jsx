@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import SmoothHeight from '../common/SmoothHeight'
 import { currencyPEN } from '../../lib/clientStages'
 import { SearchIcon, WalletIcon } from '../icons'
 import EmptyState from '../common/EmptyState'
@@ -70,6 +71,7 @@ export default function MovimientosTable({ movements, onNavigate, scopeLabel, mo
         </div>
       </div>
 
+      <SmoothHeight swapKey={type}>
       {movements.length === 0 ? (
         <EmptyState Icon={WalletIcon} className="mt-4" title="Sin movimientos en este periodo" hint="Registra un ingreso o un gasto y aparecerá aquí." />
       ) : filtered.length === 0 ? (
@@ -127,6 +129,7 @@ export default function MovimientosTable({ movements, onNavigate, scopeLabel, mo
           </div>
         </>
       )}
+      </SmoothHeight>
       {menu && <MovimientoMenu movement={menu.movement} x={menu.x} y={menu.y} onClose={() => setMenu(null)} onEdit={setEditing} onOpenClient={() => onNavigate?.('clientes')} />}
       {editing && <EditMovimientoModal movement={editing} onClose={() => setEditing(null)} />}
     </div>

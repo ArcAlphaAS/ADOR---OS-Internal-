@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import SmoothHeight from '../common/SmoothHeight'
 import { motion, useReducedMotion } from 'framer-motion'
 import { currencyPEN } from '../../lib/clientStages'
 import { quarterLabel } from '../../lib/finance'
@@ -120,6 +121,7 @@ export default function MetasCard({ quarterKey, quarterlyTarget, recaudadoTrimes
 
       <p className="mt-2 text-[12px] text-[#8A8A8A]">{label}</p>
 
+      <SmoothHeight swapKey={`${period}:${editing}`}>
       {editing ? (
         <div className="mt-3 flex flex-col gap-2">
           <div className="flex items-center gap-2">
@@ -178,6 +180,7 @@ export default function MetasCard({ quarterKey, quarterlyTarget, recaudadoTrimes
           </div>
         </div>
       )}
+      </SmoothHeight>
     </div>
   )
 }
