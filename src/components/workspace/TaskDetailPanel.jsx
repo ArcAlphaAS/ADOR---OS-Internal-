@@ -60,7 +60,7 @@ function relativeDue(due, completed) {
 function Chips({ options, value, onChange, label }) {
   const id = useId()
   return (
-    <div role="radiogroup" aria-label={label} className="relative flex w-full rounded-[12px] bg-white/[0.06] p-[3px]">
+    <div role="radiogroup" aria-label={label} className="relative flex w-full min-w-0 overflow-hidden rounded-[12px] bg-white/[0.06] p-[3px]">
       {options.map((opt) => {
         const active = value === opt.id
         const color = opt.color === '#444444' ? '#9A9A9A' : opt.color
@@ -71,7 +71,7 @@ function Chips({ options, value, onChange, label }) {
             role="radio"
             aria-checked={active}
             onClick={() => onChange(opt.id)}
-            className="relative flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-[9px] px-1.5 py-[5px] text-[12px] font-medium transition-colors duration-150 hover:text-[#F5F5F5]"
+            className="relative flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-[9px] px-1 py-[7px] text-[12px] max-md:text-[11.5px] font-medium transition-colors duration-150 hover:text-[#F5F5F5]"
             style={{ color: active ? '#F5F5F5' : '#8A8A8A' }}
           >
             {active && <motion.span layoutId={`seg-${id}`} className="absolute inset-0 rounded-[9px] bg-white/[0.13] shadow-[0_1px_2px_rgba(0,0,0,0.45)]" transition={{ type: 'spring', stiffness: 500, damping: 34 }} />}
@@ -99,7 +99,7 @@ function Prop({ icon: Icon, label, hint, children, full = false }) {
 }
 
 const fieldClass = 'rounded-lg border border-transparent bg-transparent px-2.5 py-1.5 text-[13px] text-[#F5F5F5] outline-none transition-colors hover:bg-white/[0.05] focus:border-white/[0.18] focus:bg-white/[0.05]'
-const dateClass = `w-[142px] tabular-nums ${fieldClass}`
+const dateClass = `w-[142px] max-md:w-auto max-md:min-w-0 max-md:flex-1 tabular-nums ${fieldClass}`
 
 const TABS = [
   { id: 'details', label: 'Detalles' },
