@@ -65,7 +65,7 @@ import {
 import { deliverMessage } from '../../lib/chatSend'
 import { beginWrite, endWrite } from '../../lib/liveStatus'
 import ChatContextRail from './ChatContextRail'
-import { ConvTabs, FilesPane, PinsPane } from './ConversationTabs'
+import { ConvTabs, FilesPane, PinsPane, PlansPane } from './ConversationTabs'
 import { withTimeout } from '../../lib/workspace'
 import { useToast } from '../../hooks/useToast'
 import { sendPush } from '../../lib/push'
@@ -231,7 +231,7 @@ export default function ChatModule({ user, focus, onFocusHandled, onNavigate, sc
   // Where "Nuevos mensajes" goes: the read marker as it was the moment the
   // conversation opened — captured before opening it marks it read.
   const [newSince, setNewSince] = useState(null)
-  const [convTab, setConvTab] = useState('msgs') // msgs | files | pins
+  const [convTab, setConvTab] = useState('msgs') // msgs | plans | files | pins
   useEffect(() => setConvTab('msgs'), [activeConversationId])
   useEffect(() => {
     setNewSince(activeConversationId ? profile?.chatLastRead?.[activeConversationId]?.toMillis?.() ?? null : null)
@@ -873,7 +873,7 @@ export default function ChatModule({ user, focus, onFocusHandled, onNavigate, sc
                 onChange={(next) => withTimeout(updateChatChannel(conversation.id, { bookmarks: next })).catch(fail('guardar el marcador'))}
               />
             )}
-            <ConvTabs tab={convTab} onTab={setConvTab} fileCount={(() => { const sh = sharedInConversation(messages); return sh.files.length + sh.links.length })()} pinCount={pinnedList.length} />
+            <ConvTabs tab={convTab} onTab={setConvTab} fileCount={(() => { const sh = sharedInConversation(messages); return sh.files.length + sh.links.length })()} pinCount={pinnedList.length} planCount={messages.filter((m) => m.plan && m.plan.status !== 'cancelado').length} />
             {pinnedList.length > 0 && convTab === 'msgs' && (
               <PinnedBar
                 pins={pinnedList}
@@ -1036,6 +1036,7 @@ export default function ChatModule({ user, focus, onFocusHandled, onNavigate, sc
               placeholder={selected.type === 'dm' ? `Mensaje a ${userLabel(dmUser).split(' ')[0]}...` : mentionCandidates.length ? 'Escribe un mensaje... usa @ para mencionar' : undefined}
             />
             </div>
+            {convTab === 'plans' && <PlansPane messages={messages} currentUid={user.uid} onPlan={handlePlan} onCreate={{ name: actorName, send: (plan) => handleSend({ plan }) }} />}
             {convTab === 'files' && <FilesPane messages={messages} onOpenImage={setLightbox} />}
             {convTab === 'pins' && <PinsPane pins={pinnedList} onJump={(id) => { setConvTab('msgs'); setTimeout(() => jumpToMessage(id), 60) }} onUnpin={(id) => handleTogglePin({ id })} />}
           </div>
