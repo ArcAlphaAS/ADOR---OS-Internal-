@@ -29,7 +29,7 @@ export default function MessageActionSheet({ preview, reactions, onReact, option
   const [allEmojis, setAllEmojis] = useState(false)
 
   const row = (label, onClick, { danger = false, keepOpen = false, plain = false } = {}) => {
-    const [icon, hint] = plain ? [null, null] : metaFor(label)
+    const [, icon, hint] = plain ? [null, null, null] : metaFor(label)
     return (
       <button
         key={label}
