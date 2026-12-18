@@ -6,7 +6,7 @@ import { shareLink } from '../../lib/share'
 import { useEffect, useId, useRef, useState } from 'react'
 import usePhone from '../../hooks/usePhone'
 import { useSheetDrag } from '../../hooks/useSheetDrag'
-import { PhoneChips, StatusSheet, PrioritySheet, AssigneeSheet, DateSheet, RecurrenceSheet } from './TaskPhoneParts'
+import { PhoneChips, StatusSheet, PrioritySheet, AssigneeSheet, DateSheet, RecurrenceSheet, MoreRows, TimelineSheet, EstimateSheet, BlockersSheet, OptionSheet, summaryOf } from './TaskPhoneParts'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { applyTaskUpdate, deleteTask, subscribeTaskHistory, subscribeObjetivos, subscribeTaskViewers, pingTaskViewing, clearTaskViewing } from '../../lib/firestore'
@@ -473,7 +473,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
             <div className={`${tab === 'details' ? 'block max-md:flex max-md:flex-col' : 'hidden'} md:contents`}>
               {phone && <div className="order-[0]"><PhoneChips task={task} userById={userById} dueDate={dueDate} rel={rel} open={setPicker} more={() => setMoreOpen(true)} /></div>}
               <div className="max-md:contents md:sticky md:top-2 md:col-start-2 md:row-start-2 md:row-span-6 md:self-start">
-              <div className={`ador-props mt-3 rounded-[18px] bg-white/[0.035] max-md:!mx-0 max-md:order-[4] ${moreOpen ? '' : 'max-md:hidden'}`}>
+              <div className={`ador-props mt-3 rounded-[18px] bg-white/[0.035] max-md:!mx-0 max-md:order-[4] max-md:hidden`}>
                 <Prop icon={CheckCircleIcon} label="Estado" full>
                   <Chips label="Estado" options={STATUSES} value={task.status} onChange={(id) => applyUpdate({ status: id })} />
                 </Prop>
@@ -486,7 +486,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                   </div>
                 </Prop>
               </div>
-              <div className={`ador-props mt-3 rounded-[18px] bg-white/[0.035] max-md:!mx-0 max-md:order-[4] ${moreOpen ? '' : 'max-md:hidden'}`}>
+              <div className={`ador-props mt-3 rounded-[18px] bg-white/[0.035] max-md:!mx-0 max-md:order-[4] max-md:hidden`}>
                 <Prop icon={CalendarIcon} label="Fecha límite" full hint="Es el plazo: decide cuándo aparece en Hoy y cuándo se marca atrasada.">
                   <div className="flex flex-col gap-1">
                     <div className="flex items-center gap-2">
@@ -537,7 +537,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                   </div>
                 </Prop>
               </div>
-              <div className={`ador-props mt-3 rounded-[18px] bg-white/[0.035] max-md:!mx-0 max-md:order-[4] ${moreOpen ? '' : 'max-md:hidden'}`}>
+              <div className={`ador-props mt-3 rounded-[18px] bg-white/[0.035] max-md:!mx-0 max-md:order-[4] max-md:hidden`}>
                 <Prop icon={TargetIcon} label="Objetivo" hint="Conecta esta tarea al Objetivo del trimestre que está empujando.">
                   <Select value={task.objetivoId || ''} onChange={(e) => applyUpdate({ objetivoId: e.target.value || null })} className={`${fieldClass} max-w-full`} style={task.objetivoId ? undefined : { color: '#8A8A8A' }}>
                     <option value="">Ninguno</option>
@@ -618,9 +618,25 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
               </div>
 
               <button type="button" onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen} className="order-[3] mt-4 flex items-center justify-between rounded-2xl bg-[#1C1C1E] px-4 py-3.5 text-left text-[16px] text-[#F5F5F5] active:opacity-70 md:hidden">
-                Más detalles
-                <span className="text-[#8E8E93]" style={{ transform: moreOpen ? 'rotate(180deg)' : 'none', transition: 'transform 200ms' }}>⌄</span>
+                <span className="flex min-w-0 flex-col">
+                  Más detalles
+                  {!moreOpen && summaryOf({ task, objetivoTitle: currentQuarterObjetivos.find((o) => o.id === task.objetivoId)?.title, blockersCount: blockers.length }) && (
+                    <span className="mt-0.5 truncate text-[13px] text-[#8E8E93]">{summaryOf({ task, objetivoTitle: currentQuarterObjetivos.find((o) => o.id === task.objetivoId)?.title, blockersCount: blockers.length })}</span>
+                  )}
+                </span>
+                <span className="flex-shrink-0 text-[#8E8E93]" style={{ transform: moreOpen ? 'rotate(180deg)' : 'none', transition: 'transform 300ms cubic-bezier(0.32,0.72,0,1)' }}>⌄</span>
               </button>
+              {phone && (
+                <AnimatePresence initial={false}>
+                  {moreOpen && (
+                    <motion.div key="more-rows" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 40 }} className="order-[4] overflow-hidden">
+                      <div className="pt-3">
+                        <MoreRows task={task} users={users} userById={userById} objetivos={currentQuarterObjetivos} blockerOptions={blockerOptions} blockers={blockers} ownerId={ownerOf(task)} assignees={activeAssignees(task)} applyUpdate={applyUpdate} open={setPicker} />
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              )}
 
               <div className="pt-5 max-md:order-[1] md:col-start-1 md:row-start-3">
                 <div className="mb-2 flex items-center gap-3">
@@ -709,6 +725,13 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
           onClose={() => setPicker(null)}
         />
       )}
+      {phone && picker === 'timeline' && <TimelineSheet task={task} applyUpdate={applyUpdate} onClose={() => setPicker(null)} open={setPicker} />}
+      {phone && picker === 'start' && <DateSheet title="Inicio" value={task.startDate?.toDate?.() || null} onPick={(d) => applyUpdate({ startDate: d ? new Date(new Date(d).setHours(0, 0, 0, 0)) : null })} onClose={() => setPicker('timeline')} />}
+      {phone && picker === 'end' && <DateSheet title="Fin" value={task.endDate?.toDate?.() || null} onPick={(d) => applyUpdate({ endDate: d ? new Date(new Date(d).setHours(0, 0, 0, 0)) : null })} onClose={() => setPicker('timeline')} />}
+      {phone && picker === 'estimate' && <EstimateSheet value={task.estimateHours} onPick={(v) => applyUpdate({ estimateHours: v })} onClose={() => setPicker(null)} />}
+      {phone && picker === 'blockers' && <BlockersSheet options={blockerOptions} blockers={blockers} onChange={(ids) => applyUpdate({ blockedBy: ids })} onClose={() => setPicker(null)} />}
+      {phone && picker === 'objetivo' && <OptionSheet title="Objetivo" options={[{ id: '', label: 'Ninguno' }, ...currentQuarterObjetivos.map((o) => ({ id: o.id, label: o.title }))]} value={task.objetivoId || ''} onPick={(id) => applyUpdate({ objetivoId: id || null })} onClose={() => setPicker(null)} />}
+      {phone && picker === 'owner' && <OptionSheet title="Responsable" options={activeAssignees(task).map((u) => ({ id: u, label: userById[u]?.displayName || userById[u]?.email || u }))} value={ownerOf(task)} onPick={(id) => applyUpdate({ ownerId: id })} onClose={() => setPicker(null)} />}
       {phone && picker === 'recurrence' && <RecurrenceSheet value={task.recurrence} onPick={(id) => applyUpdate({ recurrence: id })} onClose={() => setPicker(null)} />}
     </AnimatePresence>,
     document.body

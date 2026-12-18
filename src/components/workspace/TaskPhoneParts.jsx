@@ -192,3 +192,105 @@ export function DateSheet({ title, value, onPick, onClose, quick }) {
     </BottomSheet>
   )
 }
+
+// ---- "Más detalles" como lista de Ajustes de iOS ----
+// Lo que no cabe en las píldoras: una tarjeta de filas con el valor a la derecha y ›; tocar abre
+// una hoja. Lo que está vacío se ve apagado. Solo teléfono.
+const fullDate = (d) => (d ? d.toLocaleDateString('es', { day: 'numeric', month: 'short', year: 'numeric' }).replace('.', '') : null)
+
+function Row({ icon: Icon, label, value, onClick, tone }) {
+  return (
+    <button type="button" onClick={() => { haptic('tap'); onClick() }} className="flex min-h-[52px] w-full items-center gap-3 border-t border-white/[0.07] px-4 text-left first:border-t-0 active:bg-white/[0.05]">
+      <span className="text-[#8E8E93]"><Icon size={17} /></span>
+      <span className="flex-1 text-[16px] text-[#F5F5F5]">{label}</span>
+      <span className="max-w-[48%] truncate text-[15px]" style={{ color: tone || (value ? '#C7C7CC' : '#6E6E73') }}>{value || 'Ninguno'}</span>
+      <span className="text-[18px] text-[#6E6E73]">›</span>
+    </button>
+  )
+}
+
+export function summaryOf({ task, objetivoTitle, blockersCount }) {
+  const rec = RECURRENCES.find((r) => r.id === task.recurrence)
+  const parts = []
+  if (task.startDate?.toDate?.()) parts.push('Timeline')
+  if (task.remindAt?.toDate?.()) parts.push('Recordatorio')
+  if (rec) parts.push(rec.label.toLowerCase())
+  if (objetivoTitle) parts.push('Objetivo')
+  if (task.estimateHours) parts.push(`${task.estimateHours} h`)
+  if (blockersCount) parts.push(`${blockersCount} previa${blockersCount > 1 ? 's' : ''}`)
+  return parts.join(' · ')
+}
+
+export function MoreRows({ task, users, userById, objetivos, blockerOptions, blockers, ownerId, assignees, applyUpdate, open }) {
+  const rec = RECURRENCES.find((r) => r.id === task.recurrence)
+  const start = task.startDate?.toDate?.() || null
+  const end = task.endDate?.toDate?.() || null
+  const remind = task.remindAt?.toDate?.() || null
+  const obj = objetivos.find((o) => o.id === task.objetivoId)
+  const name = (id) => userById[id]?.displayName || userById[id]?.email || id
+  return (
+    <div className="overflow-hidden rounded-[20px] bg-[#1C1C1E]">
+      <Row icon={BellIcon} label="Recordarme" value={remind ? fullDate(remind) : null} onClick={() => open('remind')} />
+      <Row icon={TimelineIcon} label="Timeline" value={start || end ? `${shortDate(start) || '…'} → ${shortDate(end) || '…'}` : null} onClick={() => open('timeline')} />
+      <Row icon={ClockIcon} label="Repetir" value={rec?.label || 'No se repite'} onClick={() => open('recurrence')} />
+      <Row icon={ClockIcon} label="Estimación" value={task.estimateHours ? `${task.estimateHours} h` : null} onClick={() => open('estimate')} />
+      <Row icon={FlagIcon} label="Objetivo" value={obj?.title} onClick={() => open('objetivo')} />
+      {assignees.length >= 2 && <Row icon={UsersIcon} label="Responsable" value={name(ownerId)} onClick={() => open('owner')} />}
+      <Row icon={ClockIcon} label="Depende de" value={blockers.length ? `${blockers.length} tarea${blockers.length > 1 ? 's' : ''}` : null} onClick={() => open('blockers')} />
+    </div>
+  )
+}
+
+export function TimelineSheet({ task, applyUpdate, onClose, open }) {
+  const start = task.startDate?.toDate?.() || null
+  const end = task.endDate?.toDate?.() || null
+  const Line = ({ label, d, k }) => (
+    <button type="button" onClick={() => open(k)} className="flex min-h-[54px] w-full items-center border-t border-white/[0.07] px-2 text-left first:border-t-0 active:bg-white/[0.05]">
+      <span className="flex-1 text-[17px] text-[#F5F5F5]">{label}</span>
+      <span className="text-[16px]" style={{ color: d ? '#C7C7CC' : '#6E6E73' }}>{d ? fullDate(d) : 'Elegir'}</span>
+    </button>
+  )
+  return (
+    <BottomSheet title="Timeline" onClose={onClose}>
+      <div className="rounded-2xl bg-[#2C2C2E]/60 px-2"><Line label="Inicio" d={start} k="start" /><Line label="Fin" d={end} k="end" /></div>
+      {(start || end) && <button type="button" onClick={() => { applyUpdate({ startDate: null, endDate: null }); onClose() }} className="mt-3 w-full rounded-2xl bg-[#2C2C2E] py-3.5 text-[16px] text-[#EF8A85] active:opacity-80">Quitar timeline</button>}
+      <button type="button" onClick={onClose} className="mt-3 w-full rounded-2xl bg-[#F4EEE2] py-3.5 text-[16px] font-semibold text-[#0A0A0A] active:opacity-80">Listo</button>
+    </BottomSheet>
+  )
+}
+
+export function EstimateSheet({ value, onPick, onClose }) {
+  const [v, setV] = useState(value ?? '')
+  const save = () => { onPick(v === '' ? null : Math.max(0, Number(v))); onClose() }
+  return (
+    <BottomSheet title="Estimación" onClose={onClose}>
+      <div className="mb-3 flex gap-2">
+        {[0.5, 1, 2, 4, 8].map((h) => (
+          <button key={h} type="button" onClick={() => { haptic('tap'); setV(h) }} className="flex-1 rounded-full py-2.5 text-[14px] active:scale-[0.96]" style={{ background: Number(v) === h ? '#F4EEE2' : '#2C2C2E', color: Number(v) === h ? '#0A0A0A' : '#F5F5F5' }}>{h} h</button>
+        ))}
+      </div>
+      <div className="flex items-center gap-3 rounded-2xl bg-[#2C2C2E]/60 px-4 py-3">
+        <input type="number" inputMode="decimal" min="0" step="0.5" value={v} onChange={(e) => setV(e.target.value)} placeholder="Horas" className="min-w-0 flex-1 bg-transparent text-[18px] text-[#F5F5F5] outline-none placeholder:text-[#6E6E73]" />
+        <span className="text-[15px] text-[#8E8E93]">horas</span>
+      </div>
+      <button type="button" onClick={save} className="mt-4 w-full rounded-2xl bg-[#F4EEE2] py-3.5 text-[16px] font-semibold text-[#0A0A0A] active:opacity-80">Listo</button>
+    </BottomSheet>
+  )
+}
+
+export function BlockersSheet({ options, blockers, onChange, onClose }) {
+  const ids = new Set(blockers.map((b) => b.id))
+  const all = [...blockers, ...options.filter((o) => !ids.has(o.id))]
+  return (
+    <BottomSheet title="Depende de" onClose={onClose}>
+      {all.length === 0 ? <p className="py-6 text-center text-[14px] text-[#8E8E93]">No hay otras tareas en el proyecto.</p> : (
+        <div className="rounded-2xl bg-[#2C2C2E]/60 px-2">
+          {all.map((t) => (
+            <OptionRow key={t.id} active={ids.has(t.id)} onClick={() => { haptic('tap'); onChange(ids.has(t.id) ? blockers.filter((b) => b.id !== t.id).map((b) => b.id) : [...blockers.map((b) => b.id), t.id]) }}>{t.title}</OptionRow>
+          ))}
+        </div>
+      )}
+      <button type="button" onClick={onClose} className="mt-4 w-full rounded-2xl bg-[#F4EEE2] py-3.5 text-[16px] font-semibold text-[#0A0A0A] active:opacity-80">Listo</button>
+    </BottomSheet>
+  )
+}
