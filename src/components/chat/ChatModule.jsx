@@ -378,7 +378,7 @@ export default function ChatModule({ user, focus, onFocusHandled, onNavigate, sc
         const f = draft.driveFile
         attachment = { kind: 'drive', name: f.name, url: f.url, fileId: f.fileId, mimeType: f.mimeType || '', iconUrl: f.iconUrl || null }
       }
-      const payload = { text: draft.text || '', attachment, call: draft.call, mentions: draft.mentions, replyTo: draft.replyTo, poll: draft.poll, important: draft.important }
+      const payload = { text: draft.text || '', attachment, call: draft.call, mentions: draft.mentions, replyTo: draft.replyTo, poll: draft.poll, plan: draft.plan, important: draft.important }
       // Slack's rule: everyone taking part in a thread (whoever wrote the
       // original + anyone who has replied) is notified of new replies —
       // except people already @mentioned in this reply, who get that instead.
@@ -929,7 +929,7 @@ export default function ChatModule({ user, focus, onFocusHandled, onNavigate, sc
               isDm={selected.type === 'dm'}
               peerUid={selected.type === 'dm' ? selected.id : undefined}
               newSince={newSince}
-              messages={messages}
+              messages={messages.filter((m) => m.text || m.attachment || m.call || m.poll || m.plan || m.deleted)}
               currentUid={user.uid}
               query={searchQuery}
               hasMore={messages.length >= messageLimit}
