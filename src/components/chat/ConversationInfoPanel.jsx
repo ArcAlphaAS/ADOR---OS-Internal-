@@ -27,7 +27,7 @@ function Section({ title, children }) {
 // The permission model made visible: who can find this, who can join, who
 // is in it. Rendered as a column beside the thread (normal layout flow,
 // not a floating panel) so it never needs a portal.
-export default function ConversationInfoPanel({ conversation, users, currentUid, existingNames, notify, onSetNotify, onClose, onUpdate, onAddMembers, onRemoveMember, onConvert }) {
+export default function ConversationInfoPanel({ conversation, users, currentUid, existingNames, notify, onSetNotify, onClose, onUpdate, onAddMembers, onRemoveMember, onConvert, allChannels = [], onNewSub, onOpenChannel, onSetArchived, workstreamName }) {
   const kind = conversationKind(conversation)
   const priv = isPrivate(conversation)
   const memberUids = membersOf(conversation, users)
@@ -112,6 +112,37 @@ export default function ConversationInfoPanel({ conversation, users, currentUid,
             </button>
           )}
         </Section>
+
+        {kind === 'channel' && (
+          <Section title={conversation.parentId ? 'Subcanal' : 'Subcanales'}>
+            {conversation.parentId ? (
+              <>
+                {(() => {
+                  const parent = allChannels.find((c) => c.id === conversation.parentId)
+                  return parent ? <button type="button" onClick={() => onOpenChannel(parent.id)} className="mb-2 block text-left text-[13.5px] text-[#B0B0B5] hover:text-[#F4EEE2]">Dentro de #{parent.name} ›</button> : null
+                })()}
+                {workstreamName && <p className="mb-2 text-[13.5px] text-[#B0B0B5]">Ligado a: <span className="text-[#F5F5F5]">{workstreamName}</span></p>}
+                <button type="button" onClick={() => onSetArchived(conversation.id, true)} className="rounded-full bg-white/[0.07] px-3.5 py-2 text-[13px] text-[#EF8A85] hover:bg-white/[0.1]">Archivar subcanal (termina el proyecto)</button>
+              </>
+            ) : (
+              <>
+                {allChannels.filter((c) => c.parentId === conversation.id && !c.archived).map((c) => (
+                  <button key={c.id} type="button" onClick={() => onOpenChannel(c.id)} className="mb-1 flex w-full items-center gap-2 rounded-xl bg-white/[0.05] px-3 py-2 text-left text-[14px] text-[#F5F5F5] hover:bg-white/[0.08]"># {c.name}</button>
+                ))}
+                {allChannels.filter((c) => c.parentId === conversation.id).length === 0 && <p className="mb-2 text-[13px] text-[#8E8E93]">Para un proyecto o iniciativa, con sus propios miembros.</p>}
+                <button type="button" onClick={onNewSub} className="mt-1 rounded-full bg-[#F5F5F5] px-3.5 py-2 text-[13px] font-semibold text-[#0A0A0A]">+ Nuevo subcanal</button>
+                {allChannels.filter((c) => c.parentId === conversation.id && c.archived).length > 0 && (
+                  <div className="mt-3">
+                    <p className="mb-1 text-[11.5px] uppercase tracking-[0.08em] text-[#6E6E73]">Archivados</p>
+                    {allChannels.filter((c) => c.parentId === conversation.id && c.archived).map((c) => (
+                      <div key={c.id} className="flex items-center justify-between py-1 text-[13.5px] text-[#8E8E93]"># {c.name}<button type="button" onClick={() => onSetArchived(c.id, false)} className="text-[#F4EEE2] hover:underline">Restaurar</button></div>
+                    ))}
+                  </div>
+                )}
+              </>
+            )}
+          </Section>
+        )}
 
         <Section title="Avisos para ti">
           <div className="flex flex-col gap-0.5">

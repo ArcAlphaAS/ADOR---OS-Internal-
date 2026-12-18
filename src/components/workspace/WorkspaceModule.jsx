@@ -449,6 +449,7 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
                 />
               ) : (
                 <ListaView
+                  onNavigate={onNavigate}
                   workstreams={visibleWorkstreams}
                   tasksByWorkstream={visibleTasksByWorkstream}
                   userById={userById}

@@ -2055,7 +2055,7 @@ export async function backfillChannelVisibility() {
   return n
 }
 
-export function createChatChannel({ name, description = '', kind = 'channel', visibility = 'public', memberUids = [] }, actorUid, actorName) {
+export function createChatChannel({ name, description = '', kind = 'channel', visibility = 'public', memberUids = [], parentId = null, workstreamId = null }, actorUid, actorName) {
   if (!db) return Promise.reject(new Error('Firestore no configurado'))
   const members = Array.from(new Set([actorUid, ...memberUids]))
   return addDoc(collection(db, COLLECTIONS.chatChannels), {
@@ -2067,6 +2067,9 @@ export function createChatChannel({ name, description = '', kind = 'channel', vi
     // automatically. Stored anyway (as the creator) so flipping a channel
     // to private later never leaves it with zero members.
     memberUids: members,
+    // Subcanal: cuelga de un canal (un nivel) y puede ligarse a un Proyecto Interno / Intervención de Workspace.
+    ...(parentId ? { parentId } : {}),
+    ...(workstreamId ? { workstreamId } : {}),
     createdBy: actorName,
     createdByUid: actorUid,
     createdAt: serverTimestamp(),

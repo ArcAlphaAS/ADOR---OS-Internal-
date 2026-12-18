@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { createTask, createProyectoInterno, applyInterventionTemplate, subscribeInterventionTemplate } from '../../lib/firestore'
+import { createTask, createProyectoInterno, applyInterventionTemplate, subscribeInterventionTemplate, subscribeChatChannels } from '../../lib/firestore'
 import {
   LAYERS,
   currentLayer,
@@ -178,7 +178,7 @@ function InlineAddTask({ workstreamId, actorUserId, actorName, userById, users }
   )
 }
 
-function WorkstreamGroup({ showHeader = true, workstream, allWorkstreams = [], tasks, userById, users, onOpenTask, actorUserId, actorName, selectMode, selectedIds, onToggleSelect }) {
+function WorkstreamGroup({ chatChannel, onNavigate, showHeader = true, workstream, allWorkstreams = [], tasks, userById, users, onOpenTask, actorUserId, actorName, selectMode, selectedIds, onToggleSelect }) {
   const [collapsed, setCollapsed] = useState(false)
   const [showDone, setShowDone] = useState(false)
   const [hdrMenu, setHdrMenu] = useState(null)
@@ -228,6 +228,7 @@ function WorkstreamGroup({ showHeader = true, workstream, allWorkstreams = [], t
           items={[
             { label: collapsed ? 'Desplegar' : 'Plegar', onClick: () => setCollapsed((v) => !v) },
             !virtual && completedCount > 0 && { label: showDone ? 'Ocultar completadas' : 'Ver completadas', onClick: () => { setCollapsed(false); setShowDone((v) => !v) } },
+            chatChannel && onNavigate && { label: `Abrir canal #${chatChannel.name}`, onClick: () => onNavigate('chat', { type: 'chat', convType: 'conv', convId: chatChannel.id }) },
             { label: 'Copiar nombre', onClick: () => navigator.clipboard?.writeText(workstream.name).then(() => showToast('Nombre copiado.')).catch(() => {}) },
             canApplyTemplate && templateHasTasks && { divider: true },
             canApplyTemplate && templateHasTasks && { label: 'Aplicar plantilla de Intervención', onClick: applyTemplate },
@@ -391,6 +392,7 @@ function WorkstreamGroup({ showHeader = true, workstream, allWorkstreams = [], t
 }
 
 export default function ListaView({
+  onNavigate,
   workstreams,
   tasksByWorkstream,
   userById,
@@ -406,6 +408,8 @@ export default function ListaView({
   selectedIds,
   onToggleSelect,
 }) {
+  const [channels, setChannels] = useState([])
+  useEffect(() => (actorUserId && actorUserId !== 'preview' ? subscribeChatChannels(actorUserId, setChannels) : undefined), [actorUserId])
   const [bgMenu, setBgMenu] = useState(null)
   const [bgNew, setBgNew] = useState(false)
   // Grouped by project (default): one group per Intervención/Proyecto. Any
@@ -444,6 +448,8 @@ export default function ListaView({
         <WorkstreamGroup
           key={w.id ?? 'general'}
           showHeader={gi === 0}
+          chatChannel={channels.find((c) => c.workstreamId === w.id && !c.archived)}
+          onNavigate={onNavigate}
           workstream={w}
           allWorkstreams={workstreams}
           tasks={w.tasks}

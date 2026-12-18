@@ -40,6 +40,8 @@ import {
   deleteScheduledMessage,
   updateScheduledMessage,
   votePoll,
+  subscribeProyectosInternos,
+  subscribeClients,
   applyPlanAction,
   planMessageRef,
   closePoll,
@@ -73,6 +75,7 @@ import { MessageIcon, SearchIcon, ClockIcon } from '../icons'
 import { MessageThread, ImageLightbox } from './ChatThread'
 import { ChannelWelcome, BookmarksBar } from './ChannelExtras'
 import ExploreChannelsView from './ExploreChannelsView'
+import NewSubchannelModal from './NewSubchannelModal'
 import Composer from './Composer'
 import ChatSidebar from './ChatSidebar'
 import ConversationHeader, { PinnedBar } from './ConversationHeader'
@@ -594,10 +597,26 @@ export default function ChatModule({ user, focus, onFocusHandled, onNavigate, sc
       .catch(fail('eliminar'))
   }
 
+  const [wsNames, setWsNames] = useState({})
+  useEffect(() => {
+    if (!conversation?.workstreamId) return undefined
+    let proyectos = []
+    let clients = []
+    const push = () => setWsNames({ ...Object.fromEntries(proyectos.map((p) => [`proyecto:${p.id}`, p.name])), ...Object.fromEntries(clients.map((c) => [`client:${c.id}`, c.name])) })
+    const a = subscribeProyectosInternos((l) => { proyectos = l; push() })
+    const b = subscribeClients((l) => { clients = l; push() })
+    return () => { a?.(); b?.() }
+  }, [conversation?.workstreamId])
+
   const infoActions = conversation && {
     onUpdate: (patch) => withTimeout(updateChatChannel(conversation.id, patch)).catch(fail('guardar')),
     onAddMembers: (uids) => withTimeout(addChannelMembers(conversation.id, uids)).catch(fail('añadir miembros')),
     onRemoveMember: (uid) => withTimeout(removeChannelMember(conversation.id, uid)).catch(fail('quitar al miembro')),
+    allChannels: channels,
+    onNewSub: () => setModal('sub'),
+    onOpenChannel: (id) => setSelected({ type: 'conv', id }),
+    onSetArchived: (id, archived) => withTimeout(updateChatChannel(id, { archived })).catch(fail(archived ? 'archivar' : 'restaurar')),
+    workstreamName: conversation.workstreamId ? wsNames[conversation.workstreamId] : null,
     onConvert: (name, visibility) => withTimeout(convertGroupToChannel(conversation.id, name, visibility)).catch(fail('convertir el grupo')),
   }
 
@@ -1075,6 +1094,10 @@ export default function ChatModule({ user, focus, onFocusHandled, onNavigate, sc
         />
       )}
 
+      {modal === 'sub' && conversation && (
+        <NewSubchannelModal parent={conversation} users={users} currentUid={user.uid} existingNames={channels.map((c) => c.name)} onClose={() => setModal(null)} onCreate={handleCreate} />
+      )}
+
       {forwarding && (
         <ForwardModal
           message={forwarding}
@@ -1216,7 +1239,7 @@ export default function ChatModule({ user, focus, onFocusHandled, onNavigate, sc
         />
       )}
 
-      {modal && (
+      {modal && modal !== 'sub' && (
         <NewConversationModal
           kind={modal}
           users={users}

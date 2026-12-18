@@ -360,17 +360,27 @@ export default function ChatSidebar({ onExplore, channels, groups, users, presen
       />
     )
   }
-  const channelRow = (c, locked) => {
+  const channelRow = (c, locked, depth = 0) => {
     const active = isActive('conv', c.id)
+    const kids = depth === 0 && !searching ? childrenOf(c.id) : []
+    const kidUnread = kids.some((k) => unreadMap[k.id])
+    const [kidsOpen, toggleKids] = [expanded[`k${c.id}`] ?? (kidUnread || kids.some((k) => isActive('conv', k.id))), () => setExpanded((e) => ({ ...e, [`k${c.id}`]: !(e[`k${c.id}`] ?? (kidUnread || kids.some((k) => isActive('conv', k.id)))) }))]
     return (
-      <div key={`c-${c.id}`} className="group/row relative" {...dragProps(c.id)} onContextMenu={ctxFor({ label: `#${c.name}`, subtitle: locked ? 'Canal privado' : 'Canal', key: c.id, open: () => onSelect({ type: 'conv', id: c.id }) }).onContextMenu}>
+      <div key={`c-${c.id}`}>
+      <div className={`group/row relative ${depth ? 'ml-5' : ''}`} {...dragProps(c.id)} onContextMenu={ctxFor({ label: `#${c.name}`, subtitle: locked ? 'Canal privado' : 'Canal', key: c.id, open: () => onSelect({ type: 'conv', id: c.id }) }).onContextMenu}>
         <ConversationButton active={active} unread={!active && unreadMap[c.id]} count={activity[c.id]?.unreadCount || 0} muted={Boolean(mutedMap[c.id])} draft={Boolean(drafts[c.id])} onClick={() => onSelect({ type: 'conv', id: c.id })}>
           <ChannelTile locked={locked} active={active} />
           <span className="truncate">{c.name}</span>
+          {kids.length > 0 && !kidsOpen && kidUnread && !active && <span className="ml-1 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-[#F4EEE2]" />}
         </ConversationButton>
         <button type="button" onClick={() => togglePin(c.id)} title={isPinned(c.id) ? 'Quitar de fijados' : 'Fijar arriba'} className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#141414] text-[#888888] opacity-0 transition-opacity hover:text-[#F4EEE2] group-hover/row:opacity-100" style={isPinned(c.id) ? { color: '#F4EEE2' } : undefined}>
           <PinIcon size={10} />
         </button>
+        {kids.length > 0 && (
+          <button type="button" onClick={toggleKids} aria-label={kidsOpen ? 'Ocultar subcanales' : 'Mostrar subcanales'} className="absolute right-8 top-1.5 flex h-5 min-w-5 items-center justify-center gap-0.5 rounded-full px-1 text-[10.5px] text-[#8A8A8A] hover:bg-white/[0.08]"><span style={{ display: 'inline-block', transform: kidsOpen ? 'rotate(90deg)' : 'none', transition: 'transform 200ms' }}>›</span>{kids.length}</button>
+        )}
+      </div>
+      {kidsOpen && kids.map((k) => channelRow(k, isPrivate(k), 1))}
       </div>
     )
   }
@@ -390,8 +400,12 @@ export default function ChatSidebar({ onExplore, channels, groups, users, presen
     .sort((a, b) => ms(dmKey(b)) - ms(dmKey(a)) || userLabel(a).localeCompare(userLabel(b), 'es'))
   const groupList = groups.filter((g) => match(groupLabel(g, users, currentUid)) && !isPinned(g.id) && (!unreadOnly || unreadMap[g.id])).sort(byActivity((g) => g.id))
   const chanSort = (a, b) => ms(b.id) - ms(a.id) || a.name.localeCompare(b.name, 'es')
-  const pubList = channels.filter((c) => !isPrivate(c) && match(c.name) && !isPinned(c.id) && (!unreadOnly || unreadMap[c.id])).sort(chanSort)
-  const privList = channels.filter((c) => isPrivate(c) && match(c.name) && !isPinned(c.id) && (!unreadOnly || unreadMap[c.id])).sort(chanSort)
+  const liveChannels = channels.filter((c) => !c.archived)
+  const liveIds = new Set(liveChannels.map((c) => c.id))
+  const childrenOf = (id) => liveChannels.filter((c) => c.parentId === id).sort((a, b) => a.name.localeCompare(b.name, 'es'))
+  const topChannels = liveChannels.filter((c) => !c.parentId || !liveIds.has(c.parentId) || searching)
+  const pubList = topChannels.filter((c) => !isPrivate(c) && match(c.name) && !isPinned(c.id) && (!unreadOnly || unreadMap[c.id])).sort(chanSort)
+  const privList = topChannels.filter((c) => isPrivate(c) && match(c.name) && !isPinned(c.id) && (!unreadOnly || unreadMap[c.id])).sort(chanSort)
   const cut = (list, key, limit, keep) => (showAll || expanded[key] || list.length <= limit ? list : list.filter((x, i) => i < limit || keep(x)))
   const dmShown = cut(dmList, 'dm', 8, (u) => unreadMap[dmKey(u)] || isActive('dm', u.id))
   const groupShown = cut(groupList, 'group', 6, (g) => unreadMap[g.id] || isActive('conv', g.id))
