@@ -1,3 +1,4 @@
+import { PlanForm } from '../common/Plan'
 import { playSound } from '../../lib/sounds'
 import { useEffect, useRef, useState } from 'react'
 import { mentionQueryAt, EMOJIS, FORMATS, scheduleOptions, formatReminderTime, MAX_POLL_OPTIONS } from '../../lib/chat'
@@ -358,7 +359,7 @@ function WaveIcon({ size = 19 }) {
 // enables "Enviar más tarde" (text only — images and voice go now).
 // `canPoll` adds "Encuesta"; `canMarkImportant` adds "Importante" (asks
 // everyone in the conversation to confirm they read it).
-export default function Composer({ onSend, onError, onTyping, mentionCandidates = [], placeholder, compact, draftKey, replyTo, onCancelReply, onSchedule, canPoll, canMarkImportant }) {
+export default function Composer({ onSend, onError, onTyping, mentionCandidates = [], placeholder, compact, draftKey, replyTo, onCancelReply, onSchedule, canPoll, canMarkImportant, planAuthor }) {
   const [text, setText] = useState(() => getDraft(draftKey))
   const [panel, setPanel] = useState(null) // 'more' | 'format' | 'emoji' | 'schedule' | 'poll' | 'item' | null
   const [customAt, setCustomAt] = useState('')
@@ -639,6 +640,7 @@ export default function Composer({ onSend, onError, onTyping, mentionCandidates 
             },
             gifsEnabled && { id: 'gif', icon: <span className="text-[11px] font-bold">GIF</span>, label: 'GIF', hint: 'Busca uno y responde con humor', onPick: () => setPanel('gif') },
             { id: 'item', icon: <span className="text-[13px]">🔗</span>, label: 'Tarea, cliente u objetivo', hint: 'Compártelo como tarjeta que se abre con un clic', onPick: () => setPanel('item') },
+            canPoll && { id: 'plan', icon: <span className="text-[13px]">🗓️</span>, label: 'Plan', hint: 'Decidan juntos dónde y cuándo', onPick: () => setPanel('plan') },
             canPoll && { id: 'poll', icon: <PollIcon size={14} />, label: 'Encuesta', hint: 'Pregunta rápida, todos votan con un clic', onPick: () => setPanel('poll') },
             canMarkImportant && {
               id: 'important',
@@ -758,6 +760,10 @@ export default function Composer({ onSend, onError, onTyping, mentionCandidates 
           </span>
           <span className="basis-full px-1.5 text-[11px] text-[#8A8A8A]">Sale solo a esa hora desde el ADOR OS de quien esté conectado — tú o quien lo recibe.</span>
         </div>
+      )}
+
+      {panel === 'plan' && (
+        <PlanForm uid={planAuthor?.uid} name={planAuthor?.name} onCancel={() => setPanel(null)} onPublish={(plan) => { onSend({ plan }); setPanel(null) }} />
       )}
 
       {panel === 'poll' && (

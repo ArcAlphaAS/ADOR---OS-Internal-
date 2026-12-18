@@ -1871,6 +1871,10 @@ export async function clearCommunityAlerts(uid) {
   await batch.commit()
 }
 
+export function communityPostRef(postId) {
+  return doc(db, COLLECTIONS.communityPosts, postId)
+}
+
 export function createCommunityPost(payload, actorUid, actorName) {
   if (!db) return Promise.reject(new Error('Firestore no configurado'))
   const p = typeof payload === 'string' ? { text: payload } : payload
@@ -1884,6 +1888,7 @@ export function createCommunityPost(payload, actorUid, actorName) {
     //   honorees [{uid, name}] (Logro) · resource {url, name, kind:'drive'|'link', iconUrl?}
     //   votes [uids] + ideaStatus (Idea) · acceptedCommentId (Pregunta)
     ...(p.event ? { event: p.event, rsvp: { going: [actorUid], maybe: [], no: [] } } : {}),
+    ...(p.plan ? { plan: p.plan, planVotes: {} } : {}),
     ...(p.honorees?.length ? { honorees: p.honorees } : {}),
     ...(p.resource ? { resource: p.resource } : {}),
     ...(p.type === 'idea' ? { votes: [], ideaStatus: 'nueva' } : {}),
@@ -2111,6 +2116,10 @@ function messageFields(payload) {
     fields.poll = { ...p.poll, closed: false }
     fields.pollVotes = {}
   }
+  if (p.plan) {
+    fields.plan = p.plan
+    fields.planVotes = {}
+  }
   if (p.important) {
     fields.important = true
     fields.acks = []
@@ -2134,6 +2143,7 @@ function previewOf(payload, authorUid, authorName) {
   if (!text && p.attachment?.kind === 'drive') text = `📎 ${p.attachment.name}`
   if (!text && p.attachment?.kind === 'entity') text = `🔗 ${p.attachment.title}`
   if (!text && p.attachment?.kind === 'gif') text = '🖼️ GIF'
+  if (!text && p.plan) text = `🗓️ Plan: ${p.plan.title}`
   if (!text && p.poll) text = `📊 Encuesta: ${p.poll.question}`.slice(0, 140)
   if (p.important) text = `❗ ${text}`
   return { text, authorUid, authorName }
@@ -2183,6 +2193,43 @@ export function votePoll(convType, convId, message, optionId, uid, parentId) {
     for (const o of message.poll.options) if (o.id !== optionId) patch[`pollVotes.${o.id}`] = arrayRemove(uid)
   }
   return updateDoc(doc(messagesCol(convType, convId, parentId), message.id), patch)
+}
+
+// Planes (lib/plans.js): una sola función para todo lo que se hace sobre un plan, dentro de una
+// transacción para que dos votos a la vez no se pisen. `ref` es el documento del mensaje o de la
+// publicación de Comunidad. Acciones: vote {qid, optionId}, add {qid, option}, confirm {chosen},
+// reopen, cancel.
+export function applyPlanAction(ref, action, uid) {
+  if (!db) return Promise.reject(new Error('Firestore no configurado'))
+  return runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref)
+    if (!snap.exists()) return
+    const data = snap.data()
+    const plan = JSON.parse(JSON.stringify(data.plan || {}))
+    const votes = { ...(data.planVotes || {}) }
+    const q = (plan.questions || []).find((x) => x.id === action.qid)
+    if (action.type === 'vote' && q && plan.status === 'votando') {
+      const has = (votes[action.optionId] || []).includes(uid)
+      if (!q.multi && !has) for (const o of q.options) votes[o.id] = (votes[o.id] || []).filter((u) => u !== uid)
+      votes[action.optionId] = has ? (votes[action.optionId] || []).filter((u) => u !== uid) : [...(votes[action.optionId] || []), uid]
+    } else if (action.type === 'add' && q && plan.status === 'votando' && q.options.length < 8) {
+      q.options.push({ ...action.option, byUid: uid })
+    } else if (action.type === 'confirm') {
+      plan.status = 'confirmado'
+      plan.chosen = action.chosen
+      plan.confirmedAt = Date.now()
+    } else if (action.type === 'reopen') {
+      plan.status = 'votando'
+      plan.chosen = {}
+    } else if (action.type === 'cancel') {
+      plan.status = 'cancelado'
+    } else return
+    tx.update(ref, { plan, planVotes: votes })
+  })
+}
+
+export function planMessageRef(convType, convId, messageId, parentId) {
+  return doc(messagesCol(convType, convId, parentId), messageId)
 }
 
 export function closePoll(convType, convId, messageId, closed, parentId) {

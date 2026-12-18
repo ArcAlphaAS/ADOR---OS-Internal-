@@ -1,3 +1,4 @@
+import { PlanCard } from '../common/Plan'
 import { releaseAudio } from '../../lib/audioBoost'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { EMOJIS, findDriveLink, driveDocType, splitLinks, splitFormatting, splitMentions, QUICK_REACTIONS, callState, reminderOptions, pollResults, isEmojiOnly } from '../../lib/chat'
@@ -699,7 +700,7 @@ function ActionIcon({ title, onClick, children, danger, active }) {
 // Hover reveals the message's actions — react, save, and (your own) edit
 // and delete. All inline in the row, never a floating menu, so nothing
 // needs portaling. Call cards and media can be deleted but not edited.
-export function MessageBubble({ message, mine, groupStart = true, groupEnd = true, showAvatar = false, currentUid, saved, userName, userPhoto, receipt, onEdit, onDelete, onOpenProfile, onReact, onToggleSave, onOpenImage, onOpenThread, pinned, onTogglePin, onRemind, onCreateTask, onCreateEvent, onOpenEvent, onOpenTask, onOpenEntity, onReply, onForward, onJump, onVote, onClosePoll, onAck, audienceUids, album }) {
+export function MessageBubble({ message, mine, groupStart = true, groupEnd = true, showAvatar = false, currentUid, saved, userName, userPhoto, receipt, onEdit, onDelete, onOpenProfile, onReact, onToggleSave, onOpenImage, onOpenThread, pinned, onTogglePin, onRemind, onCreateTask, onCreateEvent, onOpenEvent, onOpenTask, onOpenEntity, onReply, onForward, onJump, onVote, onClosePoll, onPlan, onAck, audienceUids, album }) {
   const phone = usePhone()
   const [editing, setEditing] = useState(false)
   const [ctx, setCtx] = useState(null) // desktop right-click position
@@ -819,7 +820,7 @@ export function MessageBubble({ message, mine, groupStart = true, groupEnd = tru
     onOpenThread && { label: 'Responder en hilo', onClick: onOpenThread },
     hasText && { label: 'Copiar texto', onClick: () => navigator.clipboard?.writeText(message.text).catch(() => {}) },
     { label: saved ? 'Quitar de guardados' : 'Guardar', onClick: onToggleSave },
-    onForward && !message.call && !message.poll && { label: 'Reenviar', onClick: onForward },
+    onForward && !message.call && !message.poll && !message.plan && { label: 'Reenviar', onClick: onForward },
     onTogglePin && { label: pinned ? 'Desfijar' : 'Fijar', onClick: onTogglePin },
     onRemind && { label: 'Recordármelo…', remind: true },
     onCreateTask && !message.task && { label: 'Crear tarea', onClick: onCreateTask },
@@ -1010,6 +1011,7 @@ export function MessageBubble({ message, mine, groupStart = true, groupEnd = tru
             </span>
           )}
           {message.replyTo && <QuoteBlock quote={message.replyTo} mine={mine} onJump={onJump} />}
+          {message.plan && <PlanCard plan={message.plan} votes={message.planVotes} currentUid={currentUid} canManage={message.plan.createdByUid === currentUid} onAction={(a) => onPlan?.(a)} />}
           {message.poll && <PollCard message={message} mine={mine} currentUid={currentUid} userName={userName} onVote={(id) => onVote?.(id)} onClose={(closed) => onClosePoll?.(closed)} />}
           {message.call && <CallCard call={message.call} authorName={message.authorName} mine={mine} createdAt={message.createdAt} currentUid={currentUid} userName={userName} />}
           {album?.length > 1 ? <ImageAlbum attachments={album.map((m) => m.attachment)} onOpen={onOpenImage} /> : message.attachment?.kind === 'image' && <ImageAttachment attachment={message.attachment} onOpen={onOpenImage} />}

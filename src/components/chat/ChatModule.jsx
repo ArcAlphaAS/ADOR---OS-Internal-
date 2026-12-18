@@ -40,6 +40,8 @@ import {
   deleteScheduledMessage,
   updateScheduledMessage,
   votePoll,
+  applyPlanAction,
+  planMessageRef,
   closePoll,
   ackImportantMessage,
   saveUserProfile,
@@ -481,6 +483,7 @@ export default function ChatModule({ user, focus, onFocusHandled, onNavigate, sc
 
   const handleVote = (m, optionId) => withTimeout(votePoll(convType, selectedConversationId, m, optionId, user.uid)).catch(fail('votar'))
   const handleClosePoll = (m, closed) => withTimeout(closePoll(convType, selectedConversationId, m.id, closed)).catch(fail(closed ? 'cerrar la encuesta' : 'reabrir la encuesta'))
+  const handlePlan = (m, action) => withTimeout(applyPlanAction(planMessageRef(convType, selectedConversationId, m.id), action, user.uid)).catch(fail('actualizar el plan'))
   const handleAck = (m) => withTimeout(ackImportantMessage(convType, selectedConversationId, m.id, user.uid)).catch(fail('confirmar la lectura'))
 
   const [editingScheduled, setEditingScheduled] = useState(null) // {id, text, at: 'YYYY-MM-DDTHH:mm'}
@@ -936,6 +939,7 @@ export default function ChatModule({ user, focus, onFocusHandled, onNavigate, sc
               onJump={jumpToMessage}
               onVote={handleVote}
               onClosePoll={handleClosePoll}
+              onPlan={handlePlan}
               onAck={handleAck}
               audienceUids={conversationAudience}
             />
@@ -1014,6 +1018,7 @@ export default function ChatModule({ user, focus, onFocusHandled, onNavigate, sc
               </div>
             )}
             <Composer
+              planAuthor={{ uid: user.uid, name: actorName }}
               key={selectedConversationId}
               draftKey={selectedConversationId}
               replyTo={replyTo}

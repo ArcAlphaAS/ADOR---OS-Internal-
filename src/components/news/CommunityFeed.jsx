@@ -1,9 +1,12 @@
+import { PlanCard, PlanForm } from '../common/Plan'
 import { useGrowFrom } from '../../hooks/useGrowFrom'
 import { useContext, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   createCommunityPost,
+  applyPlanAction,
+  communityPostRef,
   setCommunityReaction,
   deleteCommunityPost,
   subscribeCommunityComments,
@@ -63,6 +66,7 @@ export const COMMUNITY_TYPES = [
   { id: 'idea', label: 'Idea', plural: 'Ideas', Icon: IdeaIcon },
   { id: 'pregunta', label: 'Pregunta', plural: 'Preguntas', Icon: QuestionIcon },
   { id: 'logro', label: 'Logro', plural: 'Logros', Icon: StarIcon },
+  { id: 'plan', label: 'Plan', plural: 'Planes', Icon: ({ size }) => <span style={{ fontSize: size - 2, lineHeight: 1 }}>🗓️</span> },
   { id: 'evento', label: 'Evento', plural: 'Eventos', Icon: ({ size }) => <CalendarIcon size={size} /> },
   { id: 'recurso', label: 'Recurso', plural: 'Recursos', Icon: ({ size }) => <FileIcon size={size} /> },
 ]
@@ -90,6 +94,7 @@ const PLACEHOLDER = {
 }
 
 function Composer({ user, actorName, canOrganize }) {
+  const [planOpen, setPlanOpen] = useState(false)
   const [open, setOpen] = useState(false)
   const [title, setTitle] = useState('')
   const [text, setText] = useState('')
@@ -249,14 +254,20 @@ function Composer({ user, actorName, canOrganize }) {
         </div>
       </div>
 
+      {planOpen && (
+        <div className="mb-2">
+          <PlanForm uid={user?.uid} name={actorName} onCancel={() => setPlanOpen(false)} onPublish={(plan) => withTimeout(createCommunityPost({ type: 'plan', title: plan.title, plan }, user.uid, actorName)).then(() => setPlanOpen(false)).catch((e) => showToast(`No se pudo publicar: ${e.message}`))} />
+        </div>
+      )}
       <div className="flex items-center gap-1 overflow-x-auto [scrollbar-width:none] md:pl-0 [&::-webkit-scrollbar]:hidden">
         {COMMUNITY_TYPES.filter((t) => t.id !== 'evento' || canOrganize).map((t) => {
-          const active = open && type === t.id
+          const active = t.id === 'plan' ? planOpen : open && type === t.id
           return (
             <button
               key={t.id}
               type="button"
               onClick={() => {
+                if (t.id === 'plan') return setPlanOpen((v) => !v)
                 setType(t.id)
                 setOpen(true)
               }}
@@ -388,6 +399,7 @@ function Comments({ post, user, actorName, canModerate, canAccept }) {
 }
 
 function PostCard({ post, user, actorName, saved, canDelete, isAdminUser, onDelete, onOpenImage, onTag }) {
+  const showToast = useToast()
   const { directory } = useMemoPeople()
   const [menu, setMenu] = useState(false)
   const [confirm, setConfirm] = useState(false)
@@ -456,6 +468,7 @@ function PostCard({ post, user, actorName, saved, canDelete, isAdminUser, onDele
 
       {post.type === 'logro' && <AchievementBlock post={post} />}
       {post.type === 'evento' && <EventBlock post={post} uid={uid} name={actorName} />}
+      {post.plan && <PlanCard plan={post.plan} votes={post.planVotes} currentUid={uid} canManage={post.plan.createdByUid === uid || isAdminUser} onAction={(a) => withTimeout(applyPlanAction(communityPostRef(post.id), a, uid)).catch(() => showToast('No se pudo actualizar el plan.'))} />}
       {post.type === 'recurso' && <ResourceCard resource={post.resource} />}
       <Photos images={post.images} onOpen={onOpenImage} />
       {post.type === 'idea' && <IdeaBar post={post} uid={uid} isAdminUser={isAdminUser} />}
@@ -512,6 +525,7 @@ function PostCard({ post, user, actorName, saved, canDelete, isAdminUser, onDele
 // una fila de botones en píldora (comentar, me gusta, guardar). Cada publicación
 // separada por una línea fina. Doble toque para dar me gusta.
 function PhonePost({ post, index, user, actorName, saved, canDelete, isAdminUser, onDelete, onOpenImage, onTag }) {
+  const showToast = useToast()
   const { directory } = useMemoPeople()
   const [menu, setMenu] = useState(false)
   const [confirm, setConfirm] = useState(false)
@@ -572,6 +586,7 @@ function PhonePost({ post, index, user, actorName, saved, canDelete, isAdminUser
           {post.text && <PostText text={post.text} mentions={post.mentions} onTag={onTag} className="whitespace-pre-wrap text-[15.5px] leading-[1.4] text-[#E4E4E4]" />}
           {post.type === 'logro' && <AchievementBlock post={post} />}
           {post.type === 'evento' && <EventBlock post={post} uid={uid} name={actorName} />}
+          {post.plan && <PlanCard plan={post.plan} votes={post.planVotes} currentUid={uid} canManage={post.plan.createdByUid === uid || isAdminUser} onAction={(a) => withTimeout(applyPlanAction(communityPostRef(post.id), a, uid)).catch(() => showToast('No se pudo actualizar el plan.'))} />}
           {post.type === 'recurso' && <ResourceCard resource={post.resource} />}
           <Photos images={post.images} onOpen={onOpenImage} />
           {post.type === 'idea' && <IdeaBar post={post} uid={uid} isAdminUser={isAdminUser} />}

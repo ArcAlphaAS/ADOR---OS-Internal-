@@ -80,7 +80,7 @@ function EmptyDm({ uid }) {
   )
 }
 
-export function MessageThread({ topSlot, conversationKey, isDm, peerUid, newSince, messages, currentUid, query, hasMore, onLoadMore, savedIds, userName, userPhoto, receiptFor, onEdit, onDelete, onOpenProfile, onReact, onToggleSave, onOpenImage, onOpenThread, pinnedIds, onTogglePin, onRemind, onCreateTask, onCreateEvent, onOpenEvent, onOpenTask, onOpenEntity, onReply, onForward, onJump, onVote, onClosePoll, onAck, audienceUids }) {
+export function MessageThread({ onPlan, topSlot, conversationKey, isDm, peerUid, newSince, messages, currentUid, query, hasMore, onLoadMore, savedIds, userName, userPhoto, receiptFor, onEdit, onDelete, onOpenProfile, onReact, onToggleSave, onOpenImage, onOpenThread, pinnedIds, onTogglePin, onRemind, onCreateTask, onCreateEvent, onOpenEvent, onOpenTask, onOpenEntity, onReply, onForward, onJump, onVote, onClosePoll, onAck, audienceUids }) {
   const scrollRef = useRef(null)
   const loadingOlderRef = useRef(null)
   const positionedRef = useRef(null) // conversationKey already positioned on open
@@ -376,6 +376,7 @@ export function MessageThread({ topSlot, conversationKey, isDm, peerUid, newSinc
                   onJump={onJump}
                   onVote={onVote ? (optionId) => onVote(m, optionId) : null}
                   onClosePoll={onClosePoll ? (closed) => onClosePoll(m, closed) : null}
+                  onPlan={onPlan ? (a) => onPlan(m, a) : null}
                   onAck={onAck ? () => onAck(m) : null}
                   audienceUids={audienceUids}
                   onEdit={(text) => onEdit(m.id, text)}
