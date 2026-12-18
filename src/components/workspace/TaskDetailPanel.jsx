@@ -19,6 +19,7 @@ import { quarterKey } from '../../lib/finance'
 import { CloseIcon, CheckCircleIcon, FlagIcon, UsersIcon, CalendarIcon, TimelineIcon, TargetIcon, ClockIcon, LockIcon, MoreIcon, ChevronDownIcon, BellIcon } from '../icons'
 import { SHEET, swipeToClose } from '../../lib/motion'
 import { useToast } from '../../hooks/useToast'
+import { haptic } from '../../lib/haptics'
 import Select from '../common/Select'
 
 function formatHistoryDate(value) {
@@ -404,12 +405,12 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
             <div className="relative flex items-start gap-1 pt-2 md:col-span-2">
               <button
                 type="button"
-                onClick={() => applyUpdate({ status: completed ? 'por_hacer' : 'completado' })}
+                onClick={() => { if (!completed) haptic('success'); applyUpdate({ status: completed ? 'por_hacer' : 'completado' }) }}
                 title={completed ? 'Reabrir' : 'Marcar como completada'}
                 className="mt-[7px] flex-shrink-0 transition-transform active:scale-90"
                 style={{ color: statusColor }}
               >
-                <motion.span key={completed ? 'done' : 'open'} initial={{ scale: completed ? 0.6 : 1 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 520, damping: 14 }} className="flex">{completed ? <CheckCircleIcon size={22} /> : <span className="block h-[19px] w-[19px] rounded-full border-2 border-current" style={task.status === 'en_progreso' ? { background: `${statusColor}55` } : undefined} />}</motion.span>
+                <motion.span key={completed ? 'done' : 'open'} initial={{ scale: completed ? 0.6 : 1 }} animate={{ scale: completed ? [0.6, 1.3, 0.94, 1] : 1 }} transition={{ duration: 0.42, ease: 'easeOut' }} className="relative flex">{completed && <motion.span aria-hidden="true" initial={{ scale: 0.8, opacity: 0.55 }} animate={{ scale: 2.1, opacity: 0 }} transition={{ duration: 0.55, ease: 'easeOut' }} className="pointer-events-none absolute inset-0 rounded-full border-2 border-current" />}{completed ? <CheckCircleIcon size={22} /> : <span className="block h-[19px] w-[19px] rounded-full border-2 border-current" style={task.status === 'en_progreso' ? { background: `${statusColor}55` } : undefined} />}</motion.span>
               </button>
               <button type="button" onClick={() => setStatusOpen((v) => !v)} title={`Estado: ${status.label}`} className="mt-[9px] flex h-5 w-5 flex-shrink-0 items-center justify-center rounded text-[#8A8A8A] transition-colors hover:bg-white/[0.08] hover:text-[#F5F5F5]">
                 <ChevronDownIcon size={12} />
@@ -443,7 +444,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                 onBlur={saveTitle}
                 rows={1}
                 className="ml-1 min-w-0 flex-1 resize-none overflow-hidden bg-transparent text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] outline-none"
-                style={{ color: completed ? '#777777' : '#F5F5F5', textDecoration: completed ? 'line-through' : 'none' }}
+                style={{ color: completed ? '#777777' : '#F5F5F5', textDecoration: completed ? 'line-through' : 'none', transition: 'color 300ms ease' }}
               />
             </div>
 
