@@ -111,8 +111,9 @@ function MomentRow({ uid, name, text, action, onAction }) {
 export default function CommunityCard({ user, onNavigate }) {
   const [posts, setPosts] = useState([])
   const [directory, setDirectory] = useState([])
+  const [loaded, setLoaded] = useState(false)
   const birthdays = useTodaysBirthdays()
-  useEffect(() => subscribeCommunityPosts(setPosts), [])
+  useEffect(() => subscribeCommunityPosts((p) => { setPosts(p); setLoaded(true) }), [])
   useEffect(() => subscribeDirectoryPeople(setDirectory), [])
 
   const uid = user?.uid
@@ -175,7 +176,12 @@ export default function CommunityCard({ user, onNavigate }) {
       )}
 
       <p className="mb-0.5 mt-5 text-[11px] font-medium uppercase tracking-[0.16em] text-[#8A8A8A]">Próximos encuentros</p>
-      {events.length === 0 ? (
+      {!loaded ? (
+        <div className="mt-3" aria-hidden>
+          <div className="ador-skeleton h-10 w-full rounded-xl" />
+          <div className="ador-skeleton mt-2 h-10 w-4/5 rounded-xl" />
+        </div>
+      ) : events.length === 0 ? (
         <div className="py-4">
           <p className="text-[13.5px] text-[#8A8A8A]">Sin encuentros por ahora.</p>
           {canOrganizeEvents && (

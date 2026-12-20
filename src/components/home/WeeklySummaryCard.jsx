@@ -67,7 +67,13 @@ export default function WeeklySummaryCard() {
         className={`ador-glass ador-grain ador-card-hover flex h-full w-full flex-col items-start ${CARD_RADIUS} ${CARD_PAD} text-left`}
       >
         <CardHeader label={summary.rhythm?.title || 'Resumen semanal'} dot={summary.level === 'urgent' ? '#EF5350' : summary.level === 'warn' ? '#E8C15A' : '#4CAF50'} />
-        {(() => {
+        {!summary.loaded ? (
+          <div className="mt-4 w-full" aria-hidden>
+            <div className="ador-skeleton h-6 w-4/5 rounded-xl" />
+            <div className="ador-skeleton mt-3 h-6 w-3/5 rounded-xl" />
+            <div className="ador-skeleton mt-5 h-3 w-2/5 rounded-full" />
+          </div>
+        ) : (() => {
           const sentence = !summary.rhythm?.title?.includes('Arranque') ? weekSentence(summary.stats) : null
           if (sentence) {
             return (

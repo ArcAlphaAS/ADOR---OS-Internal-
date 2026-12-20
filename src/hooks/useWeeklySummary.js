@@ -14,11 +14,12 @@ import { allPayments } from '../lib/clientStages'
 export function useWeeklySummary() {
   const [tasks, setTasks] = useState([])
   const [users, setUsers] = useState([])
+  const [ready, setReady] = useState({ t: false, u: false })
   const finance = useFinanceData()
   const { objetivos, northStar } = useObjetivosData()
 
-  useEffect(() => subscribeAllTasks(setTasks), [])
-  useEffect(() => subscribeUsers(setUsers), [])
+  useEffect(() => subscribeAllTasks((t) => { setTasks(t); setReady((r) => (r.t ? r : { ...r, t: true })) }), [])
+  useEffect(() => subscribeUsers((u) => { setUsers(u); setReady((r) => (r.u ? r : { ...r, u: true })) }), [])
 
   const range = weekRange()
   const toDateStr = (d) => d.toISOString().slice(0, 10)
@@ -123,5 +124,5 @@ export function useWeeklySummary() {
     incomeThisWeek,
   })
 
-  return { ...narrative, range, rhythm, stats: { daily, completedPrev, completed: tasksCompletedThisWeek, overdue: tasksOverdue.length, dueThisWeek: tasksDueThisWeek, income: incomeThisWeek } }
+  return { ...narrative, loaded: ready.t && ready.u && finance.loaded !== false, range, rhythm, stats: { daily, completedPrev, completed: tasksCompletedThisWeek, overdue: tasksOverdue.length, dueThisWeek: tasksDueThisWeek, income: incomeThisWeek } }
 }
