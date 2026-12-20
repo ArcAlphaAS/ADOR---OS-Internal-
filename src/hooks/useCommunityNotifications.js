@@ -23,7 +23,7 @@ export function useCommunityNotifications(uid, onNavigate) {
     const mentionItems = alerts.map((a) => ({
       key: `community-mention:${a.id}`,
       at: a.createdAt?.toMillis?.() || 0,
-      text: `@ ${a.fromName} te mencionó en Comunidad${a.text ? `: “${a.text}”` : ''}`,
+      text: a.kind === 'plan' ? `📅 ${a.fromName} propuso un plan: “${a.postTitle}”` : `@ ${a.fromName} te mencionó en Comunidad${a.text ? `: “${a.text}”` : ''}`,
       time: '',
       onClick: () => {
         markCommunityAlertRead(a.id).catch(() => {})

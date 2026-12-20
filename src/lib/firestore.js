@@ -1862,6 +1862,27 @@ function notifyCommunityMentions({ postId, postTitle, text, mentions, author }) 
   pushNotify(targets.map((m) => m.uid), { title: `@ ${firstWord(author.name)} te mencionó en Comunidad`, body: (text || postTitle || '').slice(0, 140), tag: `community:${postId}`, url: '/?open=news&tab=community' }, author)
 }
 
+// Un plan nuevo en Comunidad es para toda la empresa: aviso en la campana y push a todos los
+// que tienen acceso (menos quien lo creó). Va por mensajes de chat si es de un canal; esto es solo Comunidad.
+function notifyNewCommunityPlan({ postId, title, author }) {
+  if (!db) return
+  let off = () => {}
+  let done = false
+  off = subscribeUsers((users) => {
+    if (done) return
+    done = true
+    queueMicrotask(() => off())
+    const targets = users.map((u) => u.id).filter((id) => id && id !== author.uid)
+    if (!targets.length) return
+    const batch = writeBatch(db)
+    for (const uid of targets) {
+      batch.set(doc(collection(db, 'communityAlerts')), { toUid: uid, kind: 'plan', postId, postTitle: title || 'Plan', fromName: author.name, text: '', read: false, createdAt: serverTimestamp() })
+    }
+    batch.commit().catch(() => {})
+    pushNotify(targets, { title: `📅 ${firstWord(author.name)} propuso un plan`, body: title || 'Entra a Comunidad para votar.', tag: `community:${postId}`, url: '/?open=news&tab=community' }, author)
+  })
+}
+
 export function subscribeCommunityAlerts(uid, onData) {
   if (!uid) return () => {}
   return subscribeToCollection('communityAlerts', [where('toUid', '==', uid), where('read', '==', false)], onData)
@@ -1910,6 +1931,7 @@ export function createCommunityPost(payload, actorUid, actorName) {
     createdAt: serverTimestamp(),
   }).then((ref) => {
     notifyCommunityMentions({ postId: ref.id, postTitle: p.title || p.text?.slice(0, 40), text: p.text, mentions: p.mentions, author: { uid: actorUid, name: actorName } })
+    if (p.plan) notifyNewCommunityPlan({ postId: ref.id, title: p.plan.title || p.title, author: { uid: actorUid, name: actorName } })
     return ref
   })
 }
