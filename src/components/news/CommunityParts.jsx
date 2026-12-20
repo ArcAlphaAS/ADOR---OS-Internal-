@@ -1,4 +1,4 @@
-import { LinkCard, trimUrl, hostOf } from '../common/LinkCards'
+import { LinkCard, PreviewCard, trimUrl, hostOf } from '../common/LinkCards'
 import { useEffect, useState } from 'react'
 import { setCommunityRsvp, toggleCommunityVote, updateCommunityPost } from '../../lib/firestore'
 import PersonAvatar from '../chat/PersonAvatar'
@@ -376,6 +376,7 @@ export function PostText({ text, onTag, className, mentions = [] }) {
   const re = new RegExp(`(${names.length ? `@(?:${names.join('|')})|` : ''}#[\\p{L}\\p{N}_]+|https?:\\/\\S+)`, 'u')
   const parts = text.split(re)
   const googleUrls = parts.filter((x) => /^https?:\/\//.test(x)).map(trimUrl).filter((u) => /(docs|drive|sheets|slides)\.google\.com/.test(u))
+  const otherUrl = parts.filter((x) => /^https?:\/\//.test(x)).map(trimUrl).find((u) => !googleUrls.includes(u))
   const onlyCards = googleUrls.length > 0 && parts.every((x) => !x.trim() || googleUrls.includes(trimUrl(x)))
   return (
     <>
@@ -394,6 +395,7 @@ export function PostText({ text, onTag, className, mentions = [] }) {
         </p>
       )}
       {googleUrls.map((u, i) => <LinkCard key={`${u}${i}`} url={u} />)}
+      {otherUrl && <PreviewCard url={otherUrl} />}
     </>
   )
 }

@@ -279,3 +279,23 @@ export function drivePreviewUrl(url = '') {
   if (d) return `https://docs.google.com/${d[1]}/d/${d[2]}/preview`
   return null
 }
+
+// Nombre real de un archivo de Drive a partir de su enlace. Con el permiso que tiene ADOR OS
+// (drive.file) solo funciona para archivos que se subieron o eligieron desde la app;
+// si Google lo niega, devuelve null y la tarjeta muestra el tipo genérico.
+const titleCache = new Map()
+export function driveIdFromUrl(url = '') {
+  return url.match(/\/(?:d|folders)\/([\w-]{10,})/)?.[1] || url.match(/[?&]id=([\w-]{10,})/)?.[1] || null
+}
+export function driveFileTitle(uid, url) {
+  const id = driveIdFromUrl(url)
+  if (!id || !uid) return Promise.resolve(null)
+  if (titleCache.has(id)) return titleCache.get(id)
+  const p = getDriveToken(uid)
+    .then((token) => fetch(`https://www.googleapis.com/drive/v3/files/${id}?fields=name&supportsAllDrives=true`, { headers: { Authorization: `Bearer ${token}` } }))
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => d?.name || null)
+    .catch(() => null)
+  titleCache.set(id, p)
+  return p
+}
