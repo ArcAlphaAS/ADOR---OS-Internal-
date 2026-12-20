@@ -1277,3 +1277,17 @@ html.ador-diag .ador-app-root { outline: 3px solid #ffd400; outline-offset: -3px
 
 /* Sin cascadas: las listas aparecen completas, de una vez (así lo hacen las apps de Apple). */
 .ador-rows > *, .ador-stagger > *, .ador-home ul > li { animation: none !important; }
+
+/* Teléfono: menos trabajo gráfico al desplazarse. Las tarjetas dentro del área principal no
+   necesitan desenfocar lo de atrás (sobre fondo negro se ven igual) ni pintar la textura de
+   grano (3 % de opacidad, invisible) — cada una era una capa más que el teléfono debía
+   recomponer en cada cuadro. Los menús y hojas flotantes viven fuera de <main> y conservan su
+   desenfoque. */
+@media (max-width: 767px) {
+  main .ador-glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    will-change: auto;
+  }
+  main .ador-grain::after { display: none; }
+}
