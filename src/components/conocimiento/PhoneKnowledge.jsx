@@ -52,7 +52,7 @@ export default function PhoneKnowledge({ pinned = [], recent = [], index, filter
             <ArrowLeftIcon size={18} />
           </button>
         )}
-        <h1 className="ador-title min-w-0 flex-1 truncate">{inFolder ? scopedTitle : 'Conocimiento'}</h1>
+        <h1 className="ador-title min-w-0 flex-1 truncate !text-[22px]">{inFolder ? scopedTitle : 'Conocimiento'}</h1>
         <button type="button" onClick={() => setSearching((v) => !v)} aria-label="Buscar" className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full bg-[#1C1C1E] text-[#F5F5F5]">
           <SearchIcon size={17} />
         </button>

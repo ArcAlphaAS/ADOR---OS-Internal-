@@ -459,7 +459,7 @@ export default function CalendarioModule({ user }) {
       initial={false}
       className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 pb-16 pt-6 md:px-8 lg:px-12 lg:pt-10"
     >
-      <div className="flex items-start justify-between gap-6">
+      <div className="flex items-start justify-between gap-6 max-md:flex-col max-md:gap-4">
         <div>
           <span className="block text-[11px] font-medium tracking-[0.04em] text-[#8A8A8A] first-letter:uppercase">{new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
           <h1 className="ador-title">Calendario</h1>
