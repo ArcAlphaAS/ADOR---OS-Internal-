@@ -440,11 +440,10 @@ export async function clearTaskAlerts(uid, taskId) {
 // sienta como presión. Va a la campana (taskAlerts, kind 'nudge') y al teléfono (categoría Recordatorios).
 const NUDGE_COOLDOWN = 20 * 3600e3
 const NUDGE_LINES = [
-  { title: 'Un detalle pendiente', body: (w) => `«${w}» te espera cuando tengas un momento.` },
-  { title: 'Para tener en el radar', body: (w) => `«${w}» sigue en tu lista. ¡Tú puedes con esto!` },
-  { title: 'Un recordatorio amable', body: (w) => `No te olvides de «${w}» — cuando puedas, adelante.` },
-  { title: 'Casi listo', body: (w) => `«${w}» está esperando tu toque final.` },
-  { title: 'Cuando tengas un hueco', body: (w) => `«${w}» podría ser un buen siguiente paso.` },
+  { title: 'Pendiente en tu lista', body: (w) => `«${w}» te espera cuando tengas un momento.` },
+  { title: 'Recordatorio', body: (w) => `«${w}» sigue pendiente — cuando puedas, adelante.` },
+  { title: 'Para no perderlo de vista', body: (w) => `Solo falta tu parte en «${w}».` },
+  { title: 'Un recordatorio', body: (w) => `No olvides «${w}» — cuando puedas.` },
 ]
 export async function nudgeTask(task, toUids, sub, sender) {
   if (!db) throw new Error('Firestore no configurado')
@@ -462,7 +461,7 @@ export async function nudgeTask(task, toUids, sub, sender) {
   }
   batch.update(doc(db, COLLECTIONS.tasks, task.id), stamps)
   await batch.commit()
-  pushNotify(ok, { title: `🌿 ${line.title}`, body, tag: `remind:nudge:${task.id}`, url: `/?open=workspace&task=${task.id}` }, sender)
+  pushNotify(ok, { title: `🔔 ${line.title}`, body, tag: `remind:nudge:${task.id}`, url: `/?open=workspace&task=${task.id}` }, sender)
   return ok.length
 }
 

@@ -185,7 +185,7 @@ export function SubtasksBlock({ task, embedded = false, focusKey = 0, usersProp 
         items={[
           ...people.map((p) => ({ label: `${menu.sub.assignee === p.id ? '✓ ' : ''}Asignar a ${(p.displayName || p.email || '').split(' ')[0]}`, onClick: () => patch(menu.sub.id, { assignee: menu.sub.assignee === p.id ? null : p.id }) })),
           menu.sub.assignee && { label: 'Quitar responsable', onClick: () => patch(menu.sub.id, { assignee: null }) },
-          !menu.only && menu.sub.assignee && menu.sub.assignee !== auth?.currentUser?.uid && !menu.sub.done && { label: '🌿 Enviar recordatorio amable', onClick: () => nudgeTask(task, [menu.sub.assignee], menu.sub, { uid: auth?.currentUser?.uid }).then(() => showToast('Listo: le llegó un recordatorio amable, sin decir quién lo envió.')).catch((e) => showToast(e.message)) },
+          !menu.only && menu.sub.assignee && menu.sub.assignee !== auth?.currentUser?.uid && !menu.sub.done && { label: 'Enviar recordatorio', onClick: () => nudgeTask(task, [menu.sub.assignee], menu.sub, { uid: auth?.currentUser?.uid }).then(() => showToast('Listo: le llegó un recordatorio amable, sin decir quién lo envió.')).catch((e) => showToast(e.message)) },
           ...(menu.only ? [] : [
           people.length > 0 && { divider: true },
           { label: menu.sub.done ? 'Marcar pendiente' : 'Marcar hecha', onClick: () => patch(menu.sub.id, { done: !menu.sub.done }) },

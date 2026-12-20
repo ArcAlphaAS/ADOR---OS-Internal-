@@ -6,7 +6,6 @@ import ModulePlaceholder from './ModulePlaceholder'
 import HomeScreen from '../home/HomeScreen'
 import OnboardingTour from '../onboarding/OnboardingTour'
 import ProfileSetupPrompt from './ProfileSetupPrompt'
-import GlobalCapture from './GlobalCapture'
 import AssignmentConfirmGate from './AssignmentConfirmGate'
 import IncomingCallGate, { OutgoingCallBanner } from './IncomingCallGate'
 import ReminderGate from './ReminderGate'
@@ -481,7 +480,6 @@ export default function AppShell({ user, onSignOut, onUpdateDisplayName, onReset
         onReload={() => applyUpdate()}
       />
       <ShortcutsHelp open={helpOpen} onClose={() => setHelpOpen(false)} />
-      {activeModule !== 'chat' && <GlobalCapture user={user} actorName={actorNameFor(user)} />}
       <AssignmentConfirmGate user={user} actorName={actorNameFor(user)} onNavigate={navigateTo} />
       <IncomingCallGate user={user} />
       <OutgoingCallBanner user={user} />

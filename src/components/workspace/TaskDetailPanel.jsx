@@ -380,7 +380,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                     </button>
                     {task.status !== 'completado' && activeAssignees(task).some((u) => u !== actorUserId) && (
                       <button type="button" onClick={() => { setMenuOpen(false); nudgeTask(task, activeAssignees(task).filter((u) => u !== actorUserId), null, { uid: actorUserId }).then(() => showToast('Listo: le llegó un recordatorio amable, sin decir quién lo envió.')).catch((e) => showToast(e.message)) }} className="w-full rounded-lg px-2.5 py-1.5 text-left text-[12.5px] text-[#E8E8E8] hover:bg-white/[0.07]">
-                        🌿 Recordar con cariño
+                        Enviar recordatorio
                       </button>
                     )}
                     {typeof navigator !== 'undefined' && navigator.share && (
@@ -499,7 +499,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                         className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1 text-[12px] font-medium text-[#C9C9C9] transition-colors hover:bg-white/[0.12] hover:text-[#F5F5F5]"
                         title="Le llega un aviso amable, sin tu nombre. Se puede enviar una vez al día."
                       >
-                        🌿 Recordar con cariño
+                        Enviar recordatorio
                       </button>
                     )}
                   </div>
