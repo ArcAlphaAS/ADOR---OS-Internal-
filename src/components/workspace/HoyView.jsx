@@ -815,7 +815,7 @@ export default function HoyView({ user, tasks, userId, userById, users, workstre
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1fr_300px]">
+    <div className="grid grid-cols-1 gap-6 2xl:grid-cols-[1fr_300px]">
       <div className="flex min-w-0 flex-col gap-5">
         <HoyHeader total={mine.length + completedToday.length} completedCount={completedToday.length} overdueCount={vencidas.length} />
 
@@ -1009,7 +1009,7 @@ export default function HoyView({ user, tasks, userId, userById, users, workstre
         <HechoCard tasks={tasks} userId={userId} userById={userById} workstreamById={workstreamById} onOpenTask={onOpenTask} />
       </div>
 
-      <div className="hidden flex-col gap-4 md:flex">
+      <div className="hidden gap-4 md:grid md:grid-cols-2 2xl:flex 2xl:flex-col">
         <MiniCalendar />
         <ProgressDonut completed={completedToday.length} total={mine.length + completedToday.length} />
         <ObjetivoSemanaCard userId={userId} tasks={tasks} />

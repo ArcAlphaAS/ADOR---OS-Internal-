@@ -553,7 +553,7 @@ export default function CalendarioModule({ user }) {
       ) : status === 'connecting' ? (
         <ConnectCTA headline="Conectando con Google…" sublabel="Un momento mientras confirmamos el acceso a tu calendario." />
       ) : status === 'disconnected' ? (
-        <ConnectCTA onConnect={connect} headline="Conecta tu Google Calendar" sublabel="Solo lectura — ADOR OS nunca crea, edita ni borra nada en tu calendario real. Cada socio conecta su propia cuenta." />
+        <ConnectCTA onConnect={connect} headline="Conecta tu Google Calendar" sublabel="Ve tus eventos aquí y crea o mueve los tuyos sin salir de ADOR OS. Solo toca tu calendario cuando tú lo pides. Cada socio conecta su propia cuenta." />
       ) : status === 'needsReconnect' ? (
         <ConnectCTA onConnect={connect} headline="Tu conexión venció" sublabel="Mientras esté en modo de prueba, Google pide reconectar cada 7 días — es normal, no un error." />
       ) : status === 'error' ? (
