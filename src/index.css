@@ -1291,3 +1291,31 @@ html.ador-diag .ador-app-root { outline: 3px solid #ffd400; outline-offset: -3px
   }
   main .ador-grain::after { display: none; }
 }
+
+/* Campana animada de los recordatorios: se mece como una campana de verdad, con
+   un pequeño badajo y dos arcos de sonido, y luego descansa unos segundos. */
+@keyframes ador-bell-ring {
+  0%, 30%, 100% { transform: rotate(0deg); }
+  4% { transform: rotate(-17deg); }
+  8% { transform: rotate(14deg); }
+  12% { transform: rotate(-10deg); }
+  16% { transform: rotate(7deg); }
+  20% { transform: rotate(-4deg); }
+  24% { transform: rotate(2deg); }
+}
+@keyframes ador-bell-clapper {
+  0%, 30%, 100% { transform: translateX(0); }
+  4% { transform: translateX(2.2px); }
+  8% { transform: translateX(-2px); }
+  12% { transform: translateX(1.4px); }
+  16% { transform: translateX(-1px); }
+  20% { transform: translateX(0.5px); }
+}
+@keyframes ador-bell-wave {
+  0%, 2%, 34%, 100% { opacity: 0; transform: scale(0.85); }
+  8%, 14% { opacity: 0.9; transform: scale(1); }
+  24% { opacity: 0; transform: scale(1.12); }
+}
+.ador-bell-body { transform-origin: 12px 3.5px; animation: ador-bell-ring 3.4s ease-in-out infinite; }
+.ador-bell-clapper { animation: ador-bell-clapper 3.4s ease-in-out infinite; }
+.ador-bell-wave { transform-origin: 12px 11px; animation: ador-bell-wave 3.4s ease-in-out infinite; }

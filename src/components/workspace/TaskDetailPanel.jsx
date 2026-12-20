@@ -534,6 +534,29 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                     </div>
                   </div>
                 </Prop>
+              </div>
+              {!phone && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setMoreOpen((v) => !v)}
+                    aria-expanded={moreOpen}
+                    className="mt-3 flex w-full items-center justify-between rounded-[18px] bg-white/[0.035] px-4 py-3 text-left transition-colors hover:bg-white/[0.06]"
+                  >
+                    <span className="flex min-w-0 flex-col">
+                      <span className="text-[13px] font-medium text-[#F5F5F5]">Más detalles</span>
+                      {!moreOpen && (
+                        <span className="mt-0.5 truncate text-[12px] text-[#8E8E93]">
+                          {summaryOf({ task, objetivoTitle: currentQuarterObjetivos.find((o) => o.id === task.objetivoId)?.title, blockersCount: blockers.length }) || 'Recordatorio, timeline, objetivo, estimación…'}
+                        </span>
+                      )}
+                    </span>
+                    <span className="flex-shrink-0 text-[#8E8E93]" style={{ transform: moreOpen ? 'rotate(180deg)' : 'none', transition: 'transform 300ms cubic-bezier(0.32,0.72,0,1)' }}>⌄</span>
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {moreOpen && (
+                      <motion.div key="more-desktop" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 40 }} style={{ overflow: 'hidden' }}>
+              <div className={`ador-props mt-3 rounded-[18px] bg-white/[0.035]`}>
                 <Prop icon={BellIcon} label="Recordarme" full hint="No cambia cuándo vence: solo cuándo vuelve a salir en «Para retomar» de Mis tareas y en la campana.">
                   <div className="flex flex-wrap items-center gap-1 px-1 max-md:gap-1.5 max-md:px-0">
                     {task.remindAt && <span className="mr-1 text-[12px] font-medium text-[#E8C15A]">{remindLabel(task)}</span>}
@@ -617,6 +640,11 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                   </div>
                 </Prop>
               </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </>
+              )}
 
               </div>
 

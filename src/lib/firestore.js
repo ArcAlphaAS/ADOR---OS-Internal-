@@ -461,7 +461,7 @@ export async function nudgeTask(task, toUids, sub, sender) {
   }
   batch.update(doc(db, COLLECTIONS.tasks, task.id), stamps)
   await batch.commit()
-  pushNotify(ok, { title: `🔔 ${what}`, body, tag: `remind:nudge:${task.id}`, url: `/?open=workspace&task=${task.id}` }, sender)
+  pushNotify(ok, { title: what, body, tag: `remind:nudge:${task.id}`, url: `/?open=workspace&task=${task.id}` }, sender)
   return ok.length
 }
 

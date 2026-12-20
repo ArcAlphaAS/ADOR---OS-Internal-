@@ -21,6 +21,20 @@ const KIND = {
 const Check = ({ size = 16 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
 const Undo = ({ size = 16 }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3" /></svg>
 
+// Campana de los recordatorios: se mece sola (CSS en index.css, respeta «reducir movimiento»).
+function NudgeBell({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ overflow: 'visible' }}>
+      <g className="ador-bell-wave"><path d="M3.2 9.5a9.5 9.5 0 0 1 2-3.4M20.8 9.5a9.5 9.5 0 0 0-2-3.4" strokeWidth="1.5" /></g>
+      <g className="ador-bell-body">
+        <path d="M6.5 16.5v-5a5.5 5.5 0 0 1 11 0v5l1.4 1.6H5.1l1.4-1.6Z" />
+        <path d="M12 3.5V5" />
+        <g className="ador-bell-clapper"><path d="M10.4 20.2a1.8 1.8 0 0 0 3.2 0" /></g>
+      </g>
+    </svg>
+  )
+}
+
 // Una fila. En el teléfono se arrastra hacia la derecha para archivarla (o
 // restaurarla, en Archivadas); con mouse hay un botón al pasar encima.
 function Row({ item, archivedView, onArchive, onRestore, onItemClick }) {
@@ -44,7 +58,7 @@ function Row({ item, archivedView, onArchive, onRestore, onItemClick }) {
       >
         <button type="button" onClick={open} disabled={!item.onClick} className="flex min-w-0 flex-1 items-start gap-3 text-left disabled:cursor-default">
           <span className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-white/[0.07]" style={{ color: K.color }}>
-            <K.Icon size={16} />
+            {item.icon === 'nudge' ? <NudgeBell /> : <K.Icon size={16} />}
           </span>
           <span className="min-w-0 flex-1">
             <span className="line-clamp-3 text-[13.5px] leading-snug text-[#E4E4E4]"><PreviewText text={item.text} /></span>
