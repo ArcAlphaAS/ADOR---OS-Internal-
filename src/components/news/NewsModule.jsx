@@ -1,3 +1,4 @@
+import { registerUndo } from '../../lib/undo'
 import { shareLink } from '../../lib/share'
 import { useEdgeSwipeBack } from '../../hooks/useEdgeSwipeBack'
 import CardSkeleton from '../common/CardSkeleton'
@@ -5,7 +6,7 @@ import { useMarkCommunitySeen } from '../../hooks/useCommunityNotifications'
 import { useEffect, useRef, useState } from 'react'
 import { serverTimestamp } from 'firebase/firestore'
 import { motion, AnimatePresence } from 'framer-motion'
-import { subscribeNews, createNewsPost, updateNewsPost, deleteNewsPost, subscribeCommunityPosts, subscribeUserProfile, subscribeUsers, markNewsRead, ackNewsPost } from '../../lib/firestore'
+import { subscribeNews, createNewsPost, updateNewsPost, deleteNewsPost, restoreDocById, subscribeCommunityPosts, subscribeUserProfile, subscribeUsers, markNewsRead, ackNewsPost } from '../../lib/firestore'
 import { isPublished, notifyNewsPublished } from '../../lib/news'
 import PersonAvatar, { ChatPeopleContext } from '../chat/PersonAvatar'
 import { NEWS_CATEGORIES } from './NewsLayout'
@@ -319,7 +320,7 @@ function AnunciosTab({ user, isAdminUser, focusPostId, posts, query, composeRequ
 
   const handleDelete = (post) => {
     withTimeout(deleteNewsPost(post.id))
-      .then(() => setOpenPostId((id) => (id === post.id ? null : id)))
+      .then(() => { setOpenPostId((id) => (id === post.id ? null : id)); registerUndo('Anuncio eliminado', () => restoreDocById('news', post)) })
       .catch((error) => showToast(`No se pudo eliminar: ${error.message}`))
   }
 

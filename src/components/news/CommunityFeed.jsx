@@ -1,3 +1,4 @@
+import { registerUndo } from '../../lib/undo'
 import { pasteLinkOverSelection, imagesFromPaste } from '../../lib/pasteHelpers'
 import { PlanCard, PlanForm } from '../common/Plan'
 import { useGrowFrom } from '../../hooks/useGrowFrom'
@@ -13,6 +14,8 @@ import {
   subscribeCommunityComments,
   addCommunityComment,
   deleteCommunityComment,
+  restoreComment,
+  restoreDocById,
   setCommunitySaved,
   updateCommunityPost,
   subscribeUsers,
@@ -368,7 +371,7 @@ function Comments({ post, user, actorName, canModerate, canAccept }) {
             )}
           </div>
           {(canModerate || c.authorUid === user?.uid) && (
-            <button type="button" onClick={() => withTimeout(deleteCommunityComment(post.id, c.id)).catch(notifyFail)} className="mt-2 text-[#8A8A8A] opacity-0 hover:text-[#EF5350] group-hover:opacity-100" aria-label="Eliminar comentario">
+            <button type="button" onClick={() => withTimeout(deleteCommunityComment(post.id, c.id)).then(() => registerUndo('Comentario eliminado', () => restoreComment('communityPosts', post.id, c))).catch(notifyFail)} className="mt-2 text-[#8A8A8A] opacity-0 hover:text-[#EF5350] group-hover:opacity-100" aria-label="Eliminar comentario">
               <CloseIcon size={10} />
             </button>
           )}
@@ -673,7 +676,7 @@ export default function CommunityFeed({ user, posts, isAdminUser, profile, query
   })
 
   const handleDelete = (post) => {
-    withTimeout(deleteCommunityPost(post.id)).catch((error) => showToast(`No se pudo eliminar: ${error.message}`))
+    withTimeout(deleteCommunityPost(post.id)).then(() => registerUndo('Publicación eliminada', () => restoreDocById('communityPosts', post))).catch((error) => showToast(`No se pudo eliminar: ${error.message}`))
   }
 
   const phone = usePhone()

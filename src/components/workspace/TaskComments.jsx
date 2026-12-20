@@ -1,8 +1,9 @@
+import { registerUndo } from '../../lib/undo'
 import { pasteLinkOverSelection, imagesFromPaste } from '../../lib/pasteHelpers'
 import { uploadFileToDrive } from '../../lib/googleDrive'
 import { TextWithLinks } from '../common/LinkCards'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { subscribeTaskComments, addTaskComment, deleteTaskComment, clearTaskAlerts } from '../../lib/firestore'
+import { subscribeTaskComments, addTaskComment, deleteTaskComment, restoreComment, clearTaskAlerts } from '../../lib/firestore'
 import ItemPicker from '../chat/ItemPicker'
 import { withTimeout } from '../../lib/workspace'
 import { useToast } from '../../hooks/useToast'
@@ -145,7 +146,7 @@ export default function TaskComments({ task, users, userById, actorUserId, actor
                     {c.authorUid === actorUserId && (
                       <button
                         type="button"
-                        onClick={() => deleteTaskComment(task.id, c.id).catch((e) => showToast(e.message))}
+                        onClick={() => deleteTaskComment(task.id, c.id).then(() => registerUndo('Actualización eliminada', () => restoreComment('tasks', task.id, c))).catch((e) => showToast(e.message))}
                         className="ml-2 text-[11px] text-[#8A8A8A] opacity-0 transition-opacity hover:text-[#EF5350] group-hover:opacity-100"
                       >
                         Eliminar

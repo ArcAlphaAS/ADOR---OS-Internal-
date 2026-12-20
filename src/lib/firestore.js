@@ -435,6 +435,16 @@ export async function clearTaskAlerts(uid, taskId) {
   await batch.commit()
 }
 
+// Para «Deshacer»: vuelve a crear un comentario borrado y devuelve el contador.
+export function restoreComment(parentCollection, parentId, comment) {
+  if (!db || !comment?.id) return Promise.resolve()
+  const { id, ...data } = comment
+  const batch = writeBatch(db)
+  batch.set(doc(db, parentCollection, parentId, 'comments', id), data)
+  batch.update(doc(db, parentCollection, parentId), { commentCount: increment(1) })
+  return batch.commit()
+}
+
 export function deleteTaskComment(taskId, commentId) {
   if (!db) return Promise.reject(new Error('Firestore no configurado'))
   const batch = writeBatch(db)
