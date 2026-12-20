@@ -440,10 +440,10 @@ export async function clearTaskAlerts(uid, taskId) {
 // sienta como presión. Va a la campana (taskAlerts, kind 'nudge') y al teléfono (categoría Recordatorios).
 const NUDGE_COOLDOWN = 20 * 3600e3
 const NUDGE_LINES = [
-  { title: 'Que no se pierda el ritmo', body: (w) => `Hay avances que esperan por ti en «${w}».` },
-  { title: 'Tu siguiente paso', body: (w) => `«${w}» sigue esperando tu siguiente paso. Mantén el impulso.` },
-  { title: 'No dejes que se acumule', body: (w) => `Un pequeño avance hoy en «${w}» también cuenta.` },
-  { title: 'Mantengamos el movimiento', body: (w) => `Es momento de retomar «${w}» y seguir avanzando.` },
+  'Que no se pierda el ritmo: hay avances que esperan por ti.',
+  'Sigue esperando tu siguiente paso. Mantén el impulso.',
+  'No dejes que se acumule: un pequeño avance hoy también cuenta.',
+  'Es momento de retomarla y seguir avanzando.',
 ]
 export async function nudgeTask(task, toUids, sub, sender) {
   if (!db) throw new Error('Firestore no configurado')
@@ -452,16 +452,16 @@ export async function nudgeTask(task, toUids, sub, sender) {
   if (!ok.length) throw new Error('Ya le recordaste hace poco — mejor darle un respiro.')
   const what = String(sub?.title || task.title || 'una tarea').slice(0, 70)
   const line = NUDGE_LINES[Math.floor(Math.random() * NUDGE_LINES.length)]
-  const body = line.body(what)
+  const body = line
   const batch = writeBatch(db)
   const stamps = {}
   for (const uid of ok) {
-    batch.set(doc(collection(db, 'taskAlerts')), { toUid: uid, taskId: task.id, taskTitle: task.title || '', fromName: '', kind: 'nudge', text: body, read: false, createdAt: serverTimestamp() })
+    batch.set(doc(collection(db, 'taskAlerts')), { toUid: uid, taskId: task.id, taskTitle: task.title || '', fromName: '', kind: 'nudge', text: `${what} — ${body}`, read: false, createdAt: serverTimestamp() })
     stamps[`nudges.${sub?.id || 'task'}_${uid}`] = now
   }
   batch.update(doc(db, COLLECTIONS.tasks, task.id), stamps)
   await batch.commit()
-  pushNotify(ok, { title: `🔔 ${line.title}`, body, tag: `remind:nudge:${task.id}`, url: `/?open=workspace&task=${task.id}` }, sender)
+  pushNotify(ok, { title: `🔔 ${what}`, body, tag: `remind:nudge:${task.id}`, url: `/?open=workspace&task=${task.id}` }, sender)
   return ok.length
 }
 
