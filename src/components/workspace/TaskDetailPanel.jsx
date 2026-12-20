@@ -19,7 +19,7 @@ import { SubtasksBlock } from './TaskChrome'
 import { AssigneeCell } from './TaskCells'
 import Avatar from '../shell/Avatar'
 import { quarterKey } from '../../lib/finance'
-import { CloseIcon, CheckCircleIcon, FlagIcon, UsersIcon, CalendarIcon, TimelineIcon, TargetIcon, ClockIcon, LockIcon, MoreIcon, ChevronDownIcon, BellIcon } from '../icons'
+import { CloseIcon, CheckCircleIcon, FlagIcon, UsersIcon, CalendarIcon, TimelineIcon, TargetIcon, ClockIcon, ContactsIcon, ForwardIcon, LockIcon, MoreIcon, ChevronDownIcon, BellIcon } from '../icons'
 import { SHEET, swipeToClose } from '../../lib/motion'
 import { useToast } from '../../hooks/useToast'
 import { haptic } from '../../lib/haptics'
@@ -310,7 +310,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
         animate={phone ? { y: 0 } : { opacity: 1, scale: 1, y: 0 }}
         exit={phone ? { y: '100%' } : { opacity: 0, scale: 0.975, y: 8 }}
         transition={SHEET}
-        className="fixed z-50 max-md:inset-x-0 max-md:bottom-0 max-md:top-[calc(env(safe-area-inset-top)+10px)] max-md:h-auto max-md:w-full md:inset-0 md:m-auto md:h-[min(88vh,860px)] md:w-[min(1080px,94vw)] md:rounded-[28px]"
+        className="fixed z-50 max-md:inset-x-0 max-md:bottom-0 max-md:top-[calc(env(safe-area-inset-top)+10px)] max-md:h-auto max-md:w-full md:inset-0 md:m-auto md:h-[min(88vh,860px)] md:w-[min(1180px,94vw)] md:rounded-[28px]"
         style={{ boxShadow: '0 40px 120px -20px rgba(0,0,0,0.85), 0 0 0 1px rgba(244,238,226,0.06)' }}
         onClick={(e) => e.stopPropagation()}
       >
@@ -401,7 +401,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
             </div>
           </div>
 
-          <div className="flex flex-col px-6 pb-10 max-md:px-4 max-md:pb-[calc(40px+var(--sab))] md:grid md:grid-cols-[minmax(0,1fr)_340px] md:content-start md:gap-x-9 md:px-9">
+          <div className="flex flex-col px-6 pb-10 max-md:px-4 max-md:pb-[calc(40px+var(--sab))] md:grid md:grid-cols-[minmax(0,1fr)_420px] md:content-start md:gap-x-9 md:px-9">
             {/* Teléfono: dónde vive la tarea (en escritorio va en la barra de arriba). */}
             <p className="mb-1 flex items-center gap-2 text-[13px] text-[#9A9A9A] md:hidden">
               <span className="h-2 w-2 flex-shrink-0 rounded-full" style={{ background: accent }} />
@@ -511,7 +511,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                     <div className="flex items-center gap-2">
                       <input type="date" value={dueValue} onChange={(e) => setDue(e.target.value ? new Date(`${e.target.value}T00:00:00`) : null)} className={dateClass} />
                       {rel && (
-                        <span className="text-[12px] font-medium" style={{ color: rel.color }}>
+                        <span className="whitespace-nowrap text-[12px] font-medium" style={{ color: rel.color }}>
                           {rel.text}
                         </span>
                       )}
@@ -574,7 +574,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                   </div>
                 </Prop>
                 {activeAssignees(task).length >= 2 && (
-                  <Prop icon={ClockIcon} label="Responsable" hint="Quien responde por la tarea cuando la trabajan varias personas. Las demás colaboran.">
+                  <Prop icon={ContactsIcon} label="Responsable" hint="Quien responde por la tarea cuando la trabajan varias personas. Las demás colaboran.">
                     <Select value={ownerOf(task) || ''} onChange={(e) => applyUpdate({ ownerId: e.target.value || null })} className={fieldClass}>
                       {activeAssignees(task).map((u) => (
                         <option key={u} value={u}>{userById[u]?.displayName || userById[u]?.email || u}</option>
@@ -582,7 +582,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                     </Select>
                   </Prop>
                 )}
-                <Prop icon={ClockIcon} label="Repetir" hint="Al completarla, se crea sola la siguiente con la fecha límite corrida.">
+                <Prop icon={ForwardIcon} label="Repetir" hint="Al completarla, se crea sola la siguiente con la fecha límite corrida.">
                   <Select value={task.recurrence || ''} onChange={(e) => applyUpdate({ recurrence: e.target.value || null })} className={fieldClass} style={task.recurrence ? undefined : { color: '#8A8A8A' }}>
                     <option value="">No se repite</option>
                     {RECURRENCES.map((r) => (
@@ -681,7 +681,6 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                 open) so a half-written update survives switching tabs and
                 opening the task keeps clearing its bell alerts. */}
             <div id="task-updates" className={`pt-5 ${tab === 'updates' ? 'block' : 'hidden'} md:col-start-1 md:row-start-4 md:block`}>
-              <h3 className="mb-2 text-[13px] font-semibold text-[#F5F5F5] max-md:hidden">Actualizaciones</h3>
               <TaskComments task={task} users={users} userById={userById} actorUserId={actorUserId} actorName={actorName} onNavigate={onNavigate} />
             </div>
 

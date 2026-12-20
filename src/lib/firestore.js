@@ -440,10 +440,10 @@ export async function clearTaskAlerts(uid, taskId) {
 // sienta como presión. Va a la campana (taskAlerts, kind 'nudge') y al teléfono (categoría Recordatorios).
 const NUDGE_COOLDOWN = 20 * 3600e3
 const NUDGE_LINES = [
-  { title: 'Pendiente de tu parte', body: (w) => `«${w}» sigue abierta y te toca a ti.` },
-  { title: 'Recordatorio', body: (w) => `Falta tu parte en «${w}». Al cerrarla, el equipo avanza.` },
-  { title: 'No lo pierdas de vista', body: (w) => `«${w}» está esperando que le des salida.` },
-  { title: 'Toca cerrar esto', body: (w) => `«${w}» sigue pendiente. Dale un momento hoy.` },
+  { title: 'Que no se pierda el ritmo', body: (w) => `Hay avances que esperan por ti en «${w}».` },
+  { title: 'Tu siguiente paso', body: (w) => `«${w}» sigue esperando tu siguiente paso. Mantén el impulso.` },
+  { title: 'No dejes que se acumule', body: (w) => `Un pequeño avance hoy en «${w}» también cuenta.` },
+  { title: 'Mantengamos el movimiento', body: (w) => `Es momento de retomar «${w}» y seguir avanzando.` },
 ]
 export async function nudgeTask(task, toUids, sub, sender) {
   if (!db) throw new Error('Firestore no configurado')
