@@ -1,11 +1,27 @@
 import { useEffect, useState } from 'react'
-import { splitLinks, driveDocType } from '../../lib/chat'
+import { driveDocType } from '../../lib/chat'
 import { driveFileTitle } from '../../lib/googleDrive'
 import { fetchLinkPreview } from '../../lib/linkPreview'
 import { auth } from '../../firebase'
 
 // Enlaces dentro de un texto: se pueden tocar y, si son de Google (Docs, Hojas, Presentaciones,
 // Drive), se muestran como una tarjeta limpia en vez de la dirección larga.
+
+// Texto → trozos: texto normal, [etiqueta](dirección) y direcciones sueltas.
+export function splitRich(text = '') {
+  const parts = []
+  const re = /\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)|https?:\/\/[^\s]+/g
+  let last = 0
+  let m
+  while ((m = re.exec(text))) {
+    if (m.index > last) parts.push({ type: 'text', value: text.slice(last, m.index) })
+    if (m[2]) parts.push({ type: 'link', value: m[2], label: m[1] })
+    else parts.push({ type: 'link', value: m[0] })
+    last = m.index + m[0].length
+  }
+  if (last < text.length) parts.push({ type: 'text', value: text.slice(last) })
+  return parts
+}
 
 export const trimUrl = (u) => u.replace(/[).,;:!?]+$/, '')
 export const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url } }
@@ -65,7 +81,7 @@ export function PreviewCard({ url }) {
 // Texto con enlaces tocables (en línea) y, debajo, una tarjeta por cada enlace de Google.
 // `renderText(str)` pinta los trozos de texto normal (por ejemplo, con @menciones resaltadas).
 export function TextWithLinks({ text, renderText = (t) => t, cards = true }) {
-  const parts = splitLinks(text || '')
+  const parts = splitRich(text || '')
   const links = parts.filter((p) => p.type === 'link').map((p) => trimUrl(p.value))
   const onlyLink = parts.every((p) => p.type === 'link' || !p.value.trim())
   const cardUrls = cards ? links.filter(isGoogleDoc) : []
@@ -77,7 +93,7 @@ export function TextWithLinks({ text, renderText = (t) => t, cards = true }) {
         const url = trimUrl(p.value)
         const tail = p.value.slice(url.length)
         if (cardUrls.includes(url)) return null
-        return <span key={i}><a href={url} target="_blank" rel="noopener noreferrer" className="text-[#F4EEE2] underline decoration-white/30 underline-offset-2 hover:decoration-white/70">{hostOf(url)}</a>{tail}</span>
+        return <span key={i}><a href={url} target="_blank" rel="noopener noreferrer" className="text-[#F4EEE2] underline decoration-white/30 underline-offset-2 hover:decoration-white/70">{p.label || hostOf(url)}</a>{tail}</span>
       })}
       {cardUrls.map((u, i) => <LinkCard key={`${u}${i}`} url={u} />)}
       {previewUrl && <PreviewCard url={previewUrl} />}
@@ -87,7 +103,7 @@ export function TextWithLinks({ text, renderText = (t) => t, cards = true }) {
 
 // Todas las direcciones de un texto como tarjetas tocables (para campos que se editan, como la descripción).
 export function LinkCardsOf({ text }) {
-  const urls = [...new Set(splitLinks(text || '').filter((p) => p.type === 'link').map((p) => trimUrl(p.value)))]
+  const urls = [...new Set(splitRich(text || '').filter((p) => p.type === 'link').map((p) => trimUrl(p.value)))]
   if (!urls.length) return null
   return <div className="mt-2 flex flex-col">{urls.map((u) => <LinkCard key={u} url={u} />)}</div>
 }

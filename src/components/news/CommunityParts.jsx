@@ -373,7 +373,7 @@ export function MentionMenu({ people, onPick }) {
 // @mentions of people actually named (`mentions`), in gold.
 export function PostText({ text, onTag, className, mentions = [] }) {
   const names = mentions.map((m) => m.name).filter(Boolean).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-  const re = new RegExp(`(${names.length ? `@(?:${names.join('|')})|` : ''}#[\\p{L}\\p{N}_]+|https?:\\/\\S+)`, 'u')
+  const re = new RegExp(`(${names.length ? `@(?:${names.join('|')})|` : ''}#[\\p{L}\\p{N}_]+|\\[[^\\]\\n]+\\]\\(https?:\\/\\/[^)\\s]+\\)|https?:\\/\\/\\S+)`, 'u')
   const parts = text.split(re)
   const googleUrls = parts.filter((x) => /^https?:\/\//.test(x)).map(trimUrl).filter((u) => /(docs|drive|sheets|slides)\.google\.com/.test(u))
   const otherUrl = parts.filter((x) => /^https?:\/\//.test(x)).map(trimUrl).find((u) => !googleUrls.includes(u))
@@ -385,6 +385,8 @@ export function PostText({ text, onTag, className, mentions = [] }) {
           {parts.map((part, i) => {
             if (part.startsWith('@') && mentions.some((m) => part === `@${m.name}`)) return <span key={i} className="font-medium text-[#E8C15A]">{part}</span>
             if (part.startsWith('#') && part.length > 1) return <button key={i} type="button" onClick={() => onTag?.(part)} className="font-medium text-[#E8C15A] hover:underline">{part}</button>
+            const md = part.match(/^\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)$/)
+            if (md) return <a key={i} href={md[2]} target="_blank" rel="noopener noreferrer" className="text-[#E8C15A] underline decoration-[#E8C15A]/40 underline-offset-2">{md[1]}</a>
             if (/^https?:\/\//.test(part)) {
               const url = trimUrl(part)
               if (googleUrls.includes(url)) return null

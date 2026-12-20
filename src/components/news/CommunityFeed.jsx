@@ -1,3 +1,4 @@
+import { pasteLinkOverSelection, imagesFromPaste } from '../../lib/pasteHelpers'
 import { PlanCard, PlanForm } from '../common/Plan'
 import { useGrowFrom } from '../../hooks/useGrowFrom'
 import { useContext, useEffect, useRef, useState } from 'react'
@@ -216,6 +217,14 @@ function Composer({ user, actorName, canOrganize }) {
               setCaret(e.target.selectionStart)
             }}
             onSelect={(e) => setCaret(e.target.selectionStart)}
+            onPaste={(e) => {
+              if (pasteLinkOverSelection(e)) return
+              const imgs = imagesFromPaste(e)
+              if (imgs.length) {
+                e.preventDefault()
+                addImages(imgs)
+              }
+            }}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) submit()
             }}

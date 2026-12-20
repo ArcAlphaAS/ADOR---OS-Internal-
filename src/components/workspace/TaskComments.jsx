@@ -1,3 +1,5 @@
+import { pasteLinkOverSelection, imagesFromPaste } from '../../lib/pasteHelpers'
+import { uploadFileToDrive } from '../../lib/googleDrive'
 import { TextWithLinks } from '../common/LinkCards'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { subscribeTaskComments, addTaskComment, deleteTaskComment, clearTaskAlerts } from '../../lib/firestore'
@@ -87,9 +89,28 @@ export default function TaskComments({ task, users, userById, actorUserId, actor
     if (picked.length) setFiles((f) => [...f, ...picked.map((x) => ({ name: x.name, url: x.url, fileId: x.fileId, mimeType: x.mimeType || '', iconUrl: x.iconUrl || null }))])
   }
 
+  const [uploading, setUploading] = useState(0)
+  const onPaste = async (e) => {
+    if (pasteLinkOverSelection(e)) return
+    const images = imagesFromPaste(e)
+    if (!images.length) return
+    e.preventDefault()
+    setUploading((n) => n + images.length)
+    for (const img of images) {
+      try {
+        const up = await uploadFileToDrive(actorUserId, img)
+        setFiles((f) => [...f, { name: up.name, url: up.url, fileId: null, mimeType: img.type, iconUrl: null }])
+      } catch (err) {
+        showToast(err.message || 'No se pudo subir la imagen a Drive.')
+      } finally {
+        setUploading((n) => n - 1)
+      }
+    }
+  }
+
   const send = async () => {
     const value = text.trim()
-    if ((!value && files.length === 0) || sending) return
+    if ((!value && files.length === 0) || sending || uploading) return
     const mentions = users.filter((u) => u.id !== actorUserId && value.includes(`@${label(u)}`)).map((u) => ({ uid: u.id, name: label(u) }))
     setSending(true)
     try {
@@ -176,6 +197,7 @@ export default function TaskComments({ task, users, userById, actorUserId, actor
             setCaret(e.target.selectionStart)
           }}
           onSelect={(e) => setCaret(e.target.selectionStart)}
+          onPaste={onPaste}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey && suggestions.length === 0) {
               e.preventDefault()
@@ -186,6 +208,7 @@ export default function TaskComments({ task, users, userById, actorUserId, actor
           className="block w-full resize-none rounded-t-2xl bg-transparent px-4 pt-3 text-[13px] text-[#F5F5F5] outline-none placeholder:text-[#8A8A8A]"
         />
 
+        {uploading > 0 && <p className="px-4 pb-1 text-[11.5px] text-[#8E8E93]">Subiendo {uploading === 1 ? 'imagen' : `${uploading} imágenes`} a Drive…</p>}
         {files.length > 0 && (
           <div className="flex flex-wrap gap-1.5 px-3 pb-1">
             {files.map((f, i) => (

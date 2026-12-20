@@ -1,3 +1,4 @@
+import { pasteLinkOverSelection } from '../../lib/pasteHelpers'
 import { LinkCardsOf } from '../common/LinkCards'
 import BellToggle from '../common/BellToggle'
 import { setTaskFollowing } from '../../lib/firestore'
@@ -609,6 +610,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                   ref={descRef}
                   defaultValue={task.description || ''}
                   onBlur={(e) => saveDescription(e.target.value)}
+                  onPaste={pasteLinkOverSelection}
                   onInput={(e) => {
                     e.target.style.height = 'auto'
                     e.target.style.height = `${e.target.scrollHeight}px`
