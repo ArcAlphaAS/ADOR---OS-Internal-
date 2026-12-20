@@ -12,6 +12,7 @@ import { useSheetDrag } from '../../hooks/useSheetDrag'
 import { PhoneChips, StatusSheet, PrioritySheet, AssigneeSheet, DateSheet, RecurrenceSheet, MoreRows, TimelineSheet, EstimateSheet, BlockersSheet, OptionSheet, summaryOf } from './TaskPhoneParts'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
+import NudgeChooser, { nudgeCandidates } from './NudgeChooser'
 import { applyTaskUpdate, nudgeTask, deleteTask, subscribeTaskHistory, subscribeObjetivos, subscribeTaskViewers, pingTaskViewing, clearTaskViewing } from '../../lib/firestore'
 import { STATUSES, PRIORITIES, RECURRENCES, statusMeta, REMIND_OPTIONS, remindDate, remindLabel, activeAssignees, ownerOf } from '../../lib/workspace'
 import TaskComments from './TaskComments'
@@ -125,6 +126,16 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
     if (initialSection === 'comments') setTimeout(() => document.getElementById('task-updates')?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 350)
   }, [task?.id, initialSection])
   const [menuOpen, setMenuOpen] = useState(false)
+  const [nudgeOpen, setNudgeOpen] = useState(false)
+  // Una sola persona: se envía directo. Varias: se abre la lista para elegir a quién.
+  const sendNudge = (fromMenu) => {
+    if (fromMenu) setMenuOpen(false)
+    const people = nudgeCandidates(task, actorUserId)
+    if (people.length > 1) return setNudgeOpen((v) => !v || fromMenu)
+    nudgeTask(task, people, null, { uid: actorUserId })
+      .then(() => showToast(`Recordatorio enviado a ${(userById[people[0]]?.displayName || 'esa persona').split(' ')[0]}.`))
+      .catch((e) => showToast(e.message))
+  }
   const [statusOpen, setStatusOpen] = useState(false)
   const [confirmingDelete, setConfirmingDelete] = useState(false)
   const [history, setHistory] = useState([])
@@ -378,8 +389,8 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                     <button type="button" onClick={copyLink} className="w-full rounded-lg px-2.5 py-1.5 text-left text-[12.5px] text-[#E8E8E8] hover:bg-white/[0.07]">
                       Copiar enlace
                     </button>
-                    {task.status !== 'completado' && activeAssignees(task).some((u) => u !== actorUserId) && (
-                      <button type="button" onClick={() => { setMenuOpen(false); nudgeTask(task, activeAssignees(task).filter((u) => u !== actorUserId), null, { uid: actorUserId }).then(() => showToast('Listo: le llegó un recordatorio amable, sin decir quién lo envió.')).catch((e) => showToast(e.message)) }} className="w-full rounded-lg px-2.5 py-1.5 text-left text-[12.5px] text-[#E8E8E8] hover:bg-white/[0.07]">
+                    {task.status !== 'completado' && nudgeCandidates(task, actorUserId).length > 0 && (
+                      <button type="button" onClick={() => sendNudge(true)} className="w-full rounded-lg px-2.5 py-1.5 text-left text-[12.5px] text-[#E8E8E8] hover:bg-white/[0.07]">
                         Enviar recordatorio
                       </button>
                     )}
@@ -480,6 +491,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
             {/* Detalles. En teléfono: píldoras → subtareas → descripción → "Más detalles" (las propiedades que se
                 usan poco, plegadas). En escritorio el orden de siempre. */}
             <div className={`${tab === 'details' ? 'block max-md:flex max-md:flex-col' : 'hidden'} md:contents`}>
+              {phone && nudgeOpen && <div className="order-[0] mb-2"><NudgeChooser task={task} me={actorUserId} userById={userById} showToast={showToast} onDone={() => setNudgeOpen(false)} /></div>}
               {phone && <div className="order-[0]"><PhoneChips task={task} userById={userById} dueDate={dueDate} rel={rel} open={setPicker} more={() => setMoreOpen(true)} /></div>}
               <div className="max-md:contents md:sticky md:top-2 md:col-start-2 md:row-start-2 md:row-span-6 md:self-start">
               <div className={`ador-props mt-3 rounded-[18px] bg-white/[0.035] max-md:!mx-0 max-md:order-[4] max-md:hidden`}>
@@ -492,15 +504,18 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                 <Prop icon={UsersIcon} label="Asignado a">
                   <div className="px-1.5 pt-0.5">
                     <AssigneeCell assignedTo={assignedTo} userById={userById} users={users} pendingIds={task.pendingConfirmations || []} onChange={(next) => applyUpdate({ assignedTo: next })} />
-                    {task.status !== 'completado' && activeAssignees(task).some((u) => u !== actorUserId) && (
-                      <button
-                        type="button"
-                        onClick={() => nudgeTask(task, activeAssignees(task).filter((u) => u !== actorUserId), null, { uid: actorUserId }).then(() => showToast('Listo: le llegó un recordatorio amable, sin decir quién lo envió.')).catch((e) => showToast(e.message))}
-                        className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1 text-[12px] font-medium text-[#C9C9C9] transition-colors hover:bg-white/[0.12] hover:text-[#F5F5F5]"
-                        title="Le llega un aviso amable, sin tu nombre. Se puede enviar una vez al día."
-                      >
-                        Enviar recordatorio
-                      </button>
+                    {task.status !== 'completado' && nudgeCandidates(task, actorUserId).length > 0 && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => sendNudge(false)}
+                          className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1 text-[12px] font-medium text-[#C9C9C9] transition-colors hover:bg-white/[0.12] hover:text-[#F5F5F5]"
+                          title="Le llega un aviso amable, sin tu nombre. Se puede enviar una vez al día por persona."
+                        >
+                          Enviar recordatorio
+                        </button>
+                        {nudgeOpen && !phone && <NudgeChooser task={task} me={actorUserId} userById={userById} showToast={showToast} onDone={() => setNudgeOpen(false)} />}
+                      </>
                     )}
                   </div>
                 </Prop>
