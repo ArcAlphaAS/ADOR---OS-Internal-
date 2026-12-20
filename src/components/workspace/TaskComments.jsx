@@ -1,3 +1,4 @@
+import { TextWithLinks } from '../common/LinkCards'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { subscribeTaskComments, addTaskComment, deleteTaskComment, clearTaskAlerts } from '../../lib/firestore'
 import ItemPicker from '../chat/ItemPicker'
@@ -20,16 +21,14 @@ function timeLabel(value) {
 // Text with the @Name tokens of the people actually mentioned in gold.
 function CommentText({ text, mentions }) {
   const names = (mentions || []).map((m) => m.name).filter(Boolean)
-  if (!names.length) return <>{text}</>
-  const escaped = names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-  const parts = text.split(new RegExp(`(@(?:${escaped.join('|')}))`, 'g'))
-  return parts.map((part, i) =>
-    names.some((n) => part === `@${n}`) ? (
-      <span key={i} className="font-medium text-[#E8C15A]">{part}</span>
-    ) : (
-      <span key={i}>{part}</span>
+  const renderText = (t) => {
+    if (!names.length) return t
+    const escaped = names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    return t.split(new RegExp(`(@(?:${escaped.join('|')}))`, 'g')).map((part, i) =>
+      names.some((n) => part === `@${n}`) ? <span key={i} className="font-medium text-[#E8C15A]">{part}</span> : <span key={i}>{part}</span>
     )
-  )
+  }
+  return <TextWithLinks text={text} renderText={renderText} />
 }
 
 // Discusión dentro de la tarea, con @menciones. Quien la tiene asignada y
