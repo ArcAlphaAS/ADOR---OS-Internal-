@@ -1,3 +1,4 @@
+import { notifyFail } from '../../lib/notifyFail'
 import BellToggle from '../common/BellToggle'
 import { setClientFollowing } from '../../lib/firestore'
 import { useRef, useState } from 'react'
@@ -312,7 +313,7 @@ export default function ClientDetailPanel({ client, users, actorName, uid, origi
               type="button"
               aria-pressed={following}
               aria-label="Seguir este cliente"
-              onClick={() => setClientFollowing(client.id, uid, !following).catch(() => {})}
+              onClick={() => setClientFollowing(client.id, uid, !following).catch(notifyFail)}
               className="flex h-11 w-11 items-center justify-center rounded-full active:opacity-60"
               style={{ color: following ? '#F4EEE2' : '#9A9A9A', background: following ? 'rgba(244,238,226,0.14)' : 'transparent' }}
             >
@@ -342,7 +343,7 @@ export default function ClientDetailPanel({ client, users, actorName, uid, origi
           </div>
           <div className="flex flex-shrink-0 items-center gap-2">
             {uid && uid !== 'preview' && (
-              <span className="max-md:hidden"><BellToggle size="sm" radius={18} waves badge={false} pressed={(client.followers || []).includes(uid)} offLabel="Seguir" onLabel="Siguiendo" label="Seguir este cliente" onChange={(v) => setClientFollowing(client.id, uid, v).catch(() => {})} /></span>
+              <span className="max-md:hidden"><BellToggle size="sm" radius={18} waves badge={false} pressed={(client.followers || []).includes(uid)} offLabel="Seguir" onLabel="Siguiendo" label="Seguir este cliente" onChange={(v) => setClientFollowing(client.id, uid, v).catch(notifyFail)} /></span>
             )}
             <button
               type="button"

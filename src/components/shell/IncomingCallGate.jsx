@@ -1,3 +1,4 @@
+import { notifyFail } from '../../lib/notifyFail'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
@@ -268,7 +269,7 @@ export function OutgoingCallBanner({ user }) {
         {state.key === 'ringing' ? (
           <button
             type="button"
-            onClick={() => setChatCallStatus(call.id, 'cancelled', user.uid).catch(() => {})}
+            onClick={() => setChatCallStatus(call.id, 'cancelled', user.uid).catch(notifyFail)}
             className="rounded-full px-3 py-1.5 text-[12.5px] font-medium text-white"
             style={{ background: '#EF5350' }}
           >

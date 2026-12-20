@@ -1,3 +1,4 @@
+import { notifyFail } from '../../lib/notifyFail'
 import { PlanCard } from '../common/Plan'
 import { releaseAudio } from '../../lib/audioBoost'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
@@ -485,12 +486,12 @@ function CallCard({ call, authorName, mine, createdAt, currentUid, userName }) {
             </button>
           )}
           {mine && state.key === 'ringing' && (
-            <button type="button" onClick={() => setChatCallStatus(call.callId, 'cancelled', currentUid).catch(() => {})} className="rounded-full border border-white/[0.12] px-3 py-1.5 text-[12.5px] text-[#CCCCCC] hover:text-[#F5F5F5]">
+            <button type="button" onClick={() => setChatCallStatus(call.callId, 'cancelled', currentUid).catch(notifyFail)} className="rounded-full border border-white/[0.12] px-3 py-1.5 text-[12.5px] text-[#CCCCCC] hover:text-[#F5F5F5]">
               Cancelar
             </button>
           )}
           {state.key === 'active' && joined && (
-            <button type="button" onClick={() => setChatCallStatus(call.callId, 'ended', currentUid).catch(() => {})} className="ml-auto rounded-full border border-[#EF5350]/40 px-3 py-1.5 text-[12.5px] text-[#EF8A88] hover:bg-[#EF5350]/10">
+            <button type="button" onClick={() => setChatCallStatus(call.callId, 'ended', currentUid).catch(notifyFail)} className="ml-auto rounded-full border border-[#EF5350]/40 px-3 py-1.5 text-[12.5px] text-[#EF8A88] hover:bg-[#EF5350]/10">
               Finalizar
             </button>
           )}
@@ -818,7 +819,7 @@ export function MessageBubble({ message, mine, groupStart = true, groupEnd = tru
   const messageOptions = [
     onReply && { label: 'Responder', onClick: onReply },
     onOpenThread && { label: 'Responder en hilo', onClick: onOpenThread },
-    hasText && { label: 'Copiar texto', onClick: () => navigator.clipboard?.writeText(message.text).catch(() => {}) },
+    hasText && { label: 'Copiar texto', onClick: () => navigator.clipboard?.writeText(message.text).catch(notifyFail) },
     { label: saved ? 'Quitar de guardados' : 'Guardar', onClick: onToggleSave },
     onForward && !message.call && !message.poll && !message.plan && { label: 'Reenviar', onClick: onForward },
     onTogglePin && { label: pinned ? 'Desfijar' : 'Fijar', onClick: onTogglePin },

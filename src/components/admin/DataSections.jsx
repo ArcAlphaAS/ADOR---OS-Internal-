@@ -1,3 +1,4 @@
+import { notifyFail } from '../../lib/notifyFail'
 import { toggleScreenDiagnostic, screenInfo } from '../../lib/screenDiagnostic'
 import { useEffect, useState } from 'react'
 import { subscribeUserProfile, subscribeMaintenance, recordBackup, subscribeDriveFolder, setDriveFolder, subscribeSeasonSettings, setSeasonsOff, subscribeTeamRhythm, saveTeamRhythm } from '../../lib/firestore'
@@ -211,7 +212,7 @@ export function RhythmSection({ actorName }) {
   useEffect(() => subscribeTeamRhythm(setSaved), [])
   if (!saved) return null
   const r = { enabled: true, coreFrom: '10:00', coreTo: '16:00', lunchFrom: '13:00', lunchTo: '14:00', ...saved }
-  const save = (patch) => saveTeamRhythm(patch, actorName).catch(() => {})
+  const save = (patch) => saveTeamRhythm(patch, actorName).catch(notifyFail)
   const time = 'rounded-lg bg-white/[0.08] px-2 py-1 text-[12px] text-[#F5F5F5] outline-none [color-scheme:dark]'
   return (
     <div className="ador-glass w-full rounded-xl px-4 py-3">

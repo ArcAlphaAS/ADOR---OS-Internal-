@@ -426,7 +426,7 @@ function PostCard({ post, user, actorName, saved, canDelete, isAdminUser, onDele
   const reactors = [...new Set(Object.values(post.reactions || {}).flat())]
   const myReaction = Object.entries(post.reactions || {}).find(([, uids]) => uids?.includes(uid))?.[0] || null
   const liked = Boolean(myReaction)
-  const toggleLike = () => setCommunityReaction(post.id, myReaction || LIKE, uid, myReaction).catch(() => {})
+  const toggleLike = () => setCommunityReaction(post.id, myReaction || LIKE, uid, myReaction).catch(notifyFail)
 
   return (
     <article className="ador-wrap ador-glass flex flex-col gap-4 rounded-[22px] p-5 md:p-6">
@@ -518,7 +518,7 @@ function PostCard({ post, user, actorName, saved, canDelete, isAdminUser, onDele
         </button>
         <button
           type="button"
-          onClick={() => setCommunitySaved(uid, post.id, !saved).catch(() => {})}
+          onClick={() => setCommunitySaved(uid, post.id, !saved).catch(notifyFail)}
           className="ml-auto flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px] transition-colors hover:bg-white/[0.05]"
           style={{ color: saved ? '#E8C15A' : '#AAAAAA' }}
         >

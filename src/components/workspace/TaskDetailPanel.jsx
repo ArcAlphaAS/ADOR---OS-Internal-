@@ -1,3 +1,4 @@
+import { notifyFail } from '../../lib/notifyFail'
 import { pasteLinkOverSelection } from '../../lib/pasteHelpers'
 import { LinkCardsOf } from '../common/LinkCards'
 import BellToggle from '../common/BellToggle'
@@ -278,7 +279,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
   }
   const copyLink = () => {
     setMenuOpen(false)
-    navigator.clipboard.writeText(`${window.location.origin}/?open=workspace&task=${task.id}`).then(() => showToast('Enlace copiado.')).catch(() => {})
+    navigator.clipboard.writeText(`${window.location.origin}/?open=workspace&task=${task.id}`).then(() => showToast('Enlace copiado.')).catch(notifyFail)
   }
   const setDue = (date) => applyUpdate({ dueDate: date })
 
@@ -333,7 +334,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                   type="button"
                   aria-pressed={(task.followers || []).includes(actorUserId)}
                   aria-label="Seguir esta tarea"
-                  onClick={() => setTaskFollowing(task.id, actorUserId, !(task.followers || []).includes(actorUserId)).catch(() => {})}
+                  onClick={() => setTaskFollowing(task.id, actorUserId, !(task.followers || []).includes(actorUserId)).catch(notifyFail)}
                   className="flex h-11 w-11 items-center justify-center rounded-full active:opacity-60 md:hidden"
                   style={{ color: (task.followers || []).includes(actorUserId) ? '#F4EEE2' : '#9A9A9A', background: (task.followers || []).includes(actorUserId) ? 'rgba(244,238,226,0.14)' : 'transparent' }}
                 >
@@ -342,7 +343,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
               )}
               {real && (
                 <span className="mr-1 max-md:hidden">
-                  <BellToggle size="sm" radius={18} waves badge={false} pressed={(task.followers || []).includes(actorUserId)} offLabel="Seguir" onLabel="Siguiendo" label="Seguir esta tarea" onChange={(v) => setTaskFollowing(task.id, actorUserId, v).catch(() => {})} />
+                  <BellToggle size="sm" radius={18} waves badge={false} pressed={(task.followers || []).includes(actorUserId)} offLabel="Seguir" onLabel="Siguiendo" label="Seguir esta tarea" onChange={(v) => setTaskFollowing(task.id, actorUserId, v).catch(notifyFail)} />
                 </span>
               )}
               {othersViewing.length > 0 && (
