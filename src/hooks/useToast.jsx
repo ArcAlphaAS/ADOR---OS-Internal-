@@ -8,17 +8,17 @@ const ToastContext = createContext(null)
 
 function ToastStack({ toasts, onDismiss }) {
   return createPortal(
-    <div className="pointer-events-none fixed right-6 top-6 z-[100] flex flex-col items-end gap-2">
+    <div className="pointer-events-none fixed inset-x-4 bottom-7 z-[100] flex flex-col items-center gap-2 max-lg:bottom-[calc(92px+env(safe-area-inset-bottom))]">
       <AnimatePresence>
         {toasts.map((toast) => (
           <motion.div
             key={toast.id}
             layout
-            initial={{ opacity: 0, x: 24, scale: 0.97 }}
-            animate={{ opacity: 1, x: 0, scale: 1 }}
-            exit={{ opacity: 0, x: 24, scale: 0.97 }}
+            initial={{ opacity: 0, y: 18, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 12, scale: 0.97 }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="pointer-events-auto"
+            className="pointer-events-auto max-w-full"
           >
             <div className="ador-modal-surface ador-grain flex items-center gap-3 rounded-2xl py-3 pl-4 pr-3" role={toast.tone === 'error' ? 'alert' : 'status'}>
               {toast.tone === 'error' ? (
