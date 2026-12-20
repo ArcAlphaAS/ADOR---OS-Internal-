@@ -1,3 +1,4 @@
+import { LinkCard, trimUrl, hostOf } from '../common/LinkCards'
 import { useEffect, useState } from 'react'
 import { setCommunityRsvp, toggleCommunityVote, updateCommunityPost } from '../../lib/firestore'
 import PersonAvatar from '../chat/PersonAvatar'
@@ -372,28 +373,28 @@ export function MentionMenu({ people, onPick }) {
 // @mentions of people actually named (`mentions`), in gold.
 export function PostText({ text, onTag, className, mentions = [] }) {
   const names = mentions.map((m) => m.name).filter(Boolean).map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
-  const re = new RegExp(`(${names.length ? `@(?:${names.join('|')})|` : ''}#[\\p{L}\\p{N}_]+|https?:\\/\\/\\S+)`, 'u')
+  const re = new RegExp(`(${names.length ? `@(?:${names.join('|')})|` : ''}#[\\p{L}\\p{N}_]+|https?:\\/\\S+)`, 'u')
   const parts = text.split(re)
+  const googleUrls = parts.filter((x) => /^https?:\/\//.test(x)).map(trimUrl).filter((u) => /(docs|drive|sheets|slides)\.google\.com/.test(u))
+  const onlyCards = googleUrls.length > 0 && parts.every((x) => !x.trim() || googleUrls.includes(trimUrl(x)))
   return (
-    <p className={className}>
-      {parts.map((part, i) =>
-        part.startsWith('@') && mentions.some((m) => part === `@${m.name}`) ? (
-          <span key={i} className="font-medium text-[#E8C15A]">
-            {part}
-          </span>
-        ) : part.startsWith('#') && part.length > 1 ? (
-          <button key={i} type="button" onClick={() => onTag?.(part)} className="font-medium text-[#E8C15A] hover:underline">
-            {part}
-          </button>
-        ) : /^https?:\/\//.test(part) ? (
-          <a key={i} href={part} target="_blank" rel="noopener noreferrer" className="break-all text-[#E8C15A] underline decoration-[#E8C15A]/40 underline-offset-2">
-            {part}
-          </a>
-        ) : (
-          part
-        )
+    <>
+      {!onlyCards && (
+        <p className={className}>
+          {parts.map((part, i) => {
+            if (part.startsWith('@') && mentions.some((m) => part === `@${m.name}`)) return <span key={i} className="font-medium text-[#E8C15A]">{part}</span>
+            if (part.startsWith('#') && part.length > 1) return <button key={i} type="button" onClick={() => onTag?.(part)} className="font-medium text-[#E8C15A] hover:underline">{part}</button>
+            if (/^https?:\/\//.test(part)) {
+              const url = trimUrl(part)
+              if (googleUrls.includes(url)) return null
+              return <span key={i}><a href={url} target="_blank" rel="noopener noreferrer" className="text-[#E8C15A] underline decoration-[#E8C15A]/40 underline-offset-2">{hostOf(url)}</a>{part.slice(url.length)}</span>
+            }
+            return part
+          })}
+        </p>
       )}
-    </p>
+      {googleUrls.map((u, i) => <LinkCard key={`${u}${i}`} url={u} />)}
+    </>
   )
 }
 

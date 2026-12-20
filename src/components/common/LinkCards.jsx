@@ -3,7 +3,7 @@ import { splitLinks, driveDocType } from '../../lib/chat'
 // Enlaces dentro de un texto: se pueden tocar y, si son de Google (Docs, Hojas, Presentaciones,
 // Drive), se muestran como una tarjeta limpia en vez de la dirección larga.
 
-const trimUrl = (u) => u.replace(/[).,;:!?]+$/, '')
+export const trimUrl = (u) => u.replace(/[).,;:!?]+$/, '')
 export const hostOf = (url) => { try { return new URL(url).hostname.replace(/^www\./, '') } catch { return url } }
 const isGoogleDoc = (url) => /(docs|drive|sheets|slides)\.google\.com/.test(url)
 
@@ -49,4 +49,11 @@ export function TextWithLinks({ text, renderText = (t) => t, cards = true }) {
       {cardUrls.map((u, i) => <LinkCard key={`${u}${i}`} url={u} />)}
     </>
   )
+}
+
+// Todas las direcciones de un texto como tarjetas tocables (para campos que se editan, como la descripción).
+export function LinkCardsOf({ text }) {
+  const urls = [...new Set(splitLinks(text || '').filter((p) => p.type === 'link').map((p) => trimUrl(p.value)))]
+  if (!urls.length) return null
+  return <div className="mt-2 flex flex-col">{urls.map((u) => <LinkCard key={u} url={u} />)}</div>
 }

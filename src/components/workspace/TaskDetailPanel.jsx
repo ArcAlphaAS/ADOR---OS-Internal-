@@ -1,3 +1,4 @@
+import { LinkCardsOf } from '../common/LinkCards'
 import BellToggle from '../common/BellToggle'
 import { setTaskFollowing } from '../../lib/firestore'
 import { registerUndo } from '../../lib/undo'
@@ -616,6 +617,7 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                   placeholder="Añade una descripción…"
                   className="w-full resize-none rounded-2xl border border-transparent bg-white/[0.035] px-4 py-3.5 text-[14px] leading-relaxed text-[#E5E5E5] outline-none transition-colors placeholder:text-[#8A8A8A] hover:bg-white/[0.03] focus:border-white/[0.14] focus:bg-white/[0.03]"
                 />
+                <LinkCardsOf text={task.description} />
               </div>
 
               <button type="button" onClick={() => setMoreOpen((v) => !v)} aria-expanded={moreOpen} className="order-[3] mt-4 flex items-center justify-between rounded-2xl bg-[#1C1C1E] px-4 py-3.5 text-left text-[16px] text-[#F5F5F5] active:opacity-70 md:hidden">
