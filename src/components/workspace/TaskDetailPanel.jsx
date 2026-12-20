@@ -12,7 +12,7 @@ import { useSheetDrag } from '../../hooks/useSheetDrag'
 import { PhoneChips, StatusSheet, PrioritySheet, AssigneeSheet, DateSheet, RecurrenceSheet, MoreRows, TimelineSheet, EstimateSheet, BlockersSheet, OptionSheet, summaryOf } from './TaskPhoneParts'
 import { createPortal } from 'react-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { applyTaskUpdate, deleteTask, subscribeTaskHistory, subscribeObjetivos, subscribeTaskViewers, pingTaskViewing, clearTaskViewing } from '../../lib/firestore'
+import { applyTaskUpdate, nudgeTask, deleteTask, subscribeTaskHistory, subscribeObjetivos, subscribeTaskViewers, pingTaskViewing, clearTaskViewing } from '../../lib/firestore'
 import { STATUSES, PRIORITIES, RECURRENCES, statusMeta, REMIND_OPTIONS, remindDate, remindLabel, activeAssignees, ownerOf } from '../../lib/workspace'
 import TaskComments from './TaskComments'
 import { SubtasksBlock } from './TaskChrome'
@@ -378,6 +378,11 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                     <button type="button" onClick={copyLink} className="w-full rounded-lg px-2.5 py-1.5 text-left text-[12.5px] text-[#E8E8E8] hover:bg-white/[0.07]">
                       Copiar enlace
                     </button>
+                    {task.status !== 'completado' && activeAssignees(task).some((u) => u !== actorUserId) && (
+                      <button type="button" onClick={() => { setMenuOpen(false); nudgeTask(task, activeAssignees(task).filter((u) => u !== actorUserId), null, { uid: actorUserId }).then(() => showToast('Listo: le llegó un recordatorio amable, sin decir quién lo envió.')).catch((e) => showToast(e.message)) }} className="w-full rounded-lg px-2.5 py-1.5 text-left text-[12.5px] text-[#E8E8E8] hover:bg-white/[0.07]">
+                        🌿 Recordar con cariño
+                      </button>
+                    )}
                     {typeof navigator !== 'undefined' && navigator.share && (
                       <button type="button" onClick={() => { setMenuOpen(false); shareLink({ title: task.title, text: 'Tarea en ADOR OS', path: `/?open=workspace&task=${task.id}` }, showToast) }} className="w-full rounded-lg px-2.5 py-1.5 text-left text-[12.5px] text-[#E8E8E8] hover:bg-white/[0.07]">
                         Compartir…
@@ -487,6 +492,16 @@ export default function TaskDetailPanel({ task, workstream, users, userById, act
                 <Prop icon={UsersIcon} label="Asignado a">
                   <div className="px-1.5 pt-0.5">
                     <AssigneeCell assignedTo={assignedTo} userById={userById} users={users} pendingIds={task.pendingConfirmations || []} onChange={(next) => applyUpdate({ assignedTo: next })} />
+                    {task.status !== 'completado' && activeAssignees(task).some((u) => u !== actorUserId) && (
+                      <button
+                        type="button"
+                        onClick={() => nudgeTask(task, activeAssignees(task).filter((u) => u !== actorUserId), null, { uid: actorUserId }).then(() => showToast('Listo: le llegó un recordatorio amable, sin decir quién lo envió.')).catch((e) => showToast(e.message))}
+                        className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/[0.07] px-3 py-1 text-[12px] font-medium text-[#C9C9C9] transition-colors hover:bg-white/[0.12] hover:text-[#F5F5F5]"
+                        title="Le llega un aviso amable, sin tu nombre. Se puede enviar una vez al día."
+                      >
+                        🌿 Recordar con cariño
+                      </button>
+                    )}
                   </div>
                 </Prop>
               </div>

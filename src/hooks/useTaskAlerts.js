@@ -16,7 +16,7 @@ export function useTaskAlerts(uid, onNavigate) {
         .map((a) => ({
           key: `taskalert:${a.id}`,
           at: a.createdAt?.toMillis?.() || 0,
-          text: a.kind === 'mention' ? `@ ${a.fromName} te mencionó en “${a.taskTitle}”` : a.kind === 'unblocked' ? `🔓 ${a.fromName} ${a.text} — ya puedes seguir con “${a.taskTitle}”` : a.kind === 'part' ? `⏳ ${a.fromName} ya marcó su parte de “${a.taskTitle}” — faltas tú` : a.kind === 'subtask' ? `✅ ${a.fromName} ${a.text} en “${a.taskTitle}”` : a.kind === 'date' ? `📅 ${a.fromName} movió fechas de “${a.taskTitle}” — ${a.text}` : `💬 ${a.fromName} comentó en “${a.taskTitle}”`,
+          text: a.kind === 'nudge' ? `🌿 ${a.text}` : a.kind === 'mention' ? `@ ${a.fromName} te mencionó en “${a.taskTitle}”` : a.kind === 'unblocked' ? `🔓 ${a.fromName} ${a.text} — ya puedes seguir con “${a.taskTitle}”` : a.kind === 'part' ? `⏳ ${a.fromName} ya marcó su parte de “${a.taskTitle}” — faltas tú` : a.kind === 'subtask' ? `✅ ${a.fromName} ${a.text} en “${a.taskTitle}”` : a.kind === 'date' ? `📅 ${a.fromName} movió fechas de “${a.taskTitle}” — ${a.text}` : `💬 ${a.fromName} comentó en “${a.taskTitle}”`,
           time: '',
           onClick: () => {
             markTaskAlertRead(a.id).catch(() => {})

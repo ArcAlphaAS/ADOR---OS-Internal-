@@ -435,6 +435,37 @@ export async function clearTaskAlerts(uid, taskId) {
   await batch.commit()
 }
 
+// Recordatorio amable: un empujoncito para quien tiene algo pendiente, sin decir quién lo envía
+// (ni en la campana ni en la notificación). Una vez al día por persona y tarea, para que nunca se
+// sienta como presión. Va a la campana (taskAlerts, kind 'nudge') y al teléfono (categoría Recordatorios).
+const NUDGE_COOLDOWN = 20 * 3600e3
+const NUDGE_LINES = [
+  { title: 'Un detalle pendiente', body: (w) => `«${w}» te espera cuando tengas un momento.` },
+  { title: 'Para tener en el radar', body: (w) => `«${w}» sigue en tu lista. ¡Tú puedes con esto!` },
+  { title: 'Un recordatorio amable', body: (w) => `No te olvides de «${w}» — cuando puedas, adelante.` },
+  { title: 'Casi listo', body: (w) => `«${w}» está esperando tu toque final.` },
+  { title: 'Cuando tengas un hueco', body: (w) => `«${w}» podría ser un buen siguiente paso.` },
+]
+export async function nudgeTask(task, toUids, sub, sender) {
+  if (!db) throw new Error('Firestore no configurado')
+  const now = Date.now()
+  const ok = [...new Set(toUids)].filter((u) => u && u !== sender?.uid && now - (task.nudges?.[`${sub?.id || 'task'}_${u}`] || 0) > NUDGE_COOLDOWN)
+  if (!ok.length) throw new Error('Ya le recordaste hace poco — mejor darle un respiro.')
+  const what = String(sub?.title || task.title || 'una tarea').slice(0, 70)
+  const line = NUDGE_LINES[Math.floor(Math.random() * NUDGE_LINES.length)]
+  const body = line.body(what)
+  const batch = writeBatch(db)
+  const stamps = {}
+  for (const uid of ok) {
+    batch.set(doc(collection(db, 'taskAlerts')), { toUid: uid, taskId: task.id, taskTitle: task.title || '', fromName: '', kind: 'nudge', text: body, read: false, createdAt: serverTimestamp() })
+    stamps[`nudges.${sub?.id || 'task'}_${uid}`] = now
+  }
+  batch.update(doc(db, COLLECTIONS.tasks, task.id), stamps)
+  await batch.commit()
+  pushNotify(ok, { title: `🌿 ${line.title}`, body, tag: `remind:nudge:${task.id}`, url: `/?open=workspace&task=${task.id}` }, sender)
+  return ok.length
+}
+
 // Para «Deshacer»: vuelve a crear un comentario borrado y devuelve el contador.
 export function restoreComment(parentCollection, parentId, comment) {
   if (!db || !comment?.id) return Promise.resolve()
