@@ -1,7 +1,7 @@
 import useTeamRhythm, { eventRhythmNotes } from '../../hooks/useTeamRhythm'
 import GlowBar from '../common/GlowBar'
 import { useEffect, useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { toggleTaskComplete, applyTaskUpdate, subscribeUsers } from '../../lib/firestore'
 import DayRail from './DayRail'
 import AvatarStack from '../workspace/AvatarStack'
@@ -215,6 +215,7 @@ function MeetingLoad({ events, onOpen }) {
 }
 
 export default function TuDiaCard({ user, events = [], nextMeeting, calendarStatus, onNavigate }) {
+  const reduceMotion = useReducedMotion()
   const day = useDayData(user?.uid)
   const showToast = useToast()
   const [now, setNow] = useState(() => Date.now())
@@ -396,11 +397,24 @@ export default function TuDiaCard({ user, events = [], nextMeeting, calendarStat
           )}
         </div>
       </div>
-      {calendarStatus === 'ready' && (
-        <div className="border-t border-white/[0.07] px-7 py-6 sm:px-10 lg:px-14">
-          <DayRail events={events} now={now} onOpen={() => onNavigate?.('calendario')} />
-        </div>
-      )}
+      {/* Llega cuando responde Google Calendar: se despliega (la altura empuja lo de abajo sin saltos)
+          y el contenido aparece un instante después. */}
+      <AnimatePresence>
+        {calendarStatus === 'ready' && (
+          <motion.div
+            key="day-rail"
+            initial={reduceMotion ? false : { height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ height: { duration: 0.7, ease: SLOW }, opacity: { duration: 0.7, delay: 0.15, ease: 'easeOut' } }}
+            className="overflow-hidden"
+          >
+            <div className="border-t border-white/[0.07] px-7 py-6 sm:px-10 lg:px-14">
+              <DayRail events={events} now={now} onOpen={() => onNavigate?.('calendario')} />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <WeekStrip events={events} dueByDay={day.dueByDay} onOpen={() => onNavigate?.('calendario')} />
       <MeetingLoad events={events} onOpen={() => onNavigate?.('calendario')} />
     </div>

@@ -69,9 +69,9 @@ export default function DayRail({ events = [], now, onOpen, className = '' }) {
       <div className="relative" style={{ height: lanes === 2 ? 76 : 48 }}>
         <div className="absolute inset-0 rounded-2xl bg-white/[0.035]" />
         {bigGaps.map(([a, b]) => (
-          <div key={a} className="absolute inset-y-2 flex items-center justify-center overflow-hidden rounded-xl border border-dashed border-white/[0.09]" style={{ left: `${pct(a)}%`, width: `${pct(b) - pct(a)}%` }}>
+          <motion.div key={a} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.45, ease: SLOW }} className="absolute inset-y-2 flex items-center justify-center overflow-hidden rounded-xl border border-dashed border-white/[0.09]" style={{ left: `${pct(a)}%`, width: `${pct(b) - pct(a)}%` }}>
             {pct(b) - pct(a) > 11 && <span className="truncate px-2 text-[11px] text-[#6E6E73]">Libre · {hoursText(b - a)}</span>}
-          </div>
+          </motion.div>
         ))}
         {placed.map((e, i) => {
           const a = toMin(e.s)
@@ -104,10 +104,10 @@ export default function DayRail({ events = [], now, onOpen, className = '' }) {
           )
         })}
         {showNow && (
-          <div aria-hidden className="pointer-events-none absolute inset-y-0" style={{ left: `${pct(nowMin)}%` }}>
+          <motion.div aria-hidden initial={{ opacity: 0, scaleY: 0 }} animate={{ opacity: 1, scaleY: 1 }} transition={{ duration: 0.8, delay: 0.9, ease: SLOW }} className="pointer-events-none absolute inset-y-0" style={{ left: `${pct(nowMin)}%` }}>
             <span className="absolute -top-[3px] left-0 h-[7px] w-[7px] -translate-x-1/2 rounded-full bg-[#F4EEE2]" />
             <span className="absolute inset-y-0 left-0 w-px -translate-x-1/2 bg-[#F4EEE2]/70" />
-          </div>
+          </motion.div>
         )}
       </div>
       <div className="relative mt-1.5 h-4">
