@@ -68,8 +68,8 @@ export default function FinanceHero({
       </div>
 
       <div className="mt-6 flex divide-x divide-white/[0.08] border-t border-white/[0.08] pt-3">
-        {runwayMonths != null && <Stat label="Runway" value={`${runwayMonths?.toFixed(1)} meses`} sub="gasto actual" color={runwayColor} onClick={onOpenRunway} />}
-        {margenNetoPct != null && <Stat label="Margen neto" value={`${margenNetoPct?.toFixed(0)}%`} sub="este mes" color={margenColor} />}
+        <Stat label="Runway" value={runwayMonths == null ? '—' : `${runwayMonths.toFixed(1)} meses`} sub="gasto actual" color={runwayColor} onClick={onOpenRunway} />
+        <Stat label="Margen neto" value={margenNetoPct == null ? '—' : `${margenNetoPct.toFixed(0)}%`} sub="este mes" color={margenColor} />
         <Stat
           label="Por cobrar"
           value={currencyPEN.format(totalPorCobrar)}
