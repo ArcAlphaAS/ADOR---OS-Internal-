@@ -79,7 +79,7 @@ function ThemeSegment() {
   return (
     <div className="flex rounded-full bg-white/[0.08] p-[3px]">
       {[[false, I.moon, 'Oscuro'], [true, I.sun, 'Claro']].map(([v, icon, label]) => (
-        <button key={label} type="button" aria-label={label} onClick={() => set(v)} className="flex h-9 w-10 items-center justify-center rounded-full transition-colors duration-150" style={{ background: light === v ? '#F5F5F5' : 'transparent', color: light === v ? '#0A0A0A' : '#8E8E93' }}>
+        <button key={label} type="button" aria-label={label} onClick={() => set(v)} className="flex h-9 w-10 items-center justify-center rounded-full transition-colors duration-150" style={{ background: light === v ? 'rgba(255,255,255,0.14)' : 'transparent', color: light === v ? '#F5F5F5' : '#8E8E93' }}>
           {icon}
         </button>
       ))}

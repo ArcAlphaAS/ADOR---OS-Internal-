@@ -17,7 +17,7 @@ export default function VoiceQualityPicker({ compact = false }) {
             key={o.id}
             type="button"
             onClick={() => pick(o.id)}
-            className={`flex-1 rounded-lg px-2 py-1.5 text-[12.5px] font-medium transition-colors duration-150 ${q === o.id ? 'bg-[#F5F5F5] text-[#111]' : 'text-[#B5B5B5] hover:text-white'}`}
+            className={`flex-1 rounded-lg px-2 py-1.5 text-[12.5px] font-medium transition-colors duration-150 ${q === o.id ? 'bg-white/[0.14] text-[#F5F5F5]' : 'text-[#B5B5B5] hover:text-white'}`}
           >
             {o.label}
           </button>

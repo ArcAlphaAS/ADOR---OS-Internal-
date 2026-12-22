@@ -286,9 +286,9 @@ export default function TimelineView({ workstreams, tasksByWorkstream, onOpenTas
               type="button"
               onClick={() => setRange(id)}
               className="relative rounded-full px-3.5 py-1.5 text-[13px] font-medium transition-colors duration-150"
-              style={{ color: range === id ? '#0A0A0A' : '#A8A8AD' }}
+              style={{ color: range === id ? '#F5F5F5' : '#A8A8AD' }}
             >
-              {range === id && <motion.span layoutId="timeline-range" className="absolute inset-0 rounded-full bg-[#F5F5F5]" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
+              {range === id && <motion.span layoutId="timeline-range" className="absolute inset-0 rounded-full bg-white/[0.14]" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
               <span className="relative">{RANGES[id].label}</span>
             </button>
           ))}

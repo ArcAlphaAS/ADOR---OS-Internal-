@@ -480,13 +480,13 @@ export default function NewsModule({ user, focus, onFocusHandled }) {
             type="button"
             onClick={() => setTab(t.id)}
             className="relative rounded-full px-4 py-1.5 text-[12.5px] font-medium transition-colors duration-150"
-            style={{ color: tab === t.id ? '#0A0A0A' : '#888888' }}
+            style={{ color: tab === t.id ? '#F5F5F5' : '#A8A8AD' }}
           >
             {tab === t.id && (
               <motion.div
                 layoutId="news-tab-indicator"
                 className="absolute inset-0 rounded-full"
-                style={{ background: '#F5F5F5' }}
+                style={{ background: 'rgba(255,255,255,0.14)' }}
                 transition={{ type: 'spring', stiffness: 500, damping: 34 }}
               />
             )}

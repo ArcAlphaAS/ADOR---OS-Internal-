@@ -58,7 +58,7 @@ export default function MovimientosTable({ movements, onNavigate, scopeLabel, mo
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-0.5 rounded-full bg-white/[0.06] p-0.5">
             {TYPES.map((t) => (
-              <button key={t.id} type="button" onClick={() => setType(t.id)} className="rounded-full px-3 py-1 text-[12px] font-medium transition-colors" style={{ background: type === t.id ? '#F5F5F5' : 'transparent', color: type === t.id ? '#0A0A0A' : '#8A8A8A' }}>{t.label}</button>
+              <button key={t.id} type="button" onClick={() => setType(t.id)} className="rounded-full px-3 py-1 text-[12px] font-medium transition-colors" style={{ background: type === t.id ? 'rgba(255,255,255,0.14)' : 'transparent', color: type === t.id ? '#F5F5F5' : '#A8A8AD' }}>{t.label}</button>
             ))}
           </div>
           <div className="relative">

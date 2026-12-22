@@ -14,7 +14,7 @@ function Stat({ label, value, sub, color = '#F5F5F5', onClick }) {
     <Comp
       type={onClick ? 'button' : undefined}
       onClick={onClick}
-      className={`min-w-0 flex-1 rounded-2xl bg-white/[0.04] px-3.5 py-3.5 text-left ${onClick ? 'transition-colors duration-150 hover:bg-white/[0.08]' : ''}`}
+      className={`min-w-0 flex-1 px-3.5 py-3 text-left ${onClick ? 'rounded-xl transition-colors duration-150 hover:bg-white/[0.06]' : ''}`}
     >
       <span className="block text-[11px] text-[#8A8A8A]">{label}</span>
       <span className="mt-1 block truncate text-[16px] font-semibold tabular-nums tracking-tight" style={{ color }}>
@@ -46,7 +46,7 @@ export default function FinanceHero({
   const cobrarColor = porCobrarClientCount === 0 ? GREEN : porCobrarClientCount >= 3 ? RED : AMBER
 
   return (
-    <div className={`ador-glass ador-grain ${CARD_RADIUS} ${CARD_PAD}`}>
+    <div className={`ador-glass ador-grain ador-hero ${CARD_RADIUS} ${CARD_PAD}`}>
       <CardHeader label="Caja disponible" dot={estado ? STATE_COLOR[estado] : MUTED} action={estado ? <span style={{ color: STATE_COLOR[estado] }}>{estado}</span> : null} />
 
       {cashBalance ? (
@@ -67,9 +67,9 @@ export default function FinanceHero({
         </button>
       </div>
 
-      <div className="mt-6 grid grid-cols-3 gap-2.5">
-        <Stat label="Runway" value={runwayMonths == null ? '—' : `${runwayMonths.toFixed(1)} meses`} sub="gasto actual" color={runwayColor} onClick={onOpenRunway} />
-        <Stat label="Margen neto" value={margenNetoPct == null ? '—' : `${margenNetoPct.toFixed(0)}%`} sub="este mes" color={margenColor} />
+      <div className="mt-6 flex divide-x divide-white/[0.08] border-t border-white/[0.08] pt-3">
+        {runwayMonths != null && <Stat label="Runway" value={`${runwayMonths?.toFixed(1)} meses`} sub="gasto actual" color={runwayColor} onClick={onOpenRunway} />}
+        {margenNetoPct != null && <Stat label="Margen neto" value={`${margenNetoPct?.toFixed(0)}%`} sub="este mes" color={margenColor} />}
         <Stat
           label="Por cobrar"
           value={currencyPEN.format(totalPorCobrar)}

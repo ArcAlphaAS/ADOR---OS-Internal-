@@ -221,7 +221,7 @@ export default function AddPersonModal({ person, users = [], people = [], actorN
           {!isEdit && step === 1 && (
             <div className="mt-4 flex w-fit items-center gap-1 rounded-full bg-white/[0.06] p-1">
               {[['one', 'Una persona'], ['many', 'Varias a la vez']].map(([id, label]) => (
-                <button key={id} type="button" onClick={() => { setMode(id); setError('') }} className="rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors" style={{ background: mode === id ? '#F5F5F5' : 'transparent', color: mode === id ? '#0A0A0A' : '#888888' }}>{label}</button>
+                <button key={id} type="button" onClick={() => { setMode(id); setError('') }} className="rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors" style={{ background: mode === id ? 'rgba(255,255,255,0.14)' : 'transparent', color: mode === id ? '#F5F5F5' : '#A8A8AD' }}>{label}</button>
               ))}
             </div>
           )}

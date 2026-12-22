@@ -1035,6 +1035,15 @@ Measured first, not guessed (preview, empty data, `getBoundingClientRect`/rAF fr
 - **`components/common/HoldButton.jsx`** (de React Bits, en español y con los colores de ADOR OS: fondo `#2C2C2E`, llenado rojo `#D9433F`): «mantén presionado para confirmar», con mouse, dedo y teclado. Ya es el botón final de `ConfirmDeleteModal`, `DeleteClientModal` (tras escribir el nombre) y de `ConfirmDialog` cuando `danger`. Úsalo en cualquier acción destructiva nueva; para una acción segura, botón normal. Los «pulsa otra vez para confirmar» sueltos (Workspace, chat, Administración, Comunidad) siguen como estaban.
 - **Libertad, no vigilancia (2026-12-11):** ADOR OS ya no publica presencia pasiva (sin «En línea/Ausente/Activo hace»), ni «viendo esta tarea»; la confirmación de lectura ✓✓ es opcional y recíproca (`users/{uid}.readReceipts`); los estados (Concentrado, No molestar, Fuera de oficina, horario de No molestar) los pone cada persona (`StatusPanel`, `presence/{uid}.mode/dnd/schedule`). Ritmo del equipo (`settings/team`: horario núcleo y almuerzo) solo orienta al agendar. **No añadir métricas por persona** (horas conectado, tiempos de respuesta, actividad); las métricas son de equipo y de proceso (tareas atascadas, objetivos).
 
+### 75. Pase visual de jerarquía (2026-12-21)
+Pedido del usuario; **reemplaza** lo anterior donde choque.
+- **Pestaña o filtro elegido = gris claro** (`rgba(255,255,255,0.14)` + texto `#F5F5F5`). El blanco sólido queda para la acción principal (y el círculo de "hoy" en calendarios). Reemplaza la regla de §55.
+- **Workspace:** un solo título ("Workspace"), una fila de vistas (con "Por tiempo / Por proyecto" a la derecha en Mis tareas), filtro de tiempo en el menú "Mostrar:" (en teléfono siguen los chips). Sin frase del día, sin subtítulo por vista, y "Enfoque actual" solo sale si hay una tarea.
+- **Jerarquía:** dentro de `.ador-flat` solo `.ador-hero` lleva caja; lo demás va separado por línea fina (Finanzas y las secciones de Mis tareas).
+- **Vacíos:** Finanzas sin ningún dato muestra una sola invitación ("Ver el tablero completo" abre el resto); Objetivos sin objetivos oculta el resumen en ceros.
+- **Texto:** un solo gris secundario (`#9C9CA1`) y en escritorio 11 px → 12, 12 → 12.5 (CSS al final de `index.css`).
+- **Barra lateral:** icono + etiqueta corta (Calendario, Wiki, Chat, News, Personas, ADOR IA); ya no hay tooltips.
+
 ## Next recommended steps (in priority order, as discussed with the user)
 
 Keep this list in sync with "Next steps" in `PROJECT_STATE.md`.

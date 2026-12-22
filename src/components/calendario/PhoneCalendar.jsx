@@ -118,8 +118,8 @@ export default function PhoneCalendar({ uid, anchor, setAnchor, events, tasks, a
 
       <div className="mx-auto flex rounded-full bg-[#1C1C1E] p-1">
         {[['dia', 'Día'], ['semana', 'Semana']].map(([id, l]) => (
-          <button key={id} type="button" onClick={() => setMode(id)} className="relative rounded-full px-6 py-1.5 text-[13.5px] font-medium transition-colors" style={{ color: mode === id ? '#0A0A0A' : '#A8A8AD' }}>
-            {mode === id && <motion.span layoutId="phone-cal-mode" className="absolute inset-0 rounded-full bg-[#F5F5F5]" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
+          <button key={id} type="button" onClick={() => setMode(id)} className="relative rounded-full px-6 py-1.5 text-[13.5px] font-medium transition-colors" style={{ color: mode === id ? '#F5F5F5' : '#A8A8AD' }}>
+            {mode === id && <motion.span layoutId="phone-cal-mode" className="absolute inset-0 rounded-full bg-white/[0.14]" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
             <span className="relative">{l}</span>
           </button>
         ))}

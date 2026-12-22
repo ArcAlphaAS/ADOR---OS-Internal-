@@ -377,12 +377,12 @@ export default function ClientDetailPanel({ client, users, actorName, uid, origi
               type="button"
               onClick={() => setActiveTab(tab.id)}
               className="relative rounded-full px-3.5 py-1.5 text-[12px] font-medium transition-colors duration-150"
-              style={{ color: activeTab === tab.id ? '#000000' : '#888888' }}
+              style={{ color: activeTab === tab.id ? '#F5F5F5' : '#888888' }}
             >
               {activeTab === tab.id && (
                 <motion.span
                   layoutId="ficha-active-tab"
-                  className="absolute inset-0 rounded-full bg-[#F5F5F5]"
+                  className="absolute inset-0 rounded-full bg-white/[0.14]"
                   transition={{ duration: 0.2, ease: 'easeOut' }}
                 />
               )}

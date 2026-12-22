@@ -521,13 +521,13 @@ export default function CalendarioModule({ user }) {
                   title={`${v.label} (${{ dia: 'D', semana: 'S', mes: 'M', agenda: 'A' }[v.id]})`}
                   onClick={() => setView(v.id)}
                   className="relative rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors duration-150"
-                  style={{ color: view === v.id ? '#0A0A0A' : '#888888' }}
+                  style={{ color: view === v.id ? '#F5F5F5' : '#A8A8AD' }}
                 >
                   {view === v.id && (
                     <motion.div
                       layoutId="calendario-view-indicator"
                       className="absolute inset-0 rounded-full"
-                      style={{ background: '#F5F5F5' }}
+                      style={{ background: 'rgba(255,255,255,0.14)' }}
                       transition={{ type: 'spring', stiffness: 500, damping: 34 }}
                     />
                   )}

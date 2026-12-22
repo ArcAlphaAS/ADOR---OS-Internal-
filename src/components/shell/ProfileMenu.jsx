@@ -34,7 +34,7 @@ function ThemeRow() {
     setLight(next)
   }
   const Btn = ({ value, children, label }) => (
-    <button type="button" aria-label={label} onClick={() => set(value)} className="flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150" style={{ background: light === value ? '#F5F5F5' : 'transparent', color: light === value ? '#0A0A0A' : '#8A8A8A' }}>
+    <button type="button" aria-label={label} onClick={() => set(value)} className="flex h-8 w-8 items-center justify-center rounded-full transition-colors duration-150" style={{ background: light === value ? 'rgba(255,255,255,0.14)' : 'transparent', color: light === value ? '#F5F5F5' : '#A8A8AD' }}>
       {children}
     </button>
   )

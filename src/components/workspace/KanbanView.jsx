@@ -312,7 +312,7 @@ export default function KanbanView({ tasks, workstreamById, userById, onOpenTask
         <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none]">
           <div className="flex gap-2">
             {byStatus.map(({ status, items }) => (
-              <button key={status.id} type="button" onClick={() => setPhoneStatus(status.id)} className="flex flex-shrink-0 items-center gap-2 rounded-full px-4 py-2 text-[13.5px] font-medium" style={{ background: current.status.id === status.id ? '#F5F5F5' : '#1C1C1E', color: current.status.id === status.id ? '#0A0A0A' : '#9A9A9A' }}>
+              <button key={status.id} type="button" onClick={() => setPhoneStatus(status.id)} className="flex flex-shrink-0 items-center gap-2 rounded-full px-4 py-2 text-[13.5px] font-medium" style={{ background: current.status.id === status.id ? 'rgba(255,255,255,0.14)' : '#1C1C1E', color: current.status.id === status.id ? '#F5F5F5' : '#9A9A9A' }}>
                 <span className="h-2 w-2 rounded-full" style={{ background: status.color }} />
                 {status.label} {items.length}
               </button>

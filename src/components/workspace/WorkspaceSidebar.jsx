@@ -40,15 +40,15 @@ function SmartTile({ label, count, active, Icon, onClick }) {
       onClick={onClick}
       aria-pressed={active}
       className="flex flex-col gap-3 rounded-[16px] p-3 text-left transition-colors duration-150"
-      style={{ background: active ? '#F5F5F5' : 'rgba(255,255,255,0.06)', color: active ? '#0A0A0A' : '#F5F5F5' }}
+      style={{ background: active ? 'rgba(255,255,255,0.14)' : 'rgba(255,255,255,0.05)', color: '#F5F5F5' }}
     >
       <span className="flex items-start justify-between">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full" style={{ background: active ? '#0A0A0A' : 'rgba(255,255,255,0.14)', color: active ? '#F5F5F5' : '#F5F5F5' }}>
+        <span className="flex h-7 w-7 items-center justify-center rounded-full" style={{ background: 'rgba(255,255,255,0.14)', color: '#F5F5F5' }}>
           <Icon size={13} />
         </span>
         <span className="text-[22px] font-semibold leading-none tabular-nums">{count ?? 0}</span>
       </span>
-      <span className="text-[13.5px] font-medium" style={{ color: active ? '#0A0A0A' : '#B8B8BD' }}>{label}</span>
+      <span className="text-[13.5px] font-medium" style={{ color: active ? '#F5F5F5' : '#B8B8BD' }}>{label}</span>
     </button>
   )
 }

@@ -258,7 +258,7 @@ export default function ObjetivosModule({ user, onNavigate }) {
                 type="button"
                 onClick={() => setViewQuarter(q)}
                 className="flex-1 rounded-xl px-3 py-2 text-[13px] font-medium transition-colors lg:flex-none lg:px-4"
-                style={{ background: q === viewQuarter ? '#F5F5F5' : 'transparent', color: q === viewQuarter ? '#0A0A0A' : '#8A8A8A' }}
+                style={{ background: q === viewQuarter ? 'rgba(255,255,255,0.14)' : 'transparent', color: q === viewQuarter ? '#F5F5F5' : '#A8A8AD' }}
               >
                 {quarterLabel(q)}
               </button>
@@ -282,7 +282,7 @@ export default function ObjetivosModule({ user, onNavigate }) {
       </div>
 
       {!loaded && <PageSkeleton />}
-      {loaded && <QuarterSummary avg={avg} elapsed={elapsed} daysLeft={daysLeft} isCurrent={isCurrentQuarter} closed={!isCurrentQuarter && viewQuarter < currentQuarterKey()} count={objetivos.length} stats={stats} />}
+      {loaded && objetivos.length > 0 && <QuarterSummary avg={avg} elapsed={elapsed} daysLeft={daysLeft} isCurrent={isCurrentQuarter} closed={!isCurrentQuarter && viewQuarter < currentQuarterKey()} count={objetivos.length} stats={stats} />}
 
       {!loaded ? null : objetivos.length === 0 ? (
         <EmptyBoardCTA quarterKey={quarterKey} onCreate={() => openModal()} onPreset={openModal} />
@@ -292,8 +292,8 @@ export default function ObjetivosModule({ user, onNavigate }) {
             <div className="-mx-4 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0" style={{ scrollbarWidth: 'none' }}>
               <div className="inline-flex gap-0.5 rounded-full bg-white/[0.07] p-1">
                 {[['all', `Todos · ${objetivos.length}`], ...(atRisk ? [['riesgo', `En riesgo · ${atRisk}`]] : []), ...focos.map((f) => [f, f])].map(([id, label]) => (
-                  <button key={id} type="button" onClick={() => setFilter(id)} className="relative flex-shrink-0 rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors" style={{ color: filter === id ? '#0A0A0A' : '#A8A8AD' }}>
-                    {filter === id && <motion.span layoutId="objetivos-filter" className="absolute inset-0 rounded-full bg-[#F5F5F5]" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
+                  <button key={id} type="button" onClick={() => setFilter(id)} className="relative flex-shrink-0 rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors" style={{ color: filter === id ? '#F5F5F5' : '#A8A8AD' }}>
+                    {filter === id && <motion.span layoutId="objetivos-filter" className="absolute inset-0 rounded-full bg-white/[0.14]" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
                     <span className="relative">{label}</span>
                   </button>
                 ))}
@@ -324,6 +324,7 @@ export default function ObjetivosModule({ user, onNavigate }) {
         </div>
       )}
 
+      {(objetivos.length > 0 || activeExperiments > 0 || quarterDecisions > 0) && (
       <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-2 xl:grid-cols-3">
         <IniciativasCard tasks={openLinkedTasks} onNavigate={onNavigate} />
         <MetricasCard liveValues={liveValueByMetric} objetivos={objetivos} isCurrentQuarter={isCurrentQuarter} />
@@ -332,6 +333,7 @@ export default function ObjetivosModule({ user, onNavigate }) {
           <DecisionesCard actorName={actorName} />
         </div>
       </div>
+      )}
 
       <AnimatePresence>
         {showNew && (

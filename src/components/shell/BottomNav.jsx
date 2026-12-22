@@ -55,13 +55,13 @@ function Tab({ label, Icon, active, badge, spin, onClick }) {
         whileTap={{ scale: 0.8 }}
         transition={{ type: 'spring', stiffness: 600, damping: 22 }}
         className="relative flex h-12 w-12 items-center justify-center rounded-full"
-        style={{ color: active ? '#0A0A0A' : '#8E8E93', transition: 'color 200ms ease-out' }}
+        style={{ color: active ? '#F5F5F5' : '#8E8E93', transition: 'color 200ms ease-out' }}
       >
         {/* One white circle that slides between tabs (shared layoutId) instead of each tab fading its own. */}
         {active && (
           <motion.span
             layoutId="bottomnav-active-circle"
-            className="absolute inset-0 rounded-full bg-[#F5F5F5]"
+            className="absolute inset-0 rounded-full bg-white/[0.14]"
             transition={{ type: 'spring', stiffness: 520, damping: 38 }}
           />
         )}

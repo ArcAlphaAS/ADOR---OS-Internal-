@@ -45,13 +45,6 @@ const VIEWS = [
   { id: 'calendario', label: 'Calendario', Icon: GridIcon },
 ]
 
-const HEADER_COPY = {
-  hoy: {
-    title: () => 'Hoy',
-    subtitle: () => 'Lo vencido, lo que vence hoy, y lo que anotes — tu único punto de partida del día.',
-  },
-}
-
 export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onNavigate }) {
   const { workstreams, tasksByWorkstream, tasks, users, userById, loaded } = useWorkspaceData()
   const [notes, setNotes] = useState([])
@@ -198,19 +191,6 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
     if (user?.uid && user.uid !== 'preview') saveUserProfile(user.uid, { workspaceSavedViews: next })
   }
   const showToolbar = view !== 'hoy' && !(view === 'lista' && onlyMine)
-  const headerCopy = HEADER_COPY[view]
-  // Page titles for the Lista/Kanban/Timeline scopes — deliberately not
-  // "Workspace" here (direct feedback: "Workspace" is the whole section's
-  // name, using it again as a page title inside itself said nothing about
-  // whether you're looking at your own work or the team's). "Personal" and
-  // "Grupo" stay as the short sidebar labels; the page title spells out the
-  // same distinction more fully.
-  const title = headerCopy ? headerCopy.title() : onlyMine ? 'Proyectos Individuales' : 'Proyectos Colaborativos'
-  const subtitle = headerCopy
-    ? headerCopy.subtitle()
-    : onlyMine
-      ? 'Todo lo asignado a ti, cruzando Intervenciones y Proyectos Internos.'
-      : 'Intervenciones y Proyectos Internos — todo lo que ADOR ejecuta con el equipo.'
 
   return (
     <TaskIndexContext.Provider value={tasksIndex}>
@@ -254,7 +234,7 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
                     type="button"
                     onClick={() => changeView(v.id)}
                     className="flex flex-shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-[13.5px] font-medium"
-                    style={{ background: view === v.id ? '#F5F5F5' : '#1C1C1E', color: view === v.id ? '#0A0A0A' : '#9A9A9A' }}
+                    style={{ background: view === v.id ? 'rgba(255,255,255,0.14)' : '#1C1C1E', color: view === v.id ? '#F5F5F5' : '#9A9A9A' }}
                   >
                     {v.id === 'timeline' ? 'Agenda' : v.label}
                     {v.id === 'hoy' && myUrgentCount > 0 && view !== 'hoy' && <span className="flex h-4 min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-semibold" style={{ background: '#EF5350', color: '#F5F5F5' }}>{myUrgentCount}</span>}
@@ -290,6 +270,7 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
               between segments rather than just recoloring each one —
               Motion's layoutId does exactly that: the same element "moves"
               from the old active button to the new one with a spring. */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="ador-glass flex w-fit items-center gap-1 rounded-full p-1">
             {VIEWS.map((v) => (
               <button
@@ -297,13 +278,13 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
                 type="button"
                 onClick={() => changeView(v.id)}
                 className="relative flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors duration-150"
-                style={{ color: view === v.id ? '#0A0A0A' : '#888888' }}
+                style={{ color: view === v.id ? '#F5F5F5' : '#A8A8AD' }}
               >
                 {view === v.id && (
                   <motion.div
                     layoutId="workspace-view-indicator"
                     className="absolute inset-0 rounded-full"
-                    style={{ background: '#F5F5F5' }}
+                    style={{ background: 'rgba(255,255,255,0.14)' }}
                     transition={{ type: 'spring', stiffness: 500, damping: 34 }}
                   />
                 )}
@@ -321,6 +302,17 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
                 </span>
               </button>
             ))}
+          </div>
+          {view === 'hoy' && (
+            <div className="inline-flex gap-0.5 rounded-full bg-white/[0.07] p-1" role="tablist" aria-label="Cómo ver tus tareas">
+                    {[['tiempo', 'Por tiempo'], ['proyecto', 'Por proyecto']].map(([id, label]) => (
+                      <button key={id} type="button" role="tab" aria-selected={mineMode === id} onClick={() => changeMineMode(id)} className="relative rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors" style={{ color: mineMode === id ? '#F5F5F5' : '#A8A8AD' }}>
+                        {mineMode === id && <motion.span layoutId="mine-mode" className="absolute inset-0 rounded-full bg-white/[0.14]" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
+                        <span className="relative">{label}</span>
+                      </button>
+                    ))}
+                  </div>
+          )}
           </div>
           {/* Phones: the side filter column is hidden, so the same choice
               (Personal / Grupo / one workstream) is a compact select here. */}
@@ -343,12 +335,6 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
                 </option>
               ))}
             </Select>
-          )}
-          {view !== 'hoy' && (
-            <div>
-              <h2 className="ador-subtitle">{title}</h2>
-              <p className="mt-0.5 text-[13px] text-[#888888]">{subtitle}</p>
-            </div>
           )}
         </div>
         )}
@@ -382,18 +368,6 @@ export default function WorkspaceModule({ user, focusTaskId, onFocusHandled, onN
         <AnimatePresence initial={false}>
           {phone && !loaded && view !== 'kanban' ? null : view === 'hoy' ? (
             <motion.div key="hoy" initial={{ opacity: 0, x: dirRef.current * 22 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, transition: { duration: 0 } }} transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}>
-              {!phone && (
-                <div className="mb-5 flex justify-end">
-                  <div className="inline-flex gap-0.5 rounded-full bg-white/[0.07] p-1" role="tablist" aria-label="Cómo ver tus tareas">
-                    {[['tiempo', 'Por tiempo'], ['proyecto', 'Por proyecto']].map(([id, label]) => (
-                      <button key={id} type="button" role="tab" aria-selected={mineMode === id} onClick={() => changeMineMode(id)} className="relative rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors" style={{ color: mineMode === id ? '#0A0A0A' : '#A8A8AD' }}>
-                        {mineMode === id && <motion.span layoutId="mine-mode" className="absolute inset-0 rounded-full bg-[#F5F5F5]" transition={{ type: 'spring', stiffness: 500, damping: 36 }} />}
-                        <span className="relative">{label}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
               {mineMode === 'proyecto' && !phone ? (
                 <PersonalOverview
                   user={user}

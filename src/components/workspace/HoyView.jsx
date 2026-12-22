@@ -15,7 +15,6 @@ import {
   STATUSES,
   statusMeta,
   pickFocusTask,
-  dailyQuote,
   PROJECT_TASK_ROW_GRID,
   workstreamId as buildWorkstreamId, isDoneFor, focusReason, waitingOnMe } from '../../lib/workspace'
 import { parseAction } from '../../lib/adorIAActions'
@@ -24,6 +23,7 @@ import { CATEGORIES, suggestCategory } from '../../lib/notes'
 import { registerUndo } from '../../lib/undo'
 import { restoreDocById, createNote, updateNote, deleteNote, createTask, applyTaskUpdate, toggleTaskComplete, findOrCreateGeneralProyecto, subscribeObjetivos } from '../../lib/firestore'
 import AvatarStack from './AvatarStack'
+import CellPopover from './CellPopover'
 import { CloseIcon, CheckCircleIcon, CalendarIcon, ListViewIcon, ChevronDownIcon, FlagIcon, PlayIcon, BellIcon } from '../icons'
 import { useToast } from '../../hooks/useToast'
 import { PillCell, DueDateCell, TimelineCell, AssigneeCell, WorkstreamCell } from './TaskCells'
@@ -217,56 +217,26 @@ function QuickCapture({ user, actorName, inputRef, users = [], workstreams = [] 
   )
 }
 
-// The header block — title, full date, a daily rotating quote (same
-// stable-per-day seed pattern as Home's GreetingBlock), and a live stats
-// line summarizing the whole day (open + completed, with a color-coded
-// status word instead of a bare count).
-function HoyHeader({ total, completedCount, overdueCount }) {
+// One status line under the module title: date and how the day stands.
+// The section already has its title ("Workspace") and the tab names the view.
+function HoyHeader({ total, completedCount, overdueCount, children }) {
   const rawDate = new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })
-  const dateLabel = rawDate.charAt(0).toUpperCase() + rawDate.slice(1) // solo la primera letra, no "12 De Noviembre"
-  const statusLabel = overdueCount > 0 ? `${overdueCount} atrasada${overdueCount === 1 ? '' : 's'}` : 'Todo al día'
-  const statusColor = overdueCount > 0 ? '#EF5350' : '#4CAF50'
-
+  const dateLabel = rawDate.charAt(0).toUpperCase() + rawDate.slice(1)
+  const open = Math.max(0, total - completedCount)
   return (
-    <div className="flex items-start justify-between gap-6">
-      <div>
-        <h2 className="ador-subtitle">Mis tareas</h2>
-        <p className="mt-0.5 text-[14px] text-[#8E8E93]">{dateLabel}</p>
-        <p className="mt-2 text-[13px] text-[#8E8E93]">
-          {Math.max(0, total - completedCount)} abierta{total - completedCount === 1 ? '' : 's'} · {completedCount} completada{completedCount === 1 ? '' : 's'} ·{' '}
-          <span style={{ color: statusColor }}>{statusLabel}.</span>
-        </p>
-      </div>
-      <p className="hidden max-w-[220px] text-right text-[13px] italic leading-relaxed text-[#8A8A8A] md:block">
-        "{dailyQuote()}"
-        <span className="mt-1 block text-[11px] not-italic text-[#8A8A8A]">— ADOR OS</span>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <p className="text-[14px] text-[#9A9A9E]">
+        {dateLabel} · {open} abierta{open === 1 ? '' : 's'}
+        {overdueCount > 0 && <span className="text-[#EF5350]"> · {overdueCount} atrasada{overdueCount === 1 ? '' : 's'}</span>}
       </p>
+      {children}
     </div>
   )
 }
 
-// "Enfoque actual" — a highlighted card for the single most urgent open
-// task (see pickFocusTask in lib/workspace.js), not a timer/pomodoro
-// feature (deliberately scoped out, see file header). "Iniciar enfoque"
-// just opens that task's detail panel — the point is reducing "what should
-// I look at first" to zero clicks, not tracking time spent. Always renders,
-// even with nothing urgent — same "a landing screen should never just
-// disappear" rule NorthStarHero.jsx already established (CLAUDE.md §14):
-// a calm positive state here beats the card silently vanishing.
+// The single most urgent open task (pickFocusTask). Shown only when there is one.
 function FocusCard({ task, workstream, onStartFocus, reason }) {
-  if (!task) {
-    return (
-      <div className="ador-glass ador-grain flex items-center gap-3 rounded-2xl px-5 py-4">
-        <span className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-[#4CAF50]/15 text-[#4CAF50]">
-          <CheckCircleIcon size={16} />
-        </span>
-        <div className="min-w-0">
-          <p className="text-[12.5px] text-[#8E8E93]">Enfoque actual</p>
-          <p className="text-[13px] text-[#F5F5F5]">Nada urgente en este momento — buen momento para avanzar algo de Mis Pendientes.</p>
-        </div>
-      </div>
-    )
-  }
+  if (!task) return null
   const meta = task.priority ? priorityMeta(task.priority) : null
 
   return (
@@ -437,8 +407,8 @@ function HechoCard({ tasks, userId, userById, workstreamById, onOpenTask }) {
   }
 
   return (
-    <div className="ador-glass ador-grain overflow-hidden rounded-2xl">
-      <div className="flex items-center justify-between gap-2 px-5 py-3.5">
+    <div className="overflow-hidden border-t border-white/[0.08]">
+      <div className="flex items-center justify-between gap-2 px-1 py-3.5">
         <button type="button" onClick={() => setOpen((v) => !v)} className="flex items-center gap-2.5 text-left">
           <ChevronDownIcon size={13} className="text-[#8A8A8A] transition-transform duration-150" style={{ transform: open ? 'rotate(0deg)' : 'rotate(-90deg)' }} />
           <SectionIcon color="#4CAF50" />
@@ -452,7 +422,7 @@ function HechoCard({ tasks, userId, userById, workstreamById, onOpenTask }) {
               type="button"
               onClick={() => setRange(r.id)}
               className="rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors"
-              style={{ background: range === r.id ? '#F5F5F5' : 'transparent', color: range === r.id ? '#0A0A0A' : '#8A8A8A' }}
+              style={{ background: range === r.id ? 'rgba(255,255,255,0.14)' : 'transparent', color: range === r.id ? '#F5F5F5' : '#A8A8AD' }}
             >
               {r.label}
             </button>
@@ -461,7 +431,7 @@ function HechoCard({ tasks, userId, userById, workstreamById, onOpenTask }) {
       </div>
       {open && (
         <SmoothHeight swapKey={range}>
-        <div className="px-5 pb-4">
+        <div className="px-1 pb-4">
           {done.length === 0 ? (
             <p className="py-2 text-[13px] text-[#8A8A8A]">{range === 'hoy' ? 'Todavía no completaste nada hoy.' : 'Nada completado en este periodo.'}</p>
           ) : (
@@ -535,8 +505,8 @@ function Section({ title, color, Icon, tasks, onOpenTask, actorName, actorUserId
     )
   }
   return (
-    <div className="ador-glass ador-grain overflow-hidden rounded-2xl">
-      <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between gap-2 px-5 py-3.5 text-left">
+    <div className="overflow-hidden border-t border-white/[0.08]">
+      <button type="button" onClick={() => setOpen((v) => !v)} className="flex w-full items-center justify-between gap-2 px-1 py-3.5 text-left">
         <div className="flex items-center gap-2.5">
           <ChevronDownIcon size={13} className="text-[#8A8A8A] transition-transform duration-150" style={{ transform: open ? 'rotate(0deg)' : 'rotate(-90deg)' }} />
           <SectionIcon color={color} />
@@ -548,7 +518,7 @@ function Section({ title, color, Icon, tasks, onOpenTask, actorName, actorUserId
         {headerAction && <div onClick={(e) => e.stopPropagation()}>{headerAction}</div>}
       </button>
       {open && (
-        <div className="overflow-x-auto px-3 pb-3">
+        <div className="overflow-x-auto pb-3">
           <div className="md:min-w-[1000px]">
             {tasks.length > 0 && (
               <div className="hidden gap-3 border-b border-white/[0.06] px-2 pb-1.5 pt-1 md:grid" style={{ gridTemplateColumns: PROJECT_TASK_ROW_GRID }}>
@@ -701,17 +671,40 @@ function NadaUrgente({ upcoming = 0, onSeeUpcoming }) {
 // Filtros de Mis tareas con su cuenta: así se sabe, de un vistazo, cuánto hay en cada tiempo
 // aunque no sea para hoy. Un indicador que se desliza, como el resto de selectores de la app.
 function TimeFilter({ value, onChange, counts }) {
+  const phone = usePhone()
+  const [anchor, setAnchor] = useState(null)
   const items = [
     ['todo', 'Todo'],
     ['hoy', 'Hoy'],
     ['proximas', 'Próximas'],
     ['sin', 'Sin fecha'],
   ]
+  if (!phone) {
+    const current = items.find(([id]) => id === value)?.[1]
+    return (
+      <div>
+        <button type="button" aria-haspopup="menu" aria-expanded={!!anchor} onClick={(e) => setAnchor(e.currentTarget.getBoundingClientRect())} className="flex items-center gap-1.5 rounded-full bg-white/[0.06] px-3.5 py-1.5 text-[13px] text-[#D5D5D5] hover:bg-white/[0.1]">
+          Mostrar: {current}
+          <ChevronDownIcon size={12} />
+        </button>
+        {anchor && (
+          <CellPopover anchorRect={anchor} onClose={() => setAnchor(null)} width={180}>
+            {items.map(([id, label]) => (
+              <button key={id} type="button" role="menuitemradio" aria-checked={value === id} onClick={() => { onChange(id); setAnchor(null) }} className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-[13px] hover:bg-white/[0.08] ${value === id ? 'bg-white/[0.1] text-[#F5F5F5]' : 'text-[#D5D5D5]'}`}>
+                {label}
+                <span className="tabular-nums text-[#9A9A9E]">{counts[id] || ''}</span>
+              </button>
+            ))}
+          </CellPopover>
+        )}
+      </div>
+    )
+  }
   return (
     <div className="ador-glass flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {items.map(([id, label]) => (
-        <button key={id} type="button" onClick={() => onChange(id)} className="relative flex-shrink-0 rounded-full px-4 py-1.5 text-[12.5px] font-medium transition-colors duration-150" style={{ color: value === id ? '#0A0A0A' : '#888888' }}>
-          {value === id && <motion.div layoutId="hoy-time-filter" className="absolute inset-0 rounded-full" style={{ background: '#F5F5F5' }} transition={{ type: 'spring', stiffness: 500, damping: 34 }} />}
+        <button key={id} type="button" onClick={() => onChange(id)} className="relative flex-shrink-0 rounded-full px-4 py-1.5 text-[12.5px] font-medium transition-colors duration-150" style={{ color: value === id ? '#F5F5F5' : '#A8A8AD' }}>
+          {value === id && <motion.div layoutId="hoy-time-filter" className="absolute inset-0 rounded-full" style={{ background: 'rgba(255,255,255,0.14)' }} transition={{ type: 'spring', stiffness: 500, damping: 34 }} />}
           <span className="relative flex items-center gap-1.5">
             {label}
             {counts[id] > 0 && <span className="text-[11px] opacity-60">{counts[id]}</span>}
@@ -724,6 +717,7 @@ function TimeFilter({ value, onChange, counts }) {
 
 export default function HoyView({ user, tasks, userId, userById, users, workstreams = [], workstreamById, onOpenTask, actorUserId, actorName, notes = [], onNavigate }) {
   const showToast = useToast()
+  const phone = usePhone()
   const [addingPendiente, setAddingPendiente] = useState(false)
   const [focusModeTask, setFocusModeTask] = useState(null)
   const [manualFocusId, setManualFocusId] = useState(null)
@@ -817,7 +811,9 @@ export default function HoyView({ user, tasks, userId, userById, users, workstre
   return (
     <div className="grid grid-cols-1 gap-6 2xl:grid-cols-[1fr_300px]">
       <div className="flex min-w-0 flex-col gap-5">
-        <HoyHeader total={mine.length + completedToday.length} completedCount={completedToday.length} overdueCount={vencidas.length} />
+        <HoyHeader total={mine.length + completedToday.length} completedCount={completedToday.length} overdueCount={vencidas.length}>
+          {!phone && <TimeFilter value={filter} onChange={setFilter} counts={counts} />}
+        </HoyHeader>
 
         <QuickCapture user={user} actorName={actorName} inputRef={noteInputRef} users={users} workstreams={workstreams} />
 
@@ -881,7 +877,7 @@ export default function HoyView({ user, tasks, userId, userById, users, workstre
           )}
         </AnimatePresence>
 
-        <TimeFilter value={filter} onChange={setFilter} counts={counts} />
+        {phone && <TimeFilter value={filter} onChange={setFilter} counts={counts} />}
 
         <SmoothHeight swapKey={filter}>
           <div className="flex flex-col gap-5">
@@ -1009,7 +1005,7 @@ export default function HoyView({ user, tasks, userId, userById, users, workstre
         <HechoCard tasks={tasks} userId={userId} userById={userById} workstreamById={workstreamById} onOpenTask={onOpenTask} />
       </div>
 
-      <div className="hidden gap-4 md:grid md:grid-cols-2 2xl:flex 2xl:flex-col">
+      <div className="ador-flat hidden gap-4 md:grid md:grid-cols-2 2xl:flex 2xl:flex-col">
         <MiniCalendar />
         <ProgressDonut completed={completedToday.length} total={mine.length + completedToday.length} />
         <ObjetivoSemanaCard userId={userId} tasks={tasks} />

@@ -121,7 +121,7 @@ export default function StatusPanel({ uid, presence, onDone, big = false }) {
             </div>
             <div className="flex flex-wrap gap-1.5">
               {Object.entries(DAYS_LABEL).map(([id, label]) => (
-                <button key={id} type="button" onClick={() => saveSched({ days: id })} className="rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors" style={{ background: (sched.days || 'all') === id ? '#F5F5F5' : 'rgba(255,255,255,0.08)', color: (sched.days || 'all') === id ? '#0A0A0A' : '#E8E8E8' }}>{label}</button>
+                <button key={id} type="button" onClick={() => saveSched({ days: id })} className="rounded-full px-3 py-1.5 text-[12px] font-medium transition-colors" style={{ background: (sched.days || 'all') === id ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.06)', color: (sched.days || 'all') === id ? '#F5F5F5' : '#A8A8AD' }}>{label}</button>
               ))}
             </div>
           </div>

@@ -42,6 +42,9 @@ export default function FinanzasModule({ user, onNavigate }) {
   const [period, setPeriod] = useState('mes')
   const [selectedMonth, setSelectedMonth] = useState(null)
   const [moreOpen, setMoreOpen] = useState(false)
+  const [showBoard, setShowBoard] = useState(false)
+  // Nothing registered yet: one invitation instead of a board full of zeros.
+  const empty = data.loaded && !showBoard && !data.cashBalance && !data.movements.length && !data.pendingPayments.length && !recurring.length && !data.quarterlyTarget && !data.annualTarget
   const stats = periodStats(data.movements, period)
   const chartSeries = period === 'anio' ? monthlySeries(data.movements, 'anio') : data.series
   const periodMovements = data.movements.filter((m) => (selectedMonth ? m.date.slice(0, 7) === selectedMonth : m.date >= stats.bounds.start && m.date <= stats.bounds.end))
@@ -53,13 +56,26 @@ export default function FinanzasModule({ user, onNavigate }) {
       initial={false}
       className="mx-auto max-w-[1480px] px-4 pb-16 pt-6 md:px-8 lg:px-12 lg:pt-10"
     >
-      {phone ? (
+      {empty ? (
+        <>
+          <h1 className="ador-title">Finanzas</h1>
+          <div className="mx-auto mt-16 flex max-w-[460px] flex-col items-center text-center">
+            <p className="text-[20px] font-semibold text-[#F5F5F5]">Registra tu primer movimiento</p>
+            <p className="mt-2 text-[14px] leading-relaxed text-[#9A9A9E]">Con un ingreso o un gasto aparecen el resultado del mes, el flujo de caja y las alertas.</p>
+            <div className="mt-6 flex gap-2.5">
+              <button type="button" onClick={() => setModal('ingreso')} className="ador-btn-primary rounded-full px-5 py-2.5 text-[13px] font-medium">+ Ingreso</button>
+              <button type="button" onClick={() => setModal('gasto')} className="rounded-full bg-white/[0.08] px-5 py-2.5 text-[13px] font-medium text-[#F5F5F5] hover:bg-white/[0.14]">+ Gasto</button>
+            </div>
+            <button type="button" onClick={() => setShowBoard(true)} className="mt-5 text-[13px] text-[#9A9A9E] underline-offset-4 hover:underline">Ver el tablero completo (caja y metas)</button>
+          </div>
+        </>
+      ) : phone ? (
         <>
           <h1 className="ador-title mb-5">Finanzas</h1>
           {!data.loaded ? <PageSkeleton /> : <PhoneFinanzas onNavigate={onNavigate} data={data} onIngreso={() => setModal('ingreso')} onGasto={() => setModal('gasto')} onOpenPorCobrar={() => setDetailMode('porCobrar')} onOpenRunway={() => setDetailMode('runway')} />}
         </>
       ) : (
-        <>
+        <div className="ador-flat">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="ador-title">Finanzas</h1>
@@ -67,7 +83,7 @@ export default function FinanzasModule({ user, onNavigate }) {
         </div>
         <div className="flex items-center gap-0.5 rounded-full bg-white/[0.06] p-0.5">
           {PERIODS.map((p) => (
-            <button key={p.id} type="button" onClick={() => { setPeriod(p.id); setSelectedMonth(null) }} className="rounded-full px-4 py-1.5 text-[12.5px] font-medium transition-colors duration-150" style={{ background: period === p.id ? '#F5F5F5' : 'transparent', color: period === p.id ? '#0A0A0A' : '#8A8A8A' }}>
+            <button key={p.id} type="button" onClick={() => { setPeriod(p.id); setSelectedMonth(null) }} className="rounded-full px-4 py-1.5 text-[12.5px] font-medium transition-colors duration-150" style={{ background: period === p.id ? 'rgba(255,255,255,0.14)' : 'transparent', color: period === p.id ? '#F5F5F5' : '#A8A8AD' }}>
               {p.label}
             </button>
           ))}
@@ -163,7 +179,7 @@ export default function FinanzasModule({ user, onNavigate }) {
         )}
       </AnimatePresence>
 
-        </>
+        </div>
       )}
 
       <AnimatePresence>

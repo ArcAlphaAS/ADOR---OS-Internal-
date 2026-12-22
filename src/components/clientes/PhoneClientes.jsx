@@ -11,7 +11,7 @@ import CardSkeleton from '../common/CardSkeleton'
 // como filtros en una fila, un resumen de una línea y cada cliente como una
 // tarjeta con su etapa, el monto, cuánto hace que hablaron y su siguiente paso.
 const Chip = ({ active, onClick, children }) => (
-  <button type="button" onClick={onClick} className="flex-shrink-0 rounded-full px-4 py-2 text-[13.5px] font-medium" style={{ background: active ? '#F5F5F5' : '#1C1C1E', color: active ? '#0A0A0A' : '#9A9A9A' }}>
+  <button type="button" onClick={onClick} className="flex-shrink-0 rounded-full px-4 py-2 text-[13.5px] font-medium" style={{ background: active ? 'rgba(255,255,255,0.14)' : '#1C1C1E', color: active ? '#F5F5F5' : '#9A9A9A' }}>
     {children}
   </button>
 )

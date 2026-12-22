@@ -64,7 +64,7 @@ function PillTabs({ activeModule, onNavigate, canSee }) {
             onClick={() => onNavigate(item.id)}
             onMouseEnter={() => setHover(item.id)}
             className="relative rounded-full px-4 py-1.5 text-[13px] font-medium transition-colors duration-200"
-            style={{ color: active ? '#000000' : hover === item.id ? '#F5F5F5' : '#888888' }}
+            style={{ color: active ? '#F5F5F5' : hover === item.id ? '#F5F5F5' : '#888888' }}
           >
             {hover === item.id && !active && (
               <motion.span
@@ -79,7 +79,7 @@ function PillTabs({ activeModule, onNavigate, canSee }) {
             {active && (
               <motion.span
                 layoutId="topbar-active-pill"
-                className="absolute inset-0 rounded-full bg-[#F5F5F5]"
+                className="absolute inset-0 rounded-full bg-white/[0.14]"
                 transition={{ duration: 0.25, ease: 'easeOut' }}
               />
             )}

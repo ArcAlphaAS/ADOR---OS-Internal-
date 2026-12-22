@@ -230,7 +230,7 @@ function PersonasTab({ people, search, onOpen, selectedPersonId, onEdit, onDelet
           {filtersOn && <button type="button" onClick={() => { setFArea(''); setFLoc(''); setFStatus('') }} className="rounded-full px-3 py-1.5 text-[12.5px] text-[#8A8A8A] hover:text-[#F5F5F5]">Limpiar</button>}
           <div className="ml-auto flex items-center gap-1 rounded-full bg-white/[0.06] p-1">
             {[['tabla', 'Tabla'], ['tarjetas', 'Tarjetas']].map(([id, label]) => (
-              <button key={id} type="button" onClick={() => setEquipoView(id)} className="rounded-full px-3 py-1 text-[12px] font-medium transition-colors" style={{ background: equipoView === id ? '#F5F5F5' : 'transparent', color: equipoView === id ? '#0A0A0A' : '#888888' }}>{label}</button>
+              <button key={id} type="button" onClick={() => setEquipoView(id)} className="rounded-full px-3 py-1 text-[12px] font-medium transition-colors" style={{ background: equipoView === id ? 'rgba(255,255,255,0.14)' : 'transparent', color: equipoView === id ? '#F5F5F5' : '#A8A8AD' }}>{label}</button>
             ))}
           </div>
         </div>
@@ -801,13 +801,13 @@ export default function DirectorioModule({ user, focus, onFocusHandled, onNaviga
               type="button"
               onClick={() => setTab(t.id)}
               className="relative flex-1 rounded-full px-4 py-2 text-[13.5px] font-medium transition-colors duration-150 sm:flex-none sm:py-1.5 sm:text-[12.5px]"
-              style={{ color: tab === t.id ? '#0A0A0A' : '#888888' }}
+              style={{ color: tab === t.id ? '#F5F5F5' : '#A8A8AD' }}
             >
               {tab === t.id && (
                 <motion.div
                   layoutId="directorio-tab-indicator"
                   className="absolute inset-0 rounded-full"
-                  style={{ background: '#F5F5F5' }}
+                  style={{ background: 'rgba(255,255,255,0.14)' }}
                   transition={{ type: 'spring', stiffness: 500, damping: 34 }}
                 />
               )}

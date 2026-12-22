@@ -63,7 +63,7 @@ export default function FinanceChart({ series, selectedMonth, onSelectMonth }) {
               type="button"
               onClick={() => setMode(t.id)}
               className="rounded-full px-3 py-1 text-[12px] font-medium transition-colors duration-150"
-              style={{ background: mode === t.id ? '#F5F5F5' : 'transparent', color: mode === t.id ? '#0A0A0A' : '#8A8A8A' }}
+              style={{ background: mode === t.id ? 'rgba(255,255,255,0.14)' : 'transparent', color: mode === t.id ? '#F5F5F5' : '#A8A8AD' }}
             >
               {t.label}
             </button>
