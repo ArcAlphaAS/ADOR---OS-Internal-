@@ -1342,3 +1342,16 @@ html.ador-diag .ador-app-root { outline: 3px solid #ffd400; outline-offset: -3px
   .text-\[10\.5px\], .text-\[11px\] { font-size: 12px; }
   .text-\[11\.5px\], .text-\[12px\] { font-size: 12.5px; }
 }
+
+/* Teléfono: encabezados limpios, como los títulos grandes de iOS (solo el nombre y su acción),
+   y las invitaciones a conectar sin caja. */
+@media (max-width: 767px) {
+  [data-mod] .ador-title::before { display: none; }
+  main .ador-connect { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 56px 12px; }
+  main .ador-connect.ador-grain::after { display: none; }
+}
+
+/* Sin Google conectado solo hay una acción: conectar. */
+@media (max-width: 767px) {
+  [data-mod='calendario'] > div:has(.ador-connect) > div:first-child > div:last-child { display: none; }
+}

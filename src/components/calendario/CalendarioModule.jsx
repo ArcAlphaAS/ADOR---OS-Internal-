@@ -132,7 +132,7 @@ function groupByDay(events) {
 
 function ConnectCTA({ onConnect, headline, sublabel }) {
   return (
-    <div className="ador-glass ador-grain flex flex-col items-center gap-5 rounded-[24px] px-8 py-20 text-center">
+    <div className="ador-glass ador-grain ador-connect flex flex-col items-center gap-5 rounded-[24px] px-8 py-20 text-center">
       <div
         className="flex h-14 w-14 items-center justify-center rounded-full text-[#F4EEE2]"
         style={{ backgroundColor: 'rgba(244,238,226,0.1)', border: '1px solid rgba(244,238,226,0.25)', animation: 'ador-pulse 3s ease-in-out infinite' }}
@@ -461,9 +461,9 @@ export default function CalendarioModule({ user }) {
     >
       <div className="flex items-start justify-between gap-6 max-md:flex-col max-md:gap-4">
         <div>
-          <span className="block text-[11px] font-medium tracking-[0.04em] text-[#8A8A8A] first-letter:uppercase">{new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
+          <span className="block text-[11px] font-medium tracking-[0.04em] text-[#8A8A8A] first-letter:uppercase max-md:hidden">{new Date().toLocaleDateString('es', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
           <h1 className="ador-title">Calendario</h1>
-          <p className="mt-0.5 text-[13px] text-[#888888]">
+          <p className="mt-0.5 text-[13px] text-[#888888] max-md:hidden">
             {connectedEmail ? `Reflejo de tu Google Calendar — conectado como ${connectedEmail}` : 'Tu tiempo también es una decisión.'}
           </p>
         </div>

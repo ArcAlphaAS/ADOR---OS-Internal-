@@ -238,14 +238,14 @@ export default function ObjetivosModule({ user, onNavigate }) {
   return (
     <motion.div
       initial={false}
-      className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pb-16 pt-6 md:px-8 lg:px-12 lg:pt-10"
+      className="relative mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 pb-16 pt-6 md:px-8 lg:px-12 lg:pt-10"
     >
       {/* Header: title · quarter switcher · new */}
       <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
         <div>
-          <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#8A8A8A]">Dirección estratégica</p>
+          <p className="text-[11px] font-medium uppercase tracking-[0.12em] text-[#8A8A8A] max-md:hidden">Dirección estratégica</p>
           <h1 className="ador-title mt-1">Objetivos</h1>
-          <p className="mt-2 text-[13.5px] text-[#9A9A9A]">Metas de ADOR conectadas a Finanzas, Clientes y Workspace.</p>
+          <p className="mt-2 text-[13.5px] text-[#9A9A9A] max-md:hidden">Metas de ADOR conectadas a Finanzas, Clientes y Workspace.</p>
         </div>
         <div className="flex w-full flex-col items-start gap-1.5 lg:w-auto lg:items-center">
           <div className="ador-glass flex w-full items-center justify-between gap-1 rounded-2xl p-1 lg:w-auto lg:justify-start">
@@ -276,8 +276,8 @@ export default function ObjetivosModule({ user, onNavigate }) {
             )}
           </p>
         </div>
-        <button type="button" onClick={() => openModal()} className="ador-btn-primary w-full flex-shrink-0 self-start whitespace-nowrap rounded-full px-5 py-3 text-[14.5px] font-semibold sm:w-auto sm:py-2.5 sm:text-[13.5px] sm:font-medium">
-          + Nuevo objetivo
+        <button type="button" onClick={() => openModal()} aria-label="Nuevo objetivo" className="ador-btn-primary flex-shrink-0 self-start whitespace-nowrap rounded-full px-5 py-2.5 text-[13.5px] font-medium max-md:absolute max-md:right-4 max-md:top-6 max-md:flex max-md:h-11 max-md:w-11 max-md:items-center max-md:justify-center max-md:px-0 max-md:text-[22px]">
+          <span aria-hidden="true">+</span><span className="max-md:hidden">&nbsp;Nuevo objetivo</span>
         </button>
       </div>
 

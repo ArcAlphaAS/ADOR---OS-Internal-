@@ -1050,6 +1050,9 @@ Pedido del usuario; **reemplaza** lo anterior donde choque.
 - Menú de perfil y campana llevan `initial` oculto: sin eso aparecían dibujados al cargar la app.
 - "Tu día, hora por hora" (`DayRail`) entra desplegándose.
 
+- **Encabezados en teléfono (mismo día):** solo el título y su acción (sin punto de color, fecha suelta ni frase); Objetivos tiene "+" redondo arriba a la derecha; las pantallas de "Conecta…" van sin caja (`.ador-connect`).
+- **Verificar capturas:** el panel de vista previa a veces entrega una imagen atrasada (todo tenue o vacío); desplazar o tomar otra antes de dar algo por roto.
+
 ## Next recommended steps (in priority order, as discussed with the user)
 
 Keep this list in sync with "Next steps" in `PROJECT_STATE.md`.
