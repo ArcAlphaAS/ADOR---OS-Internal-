@@ -51,6 +51,8 @@ function shortFullName(user) {
 }
 
 
+const PHONE_TITLES = { workspace: 'Workspace', objetivos: 'Objetivos', clientes: 'Clientes', finanzas: 'Finanzas', calendario: 'Calendario', conocimiento: 'Conocimiento', chat: 'Comunicación', news: 'News', directorio: 'Directorio', admin: 'Administración', inicio: 'Inicio' }
+
 function PillTabs({ activeModule, onNavigate, canSee }) {
   const [hover, setHover] = useState(null)
   return (
@@ -491,6 +493,18 @@ export default function TopBar({
     >
       {/* Al desplazarte, el contenido se funde en negro bajo la barra en vez de cruzarse con sus pestañas. */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 hidden transition-opacity duration-300 lg:block" style={{ height: 96, opacity: scrolled && !navHidden ? 1 : 0, background: 'linear-gradient(to bottom, rgba(0,0,0,0.94) 0%, rgba(0,0,0,0.78) 55%, rgba(0,0,0,0) 100%)' }} />
+      {/* Teléfono: mientras bajas, la barra se despeja y el nombre de la sección queda arriba al centro,
+          como el título compacto de iPhone. Tocarlo vuelve al inicio. */}
+      <AnimatePresence>
+        {phone && navHidden && scrolled && PHONE_TITLES[activeModule] && (
+          <motion.div key="compact-title" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8, transition: { duration: 0.15 } }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
+            <button type="button" onClick={() => document.querySelector('main')?.scrollTo({ top: 0, behavior: 'smooth' })} className="pointer-events-auto rounded-full bg-black/60 px-5 py-2 text-[15px] font-semibold text-[#F5F5F5] backdrop-blur-xl">
+              {PHONE_TITLES[activeModule]}
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
       {/* "ADOR OS" — the wordmark's bottom edge is the letters' baseline
           (see Logo.jsx), so "OS" sits on the same line. It used to have
           0.3em tracking, which read as "O S". */}

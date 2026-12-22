@@ -1044,6 +1044,12 @@ Pedido del usuario; **reemplaza** lo anterior donde choque.
 - **Texto:** un solo gris secundario (`#9C9CA1`) y en escritorio 11 px → 12, 12 → 12.5 (CSS al final de `index.css`).
 - **Barra lateral:** icono + etiqueta corta (Calendario, Wiki, Chat, News, Personas, ADOR IA); ya no hay tooltips.
 
+### 76. Teléfono como app nativa (2026-12-21)
+- Barra inferior con icono **y nombre** (píldora gris en la activa) y un fundido a negro debajo. Vistas del chat (Inbox/Hilos/…) también con nombre.
+- Al bajar, la barra de arriba se despeja y queda el **título compacto** de la sección (`PHONE_TITLES` en `TopBar.jsx`; tocarlo sube al inicio). Un módulo nuevo debe agregarse a esa lista.
+- Menú de perfil y campana llevan `initial` oculto: sin eso aparecían dibujados al cargar la app.
+- "Tu día, hora por hora" (`DayRail`) entra desplegándose.
+
 ## Next recommended steps (in priority order, as discussed with the user)
 
 Keep this list in sync with "Next steps" in `PROJECT_STATE.md`.

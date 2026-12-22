@@ -143,6 +143,8 @@ export default function ProfileMenu({ user, onClose, onSelect, onNavigate, ancho
     // imperceptible-but-nonzero opacity while hidden forces the browser to
     // keep actually painting it, so the blur really is pre-resolved.
     <motion.div
+      // Nace oculto: sin esto, al cargar la app se quedaba pintado encima de la pantalla.
+      initial={{ opacity: 0.001, y: -8, scale: 0.98 }}
       animate={{ opacity: visible ? 1 : 0.001, y: visible ? 0 : -8, scale: visible ? 1 : 0.98 }}
       transition={{ duration: 0.18, ease: 'easeOut' }}
       className="z-[999]"

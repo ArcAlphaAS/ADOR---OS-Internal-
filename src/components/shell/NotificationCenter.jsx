@@ -165,6 +165,8 @@ export default function NotificationCenter({ items = [], archivedItems = [], onA
     // both share an element). Permanently mounted by TopBar.jsx — see
     // ProfileMenu.jsx for why hidden uses opacity 0.001 rather than 0.
     <motion.div
+      // Nace oculto: sin esto, al cargar la app se quedaba pintado encima de la pantalla.
+      initial={{ opacity: 0.001, y: -8, scale: 0.98 }}
       animate={{ opacity: visible ? 1 : 0.001, y: visible ? 0 : -8, scale: visible ? 1 : 0.98 }}
       transition={{ duration: 0.18, ease: 'easeOut' }}
       className="z-[999]"

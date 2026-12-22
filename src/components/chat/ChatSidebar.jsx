@@ -221,6 +221,7 @@ const VIEWS = [
 // show its name in gold, so it's clear where you are without a tooltip.
 function ViewNav({ view, counts, onSelectView }) {
   const phone = usePhone()
+  // Teléfono: cada vista con su nombre debajo del icono (no hay que adivinar).
   return (
     <div className={phone ? 'flex items-center justify-between rounded-[18px] bg-[#1C1C1E] p-1' : 'flex items-center justify-between rounded-xl border border-white/[0.07] bg-white/[0.02] p-1'}>
       {VIEWS.map(({ id, label, short, Icon }) => {
@@ -233,11 +234,11 @@ function ViewNav({ view, counts, onSelectView }) {
             title={count ? `${label} · ${count} sin leer` : label}
             aria-label={label}
             onClick={() => onSelectView(id)}
-            className={`relative flex ${phone ? 'h-11 rounded-[14px]' : 'h-9 rounded-lg'} items-center justify-center gap-1.5 transition-[flex,background-color] duration-200 hover:bg-white/[0.05] ${active ? 'flex-[2.6] px-2' : 'flex-1'}`}
+            className={`relative flex ${phone ? 'h-[52px] flex-col rounded-[14px] gap-1' : 'h-9 rounded-lg gap-1.5'} items-center justify-center transition-[flex,background-color] duration-200 hover:bg-white/[0.05] ${phone ? 'min-w-0 flex-1' : active ? 'flex-[2.6] px-2' : 'flex-1'}`}
             style={{ background: active ? 'rgba(244,238,226,0.1)' : undefined, color: active ? '#F4EEE2' : count ? '#F5F5F5' : '#9A9A9A' }}
           >
             <Icon size={phone ? 20 : active ? 15 : 17} />
-            {active && <span className={`truncate font-medium ${phone ? 'text-[14px]' : 'text-[12.5px]'}`}>{short}</span>}
+            {(active || phone) && <span className={`max-w-full truncate font-medium ${phone ? 'text-[10.5px] leading-none' : 'text-[12.5px]'}`}>{short}</span>}
             {count > 0 && (
               <span
                 className="absolute right-1 top-1 flex h-[15px] min-w-[15px] items-center justify-center rounded-full px-1 text-[10px] font-semibold"

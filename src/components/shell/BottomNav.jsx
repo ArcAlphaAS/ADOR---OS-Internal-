@@ -45,8 +45,7 @@ const MORE = [
   { id: 'admin', label: 'Administración', hint: 'Accesos, plantillas y datos', Icon: LockIcon },
 ]
 
-// Icon-only tab, iOS-style: the active one sits in a filled gold circle.
-// The label stays for VoiceOver and the long-press tooltip.
+// iOS-style tab: icon with its name underneath; the active one sits on a soft grey pill.
 function Tab({ label, Icon, active, badge, spin, onClick }) {
   return (
     <button type="button" onClick={() => { haptic(); onClick() }} aria-label={label} title={label} className="relative flex flex-1 items-center justify-center">
@@ -54,14 +53,14 @@ function Tab({ label, Icon, active, badge, spin, onClick }) {
       <motion.span
         whileTap={{ scale: 0.8 }}
         transition={{ type: 'spring', stiffness: 600, damping: 22 }}
-        className="relative flex h-12 w-12 items-center justify-center rounded-full"
+        className="relative flex h-[52px] w-full max-w-[68px] flex-col items-center justify-center gap-[3px] rounded-full"
         style={{ color: active ? '#F5F5F5' : '#8E8E93', transition: 'color 200ms ease-out' }}
       >
         {/* One white circle that slides between tabs (shared layoutId) instead of each tab fading its own. */}
         {active && (
           <motion.span
             layoutId="bottomnav-active-circle"
-            className="absolute inset-0 rounded-full bg-white/[0.14]"
+            className="absolute inset-0 rounded-full bg-white/[0.12]"
             transition={{ type: 'spring', stiffness: 520, damping: 38 }}
           />
         )}
@@ -75,13 +74,14 @@ function Tab({ label, Icon, active, badge, spin, onClick }) {
         >
           <Icon size={21} />
         </motion.span>
+        <span className="relative text-[10.5px] font-medium leading-none">{label}</span>
         {badge > 0 && (
           <motion.span
             key={badge}
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ type: 'spring', stiffness: 520, damping: 15 }}
-            className="absolute top-1 right-0.5 flex h-[16px] min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold text-[#1C1A16] ring-2 ring-[#1C1C1E]"
+            className="absolute right-2 top-0.5 flex h-[16px] min-w-[16px] items-center justify-center rounded-full px-1 text-[10px] font-bold text-[#1C1A16] ring-2 ring-[#1C1C1E]"
             style={{ background: '#F4EEE2' }}
           >
             {badge > 9 ? '9+' : badge}
@@ -117,6 +117,9 @@ export default function BottomNav({ activeModule, onNavigate, canSee, badges = {
       {/* A floating capsule just above the home indicator, not a
           full-width bar — the way Apple's own newer apps do it. */}
       {createPortal(
+      <>
+      {/* El contenido se funde en negro al pasar bajo la barra, en vez de cruzarse con ella. */}
+      <div aria-hidden className="ador-bottomnav ador-hide-on-kb pointer-events-none fixed inset-x-0 bottom-0 z-[44] h-28 bg-gradient-to-t from-black via-black/70 to-transparent lg:hidden" />
       <nav
         className="ador-bottomnav ador-hide-on-kb fixed inset-x-3 z-[46] flex h-16 items-center rounded-full border border-white/[0.08] bg-[#1C1C1E]/90 px-2 shadow-[0_10px_30px_rgba(0,0,0,0.55)] backdrop-blur-xl lg:hidden"
         style={{ bottom: 'calc(max(8px, calc(var(--sab) - 22px)) - var(--ios-gap, 0px))' }}
@@ -125,7 +128,8 @@ export default function BottomNav({ activeModule, onNavigate, canSee, badges = {
           <Tab key={m.id} {...m} active={activeModule === m.id && !moreOpen} badge={badges[m.id]} onClick={() => go(m.id)} />
         ))}
         {more.length > 0 && <Tab label="Más" Icon={MoreIcon} spin={moreOpen ? 90 : 0} active={moreActive || moreOpen} badge={more.reduce((n, m) => n + (badges[m.id] || 0), 0)} onClick={() => setMoreOpen((v) => !v)} />}
-      </nav>,
+      </nav>
+      </>,
       document.body
       )}
 
